@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-quantum TLS on an AWS Application Load Balancer | SolidQuantum</title>
+<meta name="description" content="Test whether your AWS ALB offers X25519MLKEM768. A Terraform listener without ssl_policy got ELBSecurityPolicy-2016-08 in our lab: no TLS 1.3. The policy to set, tested.">
+<link rel="canonical" href="https://solidquantum.io/guides/aws/application-load-balancer/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SolidQuantum">
+<meta property="og:title" content="Post-quantum TLS on an AWS Application Load Balancer | SolidQuantum">
+<meta property="og:description" content="Test whether your AWS ALB offers X25519MLKEM768. A Terraform listener without ssl_policy got ELBSecurityPolicy-2016-08 in our lab: no TLS 1.3. The policy to set, tested.">
+<meta property="og:url" content="https://solidquantum.io/guides/aws/application-load-balancer/">
+<meta property="og:image" content="https://solidquantum.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/guides/assets/guides.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Post-quantum TLS on an AWS Application Load Balancer", "description": "Test whether your AWS ALB offers X25519MLKEM768. A Terraform listener without ssl_policy got ELBSecurityPolicy-2016-08 in our lab: no TLS 1.3. The policy to set, tested.", "url": "https://solidquantum.io/guides/aws/application-load-balancer/", "mainEntityOfPage": "https://solidquantum.io/guides/aws/application-load-balancer/", "author": {"@type": "Person", "name": "Robiul Islam"}, "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "datePublished": "2026-12-06", "dateModified": "2026-12-06"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "AWS services", "item": "https://solidquantum.io/guides/aws/"}, {"@type": "ListItem", "position": 3, "name": "Application Load Balancer", "item": "https://solidquantum.io/guides/aws/application-load-balancer/"}]}</script>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i></span>SolidQuantum</a>
+<nav class="top" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="https://solidquantum.io/study.html">Study</a><a href="https://solidquantum.io/#pricing">Packages</a></nav>
+<a class="btn sm" href="https://solidquantum.io/#start">Free scorecard</a></div></header>
+<main>
+<div class="dark"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="/guides/">Guides</a></li><li><a href="/guides/aws/">AWS services</a></li><li aria-current="page">Application Load Balancer</li></ol></nav>
+<div class="art-hero">
+<h1>Post-quantum TLS on an AWS Application Load Balancer</h1>
+<p class="answer">Whether your ALB offers X25519MLKEM768 depends on the security policy on each HTTPS listener. If your Terraform doesn’t set <code>ssl_policy</code>, AWS gives the listener <code>ELBSecurityPolicy-2016-08</code>: no TLS 1.3, so no post-quantum key exchange, and TLS 1.0 and 1.1 still accepted. We saw this in our lab on 6 Dec 2026. Set <code>ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09</code>, the policy AWS recommends: in our lab it negotiated X25519MLKEM768 and refused TLS 1.1.</p>
+<p class="fwd">Not an engineer? Send this to whoever owns your AWS load balancers: the check takes two minutes.</p>
+<div class="meta"><span>Last verified <b><time datetime="2026-12-06">6 Dec 2026</time></b></span><span>Tested with <b>OpenSSL 3.5.7</b></span><span>By <b>Robiul Islam</b></span><span>Study: <b>Rounds 1 and 2</b></span></div>
+</div></div></div>
+
+<div class="wrap art light">
+<details class="toc" open><summary>On this page</summary><ol>
+<li><a href="#test">Test whether your ALB offers X25519MLKEM768</a></li><li><a href="#study">What we found</a></li><li><a href="#switch">Set a post-quantum security policy with Terraform</a></li><li><a href="#verify">Verify the listener negotiates the hybrid group</a></li><li><a href="#policy">How to check your policy without a handshake</a></li><li><a href="#pitfalls">Common pitfalls</a></li><li><a href="#scope">What this does and doesn’t cover</a></li><li><a href="#sources">Sources</a></li></ol></details>
+<script>if(matchMedia('(max-width:860px)').matches)document.querySelector('.toc').removeAttribute('open')</script>
+<article class="body">
+<section id="test"><h2>Test whether your ALB offers X25519MLKEM768</h2>
+<p>We built an ALB twice in our own AWS account on 6 Dec 2026 with Terraform, and deleted it the same day each time. Second run: one HTTPS listener on <code>ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09</code> and one with no <code>ssl_policy</code> set. First run: a listener on <code>ELBSecurityPolicy-TLS13-1-2-PQ-2025-09</code>. Both used a self-signed certificate and a fixed response. You need OpenSSL 3.5 or later. Run these only against listeners you own, with your load balancer’s DNS name. The outputs below are key lines only; the full output is longer.</p>
+<div class="fn"><span>Terminal</span><span>Command</span></div>
+<pre tabindex="0" role="region" aria-label="Command: 1. offer only the hybrid group: does the listener accept X25519MLKEM768?"><span class="c"># 1. offer only the hybrid group: does the listener accept X25519MLKEM768?</span>
+openssl s_client -connect &lt;your-alb-dns-name&gt;:443 -tls1_3 -groups X25519MLKEM768
+
+<span class="c"># 2. OpenSSL defaults: what does a normal client get?</span>
+openssl s_client -connect &lt;your-alb-dns-name&gt;:443
+
+<span class="c"># 3. old TLS: does TLS 1.0 still connect? (SECLEVEL=0 lets OpenSSL 3.5 offer it)</span>
+openssl s_client -connect &lt;your-alb-dns-name&gt;:443 -tls1 -cipher DEFAULT@SECLEVEL=0</pre>
+<div class="fn"><span>Res-PQ policy (port 443, run 2): hybrid group only</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="Res-PQ policy (port 443, run 2): hybrid group only"><span class="g">$ openssl s_client -connect &lt;alb&gt;:443 -tls1_3 -groups X25519MLKEM768
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+Protocol: TLSv1.3
+    Protocol  : TLSv1.3</span></pre>
+<div class="fn"><span>Res-PQ policy (port 443, run 2): TLS 1.1 refused</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="Res-PQ policy (port 443, run 2): TLS 1.1 refused"><span class="g">$ openssl s_client -connect &lt;alb&gt;:443 -tls1_1  -cipher DEFAULT@SECLEVEL=0
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.1</span></pre>
+<div class="fn"><span>No ssl_policy, AWS gave 2016-08 (port 8443, run 2): hybrid group only</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="No ssl_policy, AWS gave 2016-08 (port 8443, run 2): hybrid group only"><span class="a">$ openssl s_client -connect &lt;alb&gt;:8443 -tls1_3 -groups X25519MLKEM768
+Negotiated TLS1.3 group: &lt;NULL&gt;
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>No ssl_policy, 2016-08 (port 8443, run 2): OpenSSL defaults</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="No ssl_policy, 2016-08 (port 8443, run 2): OpenSSL defaults"><span class="a">$ openssl s_client -connect &lt;alb&gt;:8443   (client defaults, no version forced)
+Peer Temp Key: ECDH, prime256v1, 256 bits
+New, TLSv1.2, Cipher is ECDHE-RSA-AES128-GCM-SHA256
+Protocol: TLSv1.2</span></pre>
+<div class="fn"><span>No ssl_policy, 2016-08 (port 8443, run 2): TLS 1.0 accepted</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="No ssl_policy, 2016-08 (port 8443, run 2): TLS 1.0 accepted"><span class="a">$ openssl s_client -connect &lt;alb&gt;:8443 -tls1  -cipher DEFAULT@SECLEVEL=0
+Peer Temp Key: ECDH, prime256v1, 256 bits
+New, TLSv1.0, Cipher is ECDHE-RSA-AES128-SHA
+Protocol: TLSv1
+    Protocol  : TLSv1</span></pre>
+<div class="fn"><span>PQ-2025-09 policy (port 443, run 1): hybrid group only</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="PQ-2025-09 policy (port 443, run 1): hybrid group only"><span class="g">Negotiated TLS1.3 group: X25519MLKEM768
+Verification error: self-signed certificate
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256</span></pre>
+<p class="s"><code>Negotiated TLS1.3 group: X25519MLKEM768</code> means the hybrid group was used. <code>Cipher is (NONE)</code> means no connection was made. With only the hybrid group offered, the listener on <code>ELBSecurityPolicy-2016-08</code> couldn’t answer at all, because that policy has no TLS 1.3. On the same listener OpenSSL’s defaults got TLS 1.2 with classical ECDHE P-256 (<code>prime256v1</code>), and TLS 1.0 connected. On the Res-PQ listener OpenSSL’s defaults also got X25519MLKEM768. <code>Verification error: self-signed certificate</code> in the run 1 output is expected: our lab used a self-signed certificate.</p></section>
+
+<aside class="mid" aria-label="Free scorecard"><p>Don’t want to test each listener by hand? The free scorecard checks your website, API and login endpoints in 48 hours.</p>
+<a class="btn ink" href="https://solidquantum.io/#start">Get your free scorecard</a></aside>
+
+<section id="study"><h2>What we found</h2>
+<p>In our study, most endpoints run directly on AWS (not behind CloudFront) didn’t offer post-quantum key exchange. This figure covers all of them together: load balancers, API Gateway and EC2. We have no count for ALBs alone.</p>
+<div class="fig"><p class="big"><span>15</span> of 79 offered post-quantum key exchange</p>
+<div class="led" role="img" aria-label="15 of 79 AWS, not via CloudFront endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e pq" style="--i:3"></i><i class="e pq" style="--i:4"></i><i class="e pq" style="--i:5"></i><i class="e pq" style="--i:6"></i><i class="e pq" style="--i:7"></i><i class="e pq" style="--i:8"></i><i class="e pq" style="--i:9"></i><i class="e pq" style="--i:10"></i><i class="e pq" style="--i:11"></i><i class="e pq" style="--i:12"></i><i class="e pq" style="--i:13"></i><i class="e pq" style="--i:14"></i><i class="e cl" style="--i:15"></i><i class="e cl" style="--i:16"></i><i class="e cl" style="--i:17"></i><i class="e cl" style="--i:18"></i><i class="e cl" style="--i:19"></i><i class="e cl" style="--i:20"></i><i class="e cl" style="--i:21"></i><i class="e cl" style="--i:22"></i><i class="e cl" style="--i:23"></i><i class="e cl" style="--i:24"></i><i class="e cl" style="--i:25"></i><i class="e cl" style="--i:26"></i><i class="e cl" style="--i:27"></i><i class="e cl" style="--i:28"></i><i class="e cl" style="--i:29"></i><i class="e cl" style="--i:30"></i><i class="e cl" style="--i:31"></i><i class="e cl" style="--i:32"></i><i class="e cl" style="--i:33"></i><i class="e cl" style="--i:34"></i><i class="e cl" style="--i:35"></i><i class="e cl" style="--i:36"></i><i class="e cl" style="--i:37"></i><i class="e cl" style="--i:38"></i><i class="e cl" style="--i:39"></i><i class="e cl" style="--i:40"></i><i class="e cl" style="--i:41"></i><i class="e cl" style="--i:42"></i><i class="e cl" style="--i:43"></i><i class="e cl" style="--i:44"></i><i class="e cl" style="--i:45"></i><i class="e cl" style="--i:46"></i><i class="e cl" style="--i:47"></i><i class="e cl" style="--i:48"></i><i class="e cl" style="--i:49"></i><i class="e cl" style="--i:50"></i><i class="e cl" style="--i:51"></i><i class="e cl" style="--i:52"></i><i class="e cl" style="--i:53"></i><i class="e cl" style="--i:54"></i><i class="e cl" style="--i:55"></i><i class="e cl" style="--i:56"></i><i class="e cl" style="--i:57"></i><i class="e cl" style="--i:58"></i><i class="e cl" style="--i:59"></i><i class="e cl" style="--i:60"></i><i class="e cl" style="--i:61"></i><i class="e cl" style="--i:62"></i><i class="e cl" style="--i:63"></i><i class="e cl" style="--i:64"></i><i class="e cl" style="--i:65"></i><i class="e cl" style="--i:66"></i><i class="e cl" style="--i:67"></i><i class="e cl" style="--i:68"></i><i class="e cl" style="--i:69"></i><i class="e cl" style="--i:70"></i><i class="e cl" style="--i:71"></i><i class="e cl" style="--i:72"></i><i class="e cl" style="--i:73"></i><i class="e cl" style="--i:74"></i><i class="e cl" style="--i:75"></i><i class="e cl" style="--i:76"></i><i class="e cl" style="--i:77"></i><i class="e cl" style="--i:78"></i></div>
+<p>All AWS endpoints outside CloudFront (load balancers, API Gateway and EC2 together, not ALBs alone), across 35 companies.</p>
+<p class="cap">Passive public check, study rounds 1 and 2, December 2026. 110 B2B software suppliers: 49 UK, 42 US, 9 Canada and 10 elsewhere. Counted by endpoint; not claimed to be representative. “Classical only” means our test saw no post-quantum key exchange on that endpoint. It is not a rating of its overall security. For comparison, 235 of 235 product endpoints on managed edge and CDN platforms offered it.</p></div><div class="card flat strip">
+
+<p class="sub">How the hosting groups compared: product endpoints, study rounds 1 and 2. This guide covers the AWS, not via CloudFront row.</p>
+<div class="row dim"><div class="n"><span class="h">Managed edge or CDN</span><b>235 of 235</b>69 companies</div>
+<div class="led" role="img" aria-label="Managed edge or CDN: 235 of 235 endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e pq" style="--i:3"></i><i class="e pq" style="--i:4"></i><i class="e pq" style="--i:5"></i><i class="e pq" style="--i:6"></i><i class="e pq" style="--i:7"></i><i class="e pq" style="--i:8"></i><i class="e pq" style="--i:9"></i><i class="e pq" style="--i:10"></i><i class="e pq" style="--i:11"></i><i class="e pq" style="--i:12"></i><i class="e pq" style="--i:13"></i><i class="e pq" style="--i:14"></i><i class="e pq" style="--i:15"></i><i class="e pq" style="--i:16"></i><i class="e pq" style="--i:17"></i><i class="e pq" style="--i:18"></i><i class="e pq" style="--i:19"></i><i class="e pq" style="--i:20"></i><i class="e pq" style="--i:21"></i><i class="e pq" style="--i:22"></i><i class="e pq" style="--i:23"></i><i class="e pq" style="--i:24"></i><i class="e pq" style="--i:25"></i><i class="e pq" style="--i:26"></i><i class="e pq" style="--i:27"></i><i class="e pq" style="--i:28"></i><i class="e pq" style="--i:29"></i><i class="e pq" style="--i:30"></i><i class="e pq" style="--i:31"></i><i class="e pq" style="--i:32"></i><i class="e pq" style="--i:33"></i><i class="e pq" style="--i:34"></i><i class="e pq" style="--i:35"></i><i class="e pq" style="--i:36"></i><i class="e pq" style="--i:37"></i><i class="e pq" style="--i:38"></i><i class="e pq" style="--i:39"></i><i class="e pq" style="--i:40"></i><i class="e pq" style="--i:41"></i><i class="e pq" style="--i:42"></i><i class="e pq" style="--i:43"></i><i class="e pq" style="--i:44"></i><i class="e pq" style="--i:45"></i><i class="e pq" style="--i:46"></i><i class="e pq" style="--i:47"></i><i class="e pq" style="--i:48"></i><i class="e pq" style="--i:49"></i><i class="e pq" style="--i:50"></i><i class="e pq" style="--i:51"></i><i class="e pq" style="--i:52"></i><i class="e pq" style="--i:53"></i><i class="e pq" style="--i:54"></i><i class="e pq" style="--i:55"></i><i class="e pq" style="--i:56"></i><i class="e pq" style="--i:57"></i><i class="e pq" style="--i:58"></i><i class="e pq" style="--i:59"></i><i class="e pq" style="--i:60"></i><i class="e pq" style="--i:61"></i><i class="e pq" style="--i:62"></i><i class="e pq" style="--i:63"></i><i class="e pq" style="--i:64"></i><i class="e pq" style="--i:65"></i><i class="e pq" style="--i:66"></i><i class="e pq" style="--i:67"></i><i class="e pq" style="--i:68"></i><i class="e pq" style="--i:69"></i><i class="e pq" style="--i:70"></i><i class="e pq" style="--i:71"></i><i class="e pq" style="--i:72"></i><i class="e pq" style="--i:73"></i><i class="e pq" style="--i:74"></i><i class="e pq" style="--i:75"></i><i class="e pq" style="--i:76"></i><i class="e pq" style="--i:77"></i><i class="e pq" style="--i:78"></i><i class="e pq" style="--i:79"></i><i class="e pq" style="--i:80"></i><i class="e pq" style="--i:81"></i><i class="e pq" style="--i:82"></i><i class="e pq" style="--i:83"></i><i class="e pq" style="--i:84"></i><i class="e pq" style="--i:85"></i><i class="e pq" style="--i:86"></i><i class="e pq" style="--i:87"></i><i class="e pq" style="--i:88"></i><i class="e pq" style="--i:89"></i><i class="e pq" style="--i:90"></i><i class="e pq" style="--i:91"></i><i class="e pq" style="--i:92"></i><i class="e pq" style="--i:93"></i><i class="e pq" style="--i:94"></i><i class="e pq" style="--i:95"></i><i class="e pq" style="--i:96"></i><i class="e pq" style="--i:97"></i><i class="e pq" style="--i:98"></i><i class="e pq" style="--i:99"></i><i class="e pq" style="--i:100"></i><i class="e pq" style="--i:101"></i><i class="e pq" style="--i:102"></i><i class="e pq" style="--i:103"></i><i class="e pq" style="--i:104"></i><i class="e pq" style="--i:105"></i><i class="e pq" style="--i:106"></i><i class="e pq" style="--i:107"></i><i class="e pq" style="--i:108"></i><i class="e pq" style="--i:109"></i><i class="e pq" style="--i:110"></i><i class="e pq" style="--i:111"></i><i class="e pq" style="--i:112"></i><i class="e pq" style="--i:113"></i><i class="e pq" style="--i:114"></i><i class="e pq" style="--i:115"></i><i class="e pq" style="--i:116"></i><i class="e pq" style="--i:117"></i><i class="e pq" style="--i:118"></i><i class="e pq" style="--i:119"></i><i class="e pq" style="--i:120"></i><i class="e pq" style="--i:121"></i><i class="e pq" style="--i:122"></i><i class="e pq" style="--i:123"></i><i class="e pq" style="--i:124"></i><i class="e pq" style="--i:125"></i><i class="e pq" style="--i:126"></i><i class="e pq" style="--i:127"></i><i class="e pq" style="--i:128"></i><i class="e pq" style="--i:129"></i><i class="e pq" style="--i:130"></i><i class="e pq" style="--i:131"></i><i class="e pq" style="--i:132"></i><i class="e pq" style="--i:133"></i><i class="e pq" style="--i:134"></i><i class="e pq" style="--i:135"></i><i class="e pq" style="--i:136"></i><i class="e pq" style="--i:137"></i><i class="e pq" style="--i:138"></i><i class="e pq" style="--i:139"></i><i class="e pq" style="--i:140"></i><i class="e pq" style="--i:141"></i><i class="e pq" style="--i:142"></i><i class="e pq" style="--i:143"></i><i class="e pq" style="--i:144"></i><i class="e pq" style="--i:145"></i><i class="e pq" style="--i:146"></i><i class="e pq" style="--i:147"></i><i class="e pq" style="--i:148"></i><i class="e pq" style="--i:149"></i><i class="e pq" style="--i:150"></i><i class="e pq" style="--i:151"></i><i class="e pq" style="--i:152"></i><i class="e pq" style="--i:153"></i><i class="e pq" style="--i:154"></i><i class="e pq" style="--i:155"></i><i class="e pq" style="--i:156"></i><i class="e pq" style="--i:157"></i><i class="e pq" style="--i:158"></i><i class="e pq" style="--i:159"></i><i class="e pq" style="--i:160"></i><i class="e pq" style="--i:161"></i><i class="e pq" style="--i:162"></i><i class="e pq" style="--i:163"></i><i class="e pq" style="--i:164"></i><i class="e pq" style="--i:165"></i><i class="e pq" style="--i:166"></i><i class="e pq" style="--i:167"></i><i class="e pq" style="--i:168"></i><i class="e pq" style="--i:169"></i><i class="e pq" style="--i:170"></i><i class="e pq" style="--i:171"></i><i class="e pq" style="--i:172"></i><i class="e pq" style="--i:173"></i><i class="e pq" style="--i:174"></i><i class="e pq" style="--i:175"></i><i class="e pq" style="--i:176"></i><i class="e pq" style="--i:177"></i><i class="e pq" style="--i:178"></i><i class="e pq" style="--i:179"></i><i class="e pq" style="--i:180"></i><i class="e pq" style="--i:181"></i><i class="e pq" style="--i:182"></i><i class="e pq" style="--i:183"></i><i class="e pq" style="--i:184"></i><i class="e pq" style="--i:185"></i><i class="e pq" style="--i:186"></i><i class="e pq" style="--i:187"></i><i class="e pq" style="--i:188"></i><i class="e pq" style="--i:189"></i><i class="e pq" style="--i:190"></i><i class="e pq" style="--i:191"></i><i class="e pq" style="--i:192"></i><i class="e pq" style="--i:193"></i><i class="e pq" style="--i:194"></i><i class="e pq" style="--i:195"></i><i class="e pq" style="--i:196"></i><i class="e pq" style="--i:197"></i><i class="e pq" style="--i:198"></i><i class="e pq" style="--i:199"></i><i class="e pq" style="--i:200"></i><i class="e pq" style="--i:201"></i><i class="e pq" style="--i:202"></i><i class="e pq" style="--i:203"></i><i class="e pq" style="--i:204"></i><i class="e pq" style="--i:205"></i><i class="e pq" style="--i:206"></i><i class="e pq" style="--i:207"></i><i class="e pq" style="--i:208"></i><i class="e pq" style="--i:209"></i><i class="e pq" style="--i:210"></i><i class="e pq" style="--i:211"></i><i class="e pq" style="--i:212"></i><i class="e pq" style="--i:213"></i><i class="e pq" style="--i:214"></i><i class="e pq" style="--i:215"></i><i class="e pq" style="--i:216"></i><i class="e pq" style="--i:217"></i><i class="e pq" style="--i:218"></i><i class="e pq" style="--i:219"></i><i class="e pq" style="--i:220"></i><i class="e pq" style="--i:221"></i><i class="e pq" style="--i:222"></i><i class="e pq" style="--i:223"></i><i class="e pq" style="--i:224"></i><i class="e pq" style="--i:225"></i><i class="e pq" style="--i:226"></i><i class="e pq" style="--i:227"></i><i class="e pq" style="--i:228"></i><i class="e pq" style="--i:229"></i><i class="e pq" style="--i:230"></i><i class="e pq" style="--i:231"></i><i class="e pq" style="--i:232"></i><i class="e pq" style="--i:233"></i><i class="e pq" style="--i:234"></i></div></div>
+<div class="row gap"><div class="n"><span class="h">AWS, not via CloudFront</span><b>15 of 79</b>35 companies</div>
+<div class="led" role="img" aria-label="AWS, not via CloudFront: 15 of 79 endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e pq" style="--i:3"></i><i class="e pq" style="--i:4"></i><i class="e pq" style="--i:5"></i><i class="e pq" style="--i:6"></i><i class="e pq" style="--i:7"></i><i class="e pq" style="--i:8"></i><i class="e pq" style="--i:9"></i><i class="e pq" style="--i:10"></i><i class="e pq" style="--i:11"></i><i class="e pq" style="--i:12"></i><i class="e pq" style="--i:13"></i><i class="e pq" style="--i:14"></i><i class="e cl" style="--i:15"></i><i class="e cl" style="--i:16"></i><i class="e cl" style="--i:17"></i><i class="e cl" style="--i:18"></i><i class="e cl" style="--i:19"></i><i class="e cl" style="--i:20"></i><i class="e cl" style="--i:21"></i><i class="e cl" style="--i:22"></i><i class="e cl" style="--i:23"></i><i class="e cl" style="--i:24"></i><i class="e cl" style="--i:25"></i><i class="e cl" style="--i:26"></i><i class="e cl" style="--i:27"></i><i class="e cl" style="--i:28"></i><i class="e cl" style="--i:29"></i><i class="e cl" style="--i:30"></i><i class="e cl" style="--i:31"></i><i class="e cl" style="--i:32"></i><i class="e cl" style="--i:33"></i><i class="e cl" style="--i:34"></i><i class="e cl" style="--i:35"></i><i class="e cl" style="--i:36"></i><i class="e cl" style="--i:37"></i><i class="e cl" style="--i:38"></i><i class="e cl" style="--i:39"></i><i class="e cl" style="--i:40"></i><i class="e cl" style="--i:41"></i><i class="e cl" style="--i:42"></i><i class="e cl" style="--i:43"></i><i class="e cl" style="--i:44"></i><i class="e cl" style="--i:45"></i><i class="e cl" style="--i:46"></i><i class="e cl" style="--i:47"></i><i class="e cl" style="--i:48"></i><i class="e cl" style="--i:49"></i><i class="e cl" style="--i:50"></i><i class="e cl" style="--i:51"></i><i class="e cl" style="--i:52"></i><i class="e cl" style="--i:53"></i><i class="e cl" style="--i:54"></i><i class="e cl" style="--i:55"></i><i class="e cl" style="--i:56"></i><i class="e cl" style="--i:57"></i><i class="e cl" style="--i:58"></i><i class="e cl" style="--i:59"></i><i class="e cl" style="--i:60"></i><i class="e cl" style="--i:61"></i><i class="e cl" style="--i:62"></i><i class="e cl" style="--i:63"></i><i class="e cl" style="--i:64"></i><i class="e cl" style="--i:65"></i><i class="e cl" style="--i:66"></i><i class="e cl" style="--i:67"></i><i class="e cl" style="--i:68"></i><i class="e cl" style="--i:69"></i><i class="e cl" style="--i:70"></i><i class="e cl" style="--i:71"></i><i class="e cl" style="--i:72"></i><i class="e cl" style="--i:73"></i><i class="e cl" style="--i:74"></i><i class="e cl" style="--i:75"></i><i class="e cl" style="--i:76"></i><i class="e cl" style="--i:77"></i><i class="e cl" style="--i:78"></i></div></div>
+<div class="row dim"><div class="n"><span class="h">Google Cloud or Azure</span><b>29 of 42</b>13 companies</div>
+<div class="led" role="img" aria-label="Google Cloud or Azure: 29 of 42 endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e pq" style="--i:3"></i><i class="e pq" style="--i:4"></i><i class="e pq" style="--i:5"></i><i class="e pq" style="--i:6"></i><i class="e pq" style="--i:7"></i><i class="e pq" style="--i:8"></i><i class="e pq" style="--i:9"></i><i class="e pq" style="--i:10"></i><i class="e pq" style="--i:11"></i><i class="e pq" style="--i:12"></i><i class="e pq" style="--i:13"></i><i class="e pq" style="--i:14"></i><i class="e pq" style="--i:15"></i><i class="e pq" style="--i:16"></i><i class="e pq" style="--i:17"></i><i class="e pq" style="--i:18"></i><i class="e pq" style="--i:19"></i><i class="e pq" style="--i:20"></i><i class="e pq" style="--i:21"></i><i class="e pq" style="--i:22"></i><i class="e pq" style="--i:23"></i><i class="e pq" style="--i:24"></i><i class="e pq" style="--i:25"></i><i class="e pq" style="--i:26"></i><i class="e pq" style="--i:27"></i><i class="e pq" style="--i:28"></i><i class="e cl" style="--i:29"></i><i class="e cl" style="--i:30"></i><i class="e cl" style="--i:31"></i><i class="e cl" style="--i:32"></i><i class="e cl" style="--i:33"></i><i class="e cl" style="--i:34"></i><i class="e cl" style="--i:35"></i><i class="e cl" style="--i:36"></i><i class="e cl" style="--i:37"></i><i class="e cl" style="--i:38"></i><i class="e cl" style="--i:39"></i><i class="e cl" style="--i:40"></i><i class="e cl" style="--i:41"></i></div></div>
+<div class="row dim"><div class="n"><span class="h">Own or other servers</span><b>3 of 28</b>16 companies</div>
+<div class="led" role="img" aria-label="Own or other servers: 3 of 28 endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e cl" style="--i:3"></i><i class="e cl" style="--i:4"></i><i class="e cl" style="--i:5"></i><i class="e cl" style="--i:6"></i><i class="e cl" style="--i:7"></i><i class="e cl" style="--i:8"></i><i class="e cl" style="--i:9"></i><i class="e cl" style="--i:10"></i><i class="e cl" style="--i:11"></i><i class="e cl" style="--i:12"></i><i class="e cl" style="--i:13"></i><i class="e cl" style="--i:14"></i><i class="e cl" style="--i:15"></i><i class="e cl" style="--i:16"></i><i class="e cl" style="--i:17"></i><i class="e cl" style="--i:18"></i><i class="e cl" style="--i:19"></i><i class="e cl" style="--i:20"></i><i class="e cl" style="--i:21"></i><i class="e cl" style="--i:22"></i><i class="e cl" style="--i:23"></i><i class="e cl" style="--i:24"></i><i class="e cl" style="--i:25"></i><i class="e cl" style="--i:26"></i><i class="e cl" style="--i:27"></i></div></div>
+<div class="key"><span><i class="e pq" aria-hidden="true"></i>Offered post-quantum key exchange</span><span><i class="e cl" aria-hidden="true"></i>Classical only in our test</span></div>
+
+</div></section>
+
+<section id="switch"><h2>Set a post-quantum security policy with Terraform</h2>
+<p>Set <code>ssl_policy</code> on every HTTPS listener: leaving it out is what gave our lab listener <code>ELBSecurityPolicy-2016-08</code>. These are the two listeners we applied with Terraform (AWS provider <code>~&gt; 5.0</code>) and tested in our lab on 6 Dec 2026 (run 2), trimmed to the listener resources; the load balancer, certificate and security group are left out. Both answered with a fixed response and had no targets.</p>
+<div class="fn"><span>main.tf (applied and tested in our lab, run 2)</span><span>Terraform</span></div>
+<pre tabindex="0" role="region" aria-label="Terraform: an HTTPS listener with the ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 security policy, and one with no ssl_policy, as tested in our lab">resource &quot;aws_lb_listener&quot; &quot;pq&quot; {
+  load_balancer_arn = aws_lb.lab.arn
+  port              = 443
+  protocol          = &quot;HTTPS&quot;
+  certificate_arn   = aws_acm_certificate.lab.arn
+<span class="g">  ssl_policy        = &quot;ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09&quot;</span>
+  default_action {
+    type = &quot;fixed-response&quot;
+    fixed_response {
+      content_type = &quot;text/plain&quot;
+      message_body = &quot;lab&quot;
+      status_code  = &quot;200&quot;
+    }
+  }
+}
+resource &quot;aws_lb_listener&quot; &quot;classical&quot; {
+  load_balancer_arn = aws_lb.lab.arn
+  port              = 8443
+  protocol          = &quot;HTTPS&quot;
+  certificate_arn   = aws_acm_certificate.lab.arn
+  default_action {
+    type = &quot;fixed-response&quot;
+    fixed_response {
+      content_type = &quot;text/plain&quot;
+      message_body = &quot;lab&quot;
+      status_code  = &quot;200&quot;
+    }
+  }
+}</pre>
+<p class="s">The second listener has no <code>ssl_policy</code>, and AWS assigned it <code>ELBSecurityPolicy-2016-08</code>. In run 1, <code>ssl_policy = &quot;ELBSecurityPolicy-TLS13-1-2-PQ-2025-09&quot;</code> also offered X25519MLKEM768. According to AWS, that policy differs from the Res-PQ one only in a wider TLS 1.2 cipher list: it keeps four CBC-mode ECDHE ciphers that Res-PQ drops.</p>
+<div class="fn"><span>Your listener: forward to targets (not run in our lab)</span><span>Terraform</span></div>
+<pre tabindex="0" role="region" aria-label="Terraform: the default action for a listener that forwards to a target group, not run in our lab">  default_action {
+    type             = &quot;forward&quot;
+    target_group_arn = aws_lb_target_group.app.arn
+  }</pre>
+<p class="s">On a real listener keep your existing <code>default_action</code>; only <code>ssl_policy</code> needs to change. Run <b>terraform plan</b> first and check that <code>ssl_policy</code> is the only change.</p></section>
+
+<section id="verify"><h2>Verify the listener negotiates the hybrid group</h2>
+<p>Run the same commands against the listener after the change. Look for <code>Negotiated TLS1.3 group: X25519MLKEM768</code>, and check that TLS 1.0 no longer connects. Then repeat it for every HTTPS listener, including the ones partners call.</p></section>
+
+<section id="policy"><h2>How to check your policy without a handshake</h2>
+<p>If you can read the AWS account, the AWS CLI shows each listener’s policy directly. We ran both commands in our lab on 6 Dec 2026.</p>
+<div class="fn"><span>Terminal</span><span>AWS CLI</span></div>
+<pre tabindex="0" role="region" aria-label="Command: the policy on each listener of one load balancer"><span class="c"># the policy on each listener of one load balancer</span>
+aws elbv2 describe-listeners --load-balancer-arn &lt;arn&gt; --query &#x27;Listeners[].[Port,SslPolicy]&#x27; --output text
+
+<span class="c"># every policy available to Application Load Balancers</span>
+aws elbv2 describe-ssl-policies --load-balancer-type application</pre>
+<div class="fn"><span>describe-listeners, run 2 (port 8443 had no ssl_policy in Terraform)</span><span>Our lab, 6 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="describe-listeners, run 2 (port 8443 had no ssl_policy in Terraform)"><span class="a">443	ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09
+8443	ELBSecurityPolicy-2016-08</span></pre>
+<p class="s"><code>ELBSecurityPolicy-2016-08</code> on a listener means no TLS 1.3, so no post-quantum key exchange. According to AWS, policies with <code>PQ</code> in the name offer hybrid post-quantum key exchange (<code>X25519MLKEM768</code>, <code>SecP256r1MLKEM768</code>, <code>SecP384r1MLKEM1024</code>) on TLS 1.3 only. The CNSA 2.0 policies (<code>CNSA2</code> in the name) are different: AWS says they use pure ML-KEM-1024 and don’t support the hybrid groups. We didn’t test them. A policy name tells you what the listener is set to; the handshake test above shows what it actually negotiated.</p></section>
+
+<section id="pitfalls"><h2>Common pitfalls</h2>
+<div class="pit">
+<div><b>No <code>ssl_policy</code> in Terraform means no TLS 1.3</b><span>If your Terraform doesn’t set <code>ssl_policy</code>, AWS gives the listener <code>ELBSecurityPolicy-2016-08</code>: no TLS 1.3, so no post-quantum key exchange, and TLS 1.0 and 1.1 still accepted. We saw this in our lab on 6 Dec 2026: a normal client got TLS 1.2 with classical ECDHE P-256. According to AWS, the CLI, CloudFormation and the CDK use the same default, while the console defaults to <code>ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09</code>. So a listener made by hand and one made by your pipeline can differ.</span></div>
+<div><b>TLS 1.3 alone isn’t enough</b><span>In run 1, a listener on <code>ELBSecurityPolicy-TLS13-1-2-2021-06</code> supported TLS 1.3 but refused the hybrid group, and a normal client got classical X25519. Look for <code>PQ</code> in the policy name, then test it.</span></div>
+<div><b>The website is covered but the API listener isn’t</b><span>Each listener has its own policy. The one on your marketing site says nothing about the one on <code>api.</code></span></div>
+<div><b>The hop behind the load balancer</b><span>Traffic from the ALB to your targets is a separate connection with its own settings. The listener policy doesn’t cover it, and we haven’t tested that leg.</span></div>
+</div></section>
+
+<section id="scope"><h2>What this does and doesn’t cover</h2>
+<div class="scope"><p><b>It protects</b> the confidentiality of traffic between clients and this listener, against recording now and decrypting later.</p>
+<ul><li>Hybrid key exchange works on TLS 1.3 only. AWS says a client that connects with TLS 1.2 gets a classical group.</li><li>Certificates and signatures stay classical until post-quantum signatures are deployed.</li><li>It doesn’t secure the connection from the ALB to your targets.</li><li>We didn’t test API Gateway, Network Load Balancers, the ALB-to-target leg, CA-issued certificates, the FIPS or CNSA 2.0 policies, or clients other than OpenSSL 3.5.7. The policy names are as of 6 Dec 2026.</li><li>It isn’t a compliance claim. No UK regulation requires it today.</li></ul></div></section>
+
+<section id="sources"><h2>Sources</h2>
+<ul class="src"><li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html">AWS Elastic Load Balancing: Security policies for your Application Load Balancer</a><span>accessed 6 Dec 2026</span></li><li><a href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard</a><span>Aug 2024</span></li><li><a href="https://solidquantum.io/study.html">SolidQuantum study, rounds 1 and 2</a><span>Dec 2026</span></li></ul></section>
+<section class="end dark" id="scorecard"><h2>Check yours</h2>
+<p>Get a free scorecard of your public endpoints within 48 hours. It shows which endpoints offered post-quantum key exchange and which didn’t.</p>
+<a class="btn" href="https://solidquantum.io/#start">Get your free scorecard</a></section>
+<div class="rel"><div><b>API Gateway</b><small>What a custom domain negotiates today, and where to check. Coming soon.</small></div><div><b>APIs and login pages</b><small>Why a post-quantum website isn’t a guide to the API and login behind it. Coming soon.</small></div><div><b>Answering a supplier questionnaire</b><small>Plain answers mapped to NSA and CISA vendor questions. Coming soon.</small></div></div>
+</article></div>
+</main>
+<footer><div class="wrap"><p>SolidQuantum, a trading division of SOLID COMPUTING Ltd (07795981), London.</p>
+<p>Passive public checks only. Hybrid key exchange protects data in transit; certificates stay classical.</p></div></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
