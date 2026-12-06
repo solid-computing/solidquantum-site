@@ -151,6 +151,7 @@ a{color:inherit}
 .seg button:not([aria-pressed="true"]):hover{color:#fff}
 .verdict{margin-top:18px;animation:rise .5s ease-out 2s both}
 @keyframes rise{from{opacity:0}to{opacity:1}}
+.hs.wait .ln,.hs.wait .verdict{animation-play-state:paused}
 .state{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;color:var(--off)}
 .state::before{content:"";flex:none;width:22px;border-top:3px solid currentColor}
 .state.ok{color:var(--on-lit)}
@@ -844,6 +845,15 @@ input[aria-invalid="true"]{border-color:var(--off)}
   };
   const reply = document.getElementById('reply'), ln = document.getElementById('reply-ln');
   const verdict = document.getElementById('verdict'), state = document.getElementById('state');
+  // Draw the handshake when the card comes into view, not while it is still below the fold
+  const hs = document.querySelector('.hs');
+  if ('IntersectionObserver' in window) {
+    hs.classList.add('wait');
+    const io = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting)) { hs.classList.remove('wait'); io.disconnect(); }
+    }, { threshold: 0.4 });
+    io.observe(hs);
+  }
   document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
     const s = states[b.dataset.state];
     document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -854,6 +864,8 @@ input[aria-invalid="true"]{border-color:var(--off)}
     ln.classList.toggle('ln-one', !s.ok);
     ln.style.animation = 'none'; void ln.offsetWidth; ln.style.animation = '';
     ln.style.animationDelay = '0s';
+    const v = verdict.parentNode;
+    v.style.animation = 'none'; void v.offsetWidth; v.style.animation = 'rise .25s ease-out both';
   }));
 
   // Buttons that lead to the form preselect what the visitor needs
