@@ -19,7 +19,7 @@ header.bar{position:sticky;top:0;z-index:5;background:var(--ink);border-bottom:1
 header.bar .wrap{display:flex;align-items:center;gap:20px;height:60px}
 header.bar :focus-visible{outline-color:var(--lit)}
 .brand{font:800 17px var(--sans);font-stretch:112%;letter-spacing:-.02em;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px}
-.mark{width:22px;height:14px;display:grid;gap:4px}.mark i{display:block;height:3px;background:var(--lit);border-radius:2px}.mark i+i{background:#fff}
+.brand .logo{width:26px;height:26px;flex:none}
 nav.top{margin-left:auto;display:flex;gap:22px;font:500 15px var(--sans)}
 nav.top a{color:var(--mist);text-decoration:none}nav.top a[aria-current]{color:#fff;box-shadow:0 2px 0 var(--lit)}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:6px;border:2px solid var(--lit);background:var(--lit);color:var(--ink);font:700 16px var(--sans);text-decoration:none}
