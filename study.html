@@ -18,17 +18,23 @@
 <meta name="twitter:image" content="https://solidquantum.io/og.png">
 <meta property="og:site_name" content="SolidQuantum">
 <meta property="og:image:type" content="image/png">
-<meta name="twitter:title" content="SolidQuantum: know you're quantum-safe. Stay that way.">
-<meta name="twitter:description" content="Post-quantum checks, evidence and fixes for B2B fintech and SaaS. Free scorecard of your public endpoints within 48 hours.">
+<meta name="twitter:title" content="Post-quantum key exchange at B2B software suppliers: Round 1, December 2026">
+<meta name="twitter:description" content="A passive check of 50 UK and US B2B software suppliers: websites mostly use post-quantum key exchange; the API, login and app endpoints behind them often don&#39;t.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="artifact-thumbnail" href="og.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://solidquantum.io/study.html">
+<link rel="preload" href="fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"SolidQuantum","legalName":"SOLID COMPUTING Ltd","url":"https://solidquantum.io/","logo":"https://solidquantum.io/apple-touch-icon.png","email":"hello@solidquantum.io","address":{"@type":"PostalAddress","streetAddress":"Apollo House, Hallam Way, Whitehills Business Park","addressLocality":"Blackpool","postalCode":"FY4 5FS","addressCountry":"GB"}}
+</script>
 <style>
+/* Self-hosted fonts (SIL Open Font License, see fonts/OFL.txt). Latin subset, variable width and weight. */
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;
+  src:url(fonts/archivo-latin-wdth-wght.woff2) format('woff2-variations'),url(fonts/archivo-latin-wdth-wght.woff2) format('woff2')}
+@font-face{font-family:'Martian Mono';font-style:normal;font-weight:100 800;font-stretch:75% 112.5%;font-display:swap;
+  src:url(fonts/martian-mono-latin-wdth-wght.woff2) format('woff2-variations'),url(fonts/martian-mono-latin-wdth-wght.woff2) format('woff2')}
 /*
   IDEA    Hybrid key exchange is two locks on one connection. Two lines = classical + ML-KEM.
           One line = classical only. Dashed = up to a supplier. The mark is data wherever it
@@ -128,13 +134,13 @@ a{color:inherit}
 .ends{display:flex;justify-content:space-between;gap:12px}
 .end{font:400 13px/1.35 var(--sans);color:var(--mist);max-width:56%}
 .end b{display:block;font-weight:600;font-size:14.5px;color:#fff;white-space:nowrap}
-.end code{font:400 10.5px/1.4 var(--mono);font-stretch:75%;overflow-wrap:anywhere}
+.end code{font:400 12px/1.4 var(--mono);font-stretch:75%;overflow-wrap:anywhere}
 .end-r{text-align:right}
 .ladder{position:relative;margin-top:8px;padding-block:4px}
 .ladder::before,.ladder::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--ink-line)}
 .ladder::before{left:0}.ladder::after{right:0}
 .msg{padding:10px 0 12px}
-.msg .lbl{padding-inline:12px;font:400 clamp(10.5px,1vw,12.5px)/1.5 var(--mono);font-stretch:75%;color:var(--mist);overflow-wrap:anywhere}
+.msg .lbl{padding-inline:12px;font:400 clamp(12px,1vw,12.5px)/1.5 var(--mono);font-stretch:75%;color:var(--mist);overflow-wrap:anywhere}
 .msg .lbl b{font-weight:500;color:#fff;margin-right:.5em}
 .msg-back .lbl{text-align:right}
 .ln{position:relative;height:11px;margin:8px 2px 0;border-block:2px solid var(--on-lit);animation:draw-r .9s cubic-bezier(.2,.7,.2,1) .3s both}
@@ -151,6 +157,7 @@ a{color:inherit}
 .seg button:not([aria-pressed="true"]):hover{color:#fff}
 .verdict{margin-top:18px;animation:rise .5s ease-out 2s both}
 @keyframes rise{from{opacity:0}to{opacity:1}}
+.hs.wait .ln,.hs.wait .verdict{animation-play-state:paused}
 .state{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;color:var(--off)}
 .state::before{content:"";flex:none;width:22px;border-top:3px solid currentColor}
 .state.ok{color:var(--on-lit)}
@@ -219,7 +226,7 @@ details[open]>summary .pm::before{transform:translate(0,5px) rotate(-135deg)}
 .doc-top span{font-size:14px;color:var(--soft)}
 .gr{flex:none;text-align:center;border:2px solid var(--ink);padding:4px 8px 7px;max-width:100px}
 .gr strong{display:block;font:800 42px/1 var(--sans);font-stretch:112%}
-.gr em{display:block;font-style:normal;font-size:11.5px;line-height:1.25;color:var(--soft)}
+.gr em{display:block;font-style:normal;font-size:12px;line-height:1.25;color:var(--soft)}
 .doc .head{margin:18px 0 4px;font-size:clamp(17px,1.6vw,19px);font-weight:600;line-height:1.35}
 .hosts{list-style:none;margin:12px 0 0;padding:0}
 .hosts li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--rule)}
@@ -343,11 +350,6 @@ input[aria-invalid="true"]{border-color:var(--off)}
 .preview figcaption{margin-top:14px;font-size:14px;color:var(--mist)}
 @media (max-width:700px){.pv-frame{max-height:300px;transform:none}}
 @media (prefers-reduced-motion:reduce){.pv-frame{transform:none}}
-
-
-
-
-
 
 /* study:css */
 .proof{background:var(--ink);color:#fff;border-top:1px solid var(--ink-line)}
@@ -496,7 +498,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
 
 <footer class="foot dark">
   <div class="wrap">
-    <span>SolidQuantum is a trading division of SOLID COMPUTING Ltd, registered in England and Wales, company number 07795981.</span>
+    <span>SolidQuantum is a trading name of SOLID COMPUTING Ltd, registered in England and Wales, company number 07795981. Registered office: Apollo House, Hallam Way, Whitehills Business Park, Blackpool FY4 5FS, United Kingdom. <a href="privacy.html">Privacy</a></span>
     <span>hello@solidquantum.io</span>
   </div>
 </footer>
