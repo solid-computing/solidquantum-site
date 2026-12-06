@@ -470,11 +470,11 @@ input[aria-invalid="true"]{border-color:var(--off)}
 <section class="proof dark" aria-label="What our study found">
   <div class="wrap">
     <div class="proof-grid">
-      <p class="stat"><b class="warn">18 of 40</b><span>suppliers had a post-quantum website but an API, login or app endpoint that didn't negotiate it in our test. The website is a poor guide to the rest.</span></p>
-      <p class="stat"><b class="warn">6 of 52</b><span>API, login and app endpoints run directly on servers (AWS or their own) negotiated post-quantum key exchange in our test. Behind a managed edge or web platform: 111 of 111.</span></p>
-      <p class="stat"><b>82%</b><span>of main websites did use it, mostly because their hosting platform switches it on.</span></p>
+      <p class="stat"><b class="warn">32 of 87</b><span>suppliers had a post-quantum website but an API, login or app endpoint that didn't negotiate it in our test. The website is a poor guide to the rest.</span></p>
+      <p class="stat"><b class="warn">18 of 107</b><span>API, login and app endpoints run directly on servers (AWS or their own) negotiated post-quantum key exchange in our test. Behind a managed edge or web platform: 235 of 235.</span></p>
+      <p class="stat"><b>83%</b><span>of main websites did use it (91 of 110), mostly because their hosting platform switches it on.</span></p>
     </div>
-    <p class="proof-src">Round 1, December 2026: a passive check of 50 UK and US B2B software suppliers. Aggregate, counted by company; a small sample, not claimed to be representative. Covers data in transit only. <a href="study.html">Read the study</a></p>
+    <p class="proof-src">Rounds 1 and 2, December 2026: a passive check of 110 B2B software suppliers (49 UK, 42 US, 9 Canada, 10 elsewhere), sampled from public lists. Aggregate, counted by company; not representative. Covers data in transit only. <a href="study.html">Read the study</a></p>
   </div>
 </section>
 <!-- /study:strip -->
@@ -495,7 +495,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
         <summary class="gap-row"><i class="mk" aria-hidden="true"></i><span class="st">Usually on</span>
           <h3>Websites behind Cloudflare, CloudFront or similar</h3>
           <span class="plain">Switched on for you; we still check.</span><i class="pm" aria-hidden="true"></i></summary>
-        <p class="tech">In our study, every endpoint behind a managed CDN or web platform had it.</p>
+        <p class="tech">In our study, every API, login and app endpoint we found behind a managed CDN or web platform negotiated it: 235 of 235.</p>
       </details>
       <details class="gap">
         <summary class="gap-row"><i class="mk mk-one" aria-hidden="true"></i><span class="st st-off">Often off</span>
@@ -532,17 +532,17 @@ input[aria-invalid="true"]{border-color:var(--off)}
 <section class="sec sec-band found" id="found" aria-labelledby="found-h">
   <div class="wrap found-grid">
     <div>
-      <h2 id="found-h">What we found at 50 real suppliers.</h2>
-      <p class="intro">The same passive check as our free scorecard. Most main websites negotiated post-quantum key exchange; the API, login and app endpoints behind them often didn't, and hosting mattered most. A small first sample.</p>
-      <div class="chips" aria-label="Sample"><span>29 UK</span><span>19 US</span><span>2 in other countries</span></div>
+      <h2 id="found-h">What we found at 110 real suppliers.</h2>
+      <p class="intro">The same passive check as our free scorecard. Most main websites negotiated post-quantum key exchange; the API, login and app endpoints behind them often didn't, and hosting mattered most. A small sample, not representative.</p>
+      <div class="chips" aria-label="Sample"><span>49 UK</span><span>42 US</span><span>9 Canada</span><span>10 elsewhere</span></div>
       <a class="more" href="study.html">Read the full study</a>
     </div>
     <div>
       <div class="bars" role="list" aria-label="API, login and app endpoints that negotiated post-quantum key exchange, by hosting">
-        <div class="bar-row" role="listitem"><h3>Managed edge or web platform</h3><div class="track" aria-hidden="true"><div class="fill" style="width:100%"></div></div><span class="pc">100%<small>111 of 111 · 34 suppliers</small></span></div>
-        <div class="bar-row" role="listitem"><h3>Google Cloud or Azure</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:43%"></div></div><span class="pc">43%<small>9 of 21 · 8 suppliers</small></span></div>
-        <div class="bar-row" role="listitem"><h3>Run directly on AWS</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:11%"></div></div><span class="pc">11%<small>4 of 35 · 15 suppliers</small></span></div>
-        <div class="bar-row" role="listitem"><h3>Own or other servers</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:12%"></div></div><span class="pc">12%<small>2 of 17 · 7 suppliers</small></span></div>
+        <div class="bar-row" role="listitem"><h3>Managed edge or web platform</h3><div class="track" aria-hidden="true"><div class="fill" style="width:100%"></div></div><span class="pc">100%<small>235 of 235 · 69 suppliers</small></span></div>
+        <div class="bar-row" role="listitem"><h3>Google Cloud or Azure</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:69%"></div></div><span class="pc">69%<small>29 of 42 · 13 suppliers</small></span></div>
+        <div class="bar-row" role="listitem"><h3>Run directly on AWS</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:19%"></div></div><span class="pc">19%<small>15 of 79 · 35 suppliers</small></span></div>
+        <div class="bar-row" role="listitem"><h3>Own or other servers</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:11%"></div></div><span class="pc">11%<small>3 of 28 · 16 suppliers</small></span></div>
       </div>
       <p class="bar-note">Endpoint counts by hosting, from providers' published IP ranges and DNS names. A supplier can appear in more than one row. Endpoints within one supplier aren't independent, so no intervals.</p>
     </div>
@@ -893,5 +893,6 @@ input[aria-invalid="true"]{border-color:var(--off)}
   });
 }
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

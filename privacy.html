@@ -403,7 +403,7 @@ body{background:var(--ink)}
 <section class="hero dark" style="padding-block:clamp(40px,6vw,80px)">
   <div class="wrap">
     <h1 style="font-weight:800;font-size:clamp(32px,4.6vw,52px);line-height:1.04;letter-spacing:-.035em">Privacy notice</h1>
-    <p style="margin-top:16px;font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:40em;color:var(--mist)">How SolidQuantum handles your information. Last updated 6 December 2026.</p>
+    <p style="margin-top:16px;font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:40em;color:var(--mist)">How SolidQuantum handles your information. Last updated 6 December 2026 (analytics added).</p>
   </div>
 </section>
 <section class="sec" style="background:var(--paper);color:var(--ink)">
@@ -414,7 +414,8 @@ body{background:var(--ink)}
       <p>SolidQuantum is a trading name of SOLID COMPUTING Ltd, registered in England and Wales (company number 07795981), registered office: Apollo House, Hallam Way, Whitehills Business Park, Blackpool FY4 5FS, United Kingdom. We are the controller of the personal information described here. Contact us at <a href="mailto:hello@solidquantum.io">hello@solidquantum.io</a>.</p>
 
       <h2>What this website collects</h2>
-      <p>Nothing directly. The site has no cookies, analytics, tracking pixels or third-party fonts or scripts. The request form doesn't send anything to us by itself: it opens your own email app with a message for you to review and send.</p>
+      <p>The site sets no cookies and has no advertising or tracking pixels. Our fonts are hosted on our own server. The request form doesn't send anything to us by itself: it opens your own email app with a message for you to review and send.</p>
+      <p>We use Cloudflare Web Analytics to count visits. It's a small script loaded from static.cloudflareinsights.com that sets no cookies, doesn't use your browser's local storage, and doesn't fingerprint you or follow you across other sites. We see aggregate figures only: page views, referring sites, country, device and browser type, and page-speed measures. Cloudflare processes this on our behalf; see Cloudflare's privacy policy for details. Our lawful basis is our legitimate interest in understanding how the site is used.</p>
       <p>The site is hosted on GitHub Pages. Like any web host, GitHub may log technical data such as IP addresses to run and protect its service. See GitHub's privacy statement for details.</p>
 
       <h2>What we hold when you contact us</h2>
@@ -433,7 +434,7 @@ body{background:var(--ink)}
       <p>Our published studies use only passive public checks (what a browser does) and report aggregate figures. We never name the companies checked.</p>
 
       <h2>Who we share it with</h2>
-      <p>Our email provider (Google Workspace) stores our email. We don't sell your information or share it for marketing. We use a vetted partner only if you ask us for work they deliver, and only with your agreement.</p>
+      <p>Our email provider (Google Workspace) stores our email. Cloudflare provides our website analytics. We don't sell your information or share it for marketing. We use a vetted partner only if you ask us for work they deliver, and only with your agreement.</p>
 
       <h2>How long we keep it</h2>
       <p>Enquiries and scorecards: up to 12 months after our last contact, unless you become a client. Client records: as long as needed for the contract and for legal and accounting purposes (usually up to 6 years). Opt-out requests: kept so we can honour them.</p>
@@ -476,5 +477,6 @@ body{background:var(--ink)}
   wide.addEventListener('change', () => setMenu(false));
 }
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
