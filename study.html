@@ -185,9 +185,8 @@ a{color:inherit}
 summary{cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 .pm{position:relative;flex:none;width:16px;height:16px;align-self:center;justify-self:end}
-.pm::before,.pm::after{content:"";position:absolute;left:0;right:0;top:7px;border-top:2px solid currentColor}
-.pm::after{transform:rotate(90deg)}
-details[open]>summary .pm::after{display:none}
+.pm::before{content:"";position:absolute;left:3px;top:1px;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+details[open]>summary .pm::before{transform:translate(0,5px) rotate(-135deg)}
 
 /* gaps */
 .tally{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:8px;font-size:15px;color:var(--soft)}
@@ -204,6 +203,7 @@ details[open]>summary .pm::after{display:none}
 .gap-row .plain{grid-column:2;margin-top:3px;font-size:16px;color:var(--soft)}
 .gap-row .pm{grid-column:3;grid-row:1/4}
 .gap .tech{padding:0 30px 18px 40px;font-size:15px;color:var(--soft)}
+@media (min-width:900px){.gaps-head{position:sticky;top:calc(var(--bar) + 32px)}}
 .gap code{font:400 12px var(--mono);font-stretch:80%;color:var(--ink);overflow-wrap:anywhere}
 
 /* scorecard */
