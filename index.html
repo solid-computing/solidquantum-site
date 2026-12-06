@@ -16,6 +16,13 @@
 <meta property="og:image:alt" content="Solid Quantum: Know you're quantum-safe. Stay that way. A TLS handshake where the client offers post-quantum key exchange and the server answers with classical only.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://solidquantum.io/og.png">
+<meta property="og:site_name" content="Solid Quantum">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:title" content="Solid Quantum: know you're quantum-safe. Stay that way.">
+<meta name="twitter:description" content="Post-quantum checks, evidence and fixes for B2B fintech and SaaS. Free scorecard of your public endpoints within 48 hours.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="artifact-thumbnail" href="og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,7 +79,8 @@ a{color:inherit}
 .bar{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;border-bottom:1px solid var(--ink-line)}
 .bar-in{display:flex;align-items:center;gap:6px;min-height:var(--bar)}
 .brand{display:inline-flex;align-items:center;flex:none;gap:8px;min-height:44px;margin-right:auto;font:700 16px/1 var(--sans);font-stretch:108%;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-.brand .mk{width:20px;height:8px}
+.brand .logo{width:24px;height:24px;flex:none}
+@media (min-width:900px){.brand .logo{width:28px;height:28px}}
 .bar-cta{flex:none;min-height:44px;padding:0 11px;font-size:14px;white-space:nowrap}
 .bar-cta,.nav .btn{transition:opacity .2s,visibility .2s}
 .bar.hide-cta .bar-cta{opacity:0;visibility:hidden;pointer-events:none}
@@ -389,7 +397,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
 
 <header class="bar dark">
   <div class="wrap bar-in">
-    <a class="brand" href="#top"><span class="mk" aria-hidden="true"></span>Solid Quantum</a>
+    <a class="brand" href="#top"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M34.02 49.59A20 20 0 1 1 49.59 34.02" fill="none" stroke="currentColor" stroke-width="9"/><path d="M38.54 31.46l21 21M31.46 38.54l21 21" fill="none" stroke="var(--on-lit)" stroke-width="6"/></svg>Solid Quantum</a>
     <a class="btn btn-light bar-cta" href="#start">Free scorecard</a>
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
       <svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
