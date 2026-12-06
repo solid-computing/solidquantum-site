@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-quantum API security: check your API and login endpoints | SolidQuantum</title>
+<meta name="description" content="A post-quantum main website says little about your API and login endpoints. How to check each host with OpenSSL 3.5, where we found the gap, and what to change, with figures from our study.">
+<link rel="canonical" href="https://solidquantum.io/guides/endpoints/api-and-login/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SolidQuantum">
+<meta property="og:title" content="Post-quantum API security: check your API and login endpoints | SolidQuantum">
+<meta property="og:description" content="A post-quantum main website says little about your API and login endpoints. How to check each host with OpenSSL 3.5, where we found the gap, and what to change, with figures from our study.">
+<meta property="og:url" content="https://solidquantum.io/guides/endpoints/api-and-login/">
+<meta property="og:image" content="https://solidquantum.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/guides/assets/guides.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Post-quantum key exchange on your API and login endpoints", "description": "A post-quantum main website says little about your API and login endpoints. How to check each host with OpenSSL 3.5, where we found the gap, and what to change, with figures from our study.", "url": "https://solidquantum.io/guides/endpoints/api-and-login/", "mainEntityOfPage": "https://solidquantum.io/guides/endpoints/api-and-login/", "author": {"@type": "Person", "name": "Robiul Islam"}, "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "datePublished": "2026-12-06", "dateModified": "2026-12-06"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "Endpoint types", "item": "https://solidquantum.io/guides/endpoints/"}, {"@type": "ListItem", "position": 3, "name": "APIs and login pages", "item": "https://solidquantum.io/guides/endpoints/api-and-login/"}]}</script>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i></span>SolidQuantum</a>
+<nav class="top" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="https://solidquantum.io/study.html">Study</a><a href="https://solidquantum.io/#pricing">Packages</a></nav>
+<a class="btn sm" href="https://solidquantum.io/#start">Free scorecard</a></div></header>
+<main>
+<div class="dark"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="/guides/">Guides</a></li><li><a href="/guides/endpoints/">Endpoint types</a></li><li aria-current="page">APIs and login pages</li></ol></nav>
+<div class="art-hero">
+<h1>Post-quantum key exchange on your API and login endpoints</h1>
+<p class="answer">Your main website is a poor guide. In our study, 32 of 87 B2B software suppliers with an API, login or app endpoint we could see had a post-quantum main website but at least one of those endpoints that did not negotiate post-quantum key exchange in our test. Each host has its own TLS settings: in our study the managed edge platforms had the hybrid group on, while a load balancer, API gateway or server you run yourself keeps whatever its policy allows. List your API, login and app hosts and run the check below on each one with OpenSSL 3.5 or later.</p>
+<p class="fwd">Not an engineer? Send this to whoever owns your API and login hosts: the check takes a few minutes per list.</p>
+<div class="meta"><span>Last verified <b><time datetime="2026-12-06">6 Dec 2026</time></b></span><span>Tested with <b>OpenSSL 3.5.7</b></span><span>By <b>Robiul Islam</b></span><span>Study: <b>Rounds 1 and 2</b></span></div>
+</div></div></div>
+
+<div class="wrap art light">
+<details class="toc" open><summary>On this page</summary><ol>
+<li><a href="#test">Check your API and login hosts yourself</a></li><li><a href="#study">What we found</a></li><li><a href="#switch">Where the gap sits, and what to change</a></li><li><a href="#verify">Verify after each change</a></li><li><a href="#pitfalls">Common pitfalls</a></li><li><a href="#scope">What this does and doesn’t cover</a></li><li><a href="#sources">Sources</a></li></ol></details>
+<script>if(matchMedia('(max-width:860px)').matches)document.querySelector('.toc').removeAttribute('open')</script>
+<article class="body">
+<section id="test"><h2>Check your API and login hosts yourself</h2>
+<p>You need OpenSSL 3.5 or later (<code>openssl version</code>). First list your hosts in <code>hosts.txt</code>, one <code>host:port</code> per line: your API, login, app and partner-facing hosts, not just the main website. Your DNS zone, your front-end config and your API docs are good places to look. The check is a normal TLS handshake; run it only against hosts you own or are allowed to test. The outputs below come from our own lab on 6 Dec 2026: three OpenSSL test servers on our own machine (one offering the hybrid group, one on TLS 1.3 with classical groups only, one on TLS 1.2 only), and one listener from our ALB lab. None of them is a company’s endpoint. Key lines only; the full output is longer.</p>
+<div class="fn"><span>Terminal</span><span>Command</span></div>
+<pre tabindex="0" role="region" aria-label="Command: 1. one host: does it accept the hybrid group X25519MLKEM768?"><span class="c"># 1. one host: does it accept the hybrid group X25519MLKEM768?</span>
+openssl s_client -connect &lt;your-api-host&gt;:443 -servername &lt;your-api-host&gt; -tls1_3 -groups X25519MLKEM768 &lt;/dev/null
+
+<span class="c"># 2. every host in hosts.txt, with OpenSSL&#x27;s defaults: one line per host</span>
+while read -r host; do
+  printf &#x27;%s  &#x27; &quot;$host&quot;
+  openssl s_client -connect &quot;$host&quot; -servername &quot;${host%:*}&quot; &lt;/dev/null 2&gt;/dev/null \
+    | grep -E &#x27;^(Negotiated TLS1.3 group|Peer Temp Key|Protocol):&#x27; | tr &#x27;\n&#x27; &#x27; &#x27;
+  echo
+done &lt; hosts.txt</pre>
+<div class="fn"><span>Host list (command 2) against our three local test servers: hybrid, classical TLS 1.3, TLS 1.2 only</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="Host list (command 2) against our three local test servers: hybrid, classical TLS 1.3, TLS 1.2 only"><span class="a">$ ./check.sh   (the host-list loop above, run against hosts.txt)
+127.0.0.1:4433  Negotiated TLS1.3 group: X25519MLKEM768 Protocol: TLSv1.3
+127.0.0.1:4434  Peer Temp Key: X25519, 253 bits Protocol: TLSv1.3
+127.0.0.1:4435  Peer Temp Key: X25519, 253 bits Protocol: TLSv1.2</span></pre>
+<div class="fn"><span>Local test server offering the hybrid group: hybrid group only</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="Local test server offering the hybrid group: hybrid group only"><span class="g">$ openssl s_client -connect 127.0.0.1:4433 -tls1_3 -groups X25519MLKEM768
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>Local test server, TLS 1.3 with classical groups only: hybrid group only</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="Local test server, TLS 1.3 with classical groups only: hybrid group only"><span class="a">$ openssl s_client -connect 127.0.0.1:4434 -tls1_3 -groups X25519MLKEM768
+Negotiated TLS1.3 group: &lt;NULL&gt;
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>From our ALB lab (run 2): a listener with no ssl_policy, OpenSSL defaults</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="From our ALB lab (run 2): a listener with no ssl_policy, OpenSSL defaults"><span class="a">$ openssl s_client -connect &lt;alb&gt;:8443   (client defaults, no version forced)
+Peer Temp Key: ECDH, prime256v1, 256 bits
+New, TLSv1.2, Cipher is ECDHE-RSA-AES128-GCM-SHA256
+Protocol: TLSv1.2</span></pre>
+<p class="s">Read one line per host. <code>Negotiated TLS1.3 group: X25519MLKEM768</code> means the hybrid group was used. Any other group that isn’t a hybrid (<code>X25519</code>, <code>prime256v1</code>, <code>secp384r1</code>, <code>X448</code> and so on, often shown as <code>Peer Temp Key</code>) means a classical key exchange: that host did not negotiate post-quantum key exchange in our test. Another hybrid group, such as <code>SecP256r1MLKEM768</code>, still counts as post-quantum. <code>Protocol: TLSv1.2</code> means no TLS 1.3, so no hybrid group is possible. With only the hybrid group offered, <code>Cipher is (NONE)</code> means no connection was made. If a host shows no lines at all in command 2, which uses OpenSSL’s defaults, the handshake didn’t complete: check the host name, port and firewall before reading it as no hybrid group. Our classical test server spoke TLS 1.3 and still used X25519, so read the group line, not the protocol line.</p></section>
+
+<aside class="mid" aria-label="Free scorecard"><p>Don’t want to list and test every host by hand? The free scorecard checks the website, API and login endpoints we can see from outside, in 48 hours.</p>
+<a class="btn ink" href="https://solidquantum.io/#start">Get your free scorecard</a></aside>
+
+<section id="study"><h2>What we found</h2>
+<p>In our study, 91 of 110 suppliers’ main websites negotiated post-quantum key exchange. Of the 87 with an API, login or app endpoint we could see, 42 had at least one such endpoint that did not negotiate it in our test. The figure below is the overlap: a post-quantum main website with a gap behind it. Published website measurements show the same dependence on the platform: F5 Labs reported in September 2026 that support across the top million sites fell by more than half once Cloudflare-hosted domains were left out.</p>
+<div class="fig"><p class="big"><span>32</span> of 87 suppliers had a post-quantum main website but at least one API, login or app endpoint without it</p>
+<p>Counted by company: suppliers with at least one API, login or app endpoint we could see.</p>
+<p class="cap">Passive public check, study rounds 1 and 2, December 2026. 110 B2B software suppliers: 49 UK, 42 US, 9 Canada and 10 elsewhere. Counted by company; not claimed to be representative. “Classical only” means our test saw no post-quantum key exchange on that endpoint. It is not a rating of its overall security. Product endpoints by hosting, counted by endpoint: 235 of 235 on managed edge and CDN platforms offered post-quantum key exchange, against 15 of 79 run directly on AWS (load balancers, API Gateway and EC2, not via CloudFront) and 3 of 28 on companies’ own or other servers.</p></div></section>
+
+<section id="switch"><h2>Where the gap sits, and what to change</h2>
+<p>Post-quantum key exchange is set where TLS ends for each host, not once for the company. For each host without it, find where its TLS ends. On an AWS load balancer it is the listener’s security policy; on an API gateway, the gateway’s TLS settings; on a server you run, the TLS library version and its group setting. On an identity provider or supplier, it is their setting, not yours. The case we have tested is an Application Load Balancer listener. This is the listener we applied with Terraform (AWS provider <code>~&gt; 5.0</code>) and tested in our ALB lab on 6 Dec 2026 (run 2), trimmed to the listener resource.</p>
+<div class="fn"><span>main.tf (from our ALB lab, run 2: applied and tested)</span><span>Terraform</span></div>
+<pre tabindex="0" role="region" aria-label="Terraform: an HTTPS listener with the ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 security policy, as tested in our ALB lab">resource &quot;aws_lb_listener&quot; &quot;pq&quot; {
+  load_balancer_arn = aws_lb.lab.arn
+  port              = 443
+  protocol          = &quot;HTTPS&quot;
+  certificate_arn   = aws_acm_certificate.lab.arn
+<span class="g">  ssl_policy        = &quot;ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09&quot;</span>
+  default_action {
+    type = &quot;fixed-response&quot;
+    fixed_response {
+      content_type = &quot;text/plain&quot;
+      message_body = &quot;lab&quot;
+      status_code  = &quot;200&quot;
+    }
+  }
+}</pre>
+<p class="s">In our ALB lab this listener negotiated X25519MLKEM768 and refused TLS 1.1. A listener with no <code>ssl_policy</code> got <code>ELBSecurityPolicy-2016-08</code>: no TLS 1.3, so no hybrid group. On a real listener keep your existing <code>default_action</code> and change only <code>ssl_policy</code>. The Application Load Balancer guide has the full test, the policy check with the AWS CLI and the pitfalls. API Gateway and NGINX guides with tested config are still to come.</p></section>
+
+<section id="verify"><h2>Verify after each change</h2>
+<p>Run the same check against the host after the change and look for <code>Negotiated TLS1.3 group: X25519MLKEM768</code>. Keep <code>hosts.txt</code> next to your infrastructure code and run the check again whenever you add a host or change a load balancer, gateway or server: a new host gets its platform’s default, not the setting you chose elsewhere.</p></section>
+
+<section id="pitfalls"><h2>Common pitfalls</h2>
+<div class="pit">
+<div><b>Directly run endpoints are where it went missing</b><span>In our study, 15 of 79 product endpoints run directly on AWS offered post-quantum key exchange, and 3 of 28 on companies’ own or other servers: most did not. Product endpoints on managed edge and CDN platforms all did.</span></div>
+<div><b>A load balancer with no policy set</b><span>If your Terraform leaves out <code>ssl_policy</code> on an ALB listener, AWS assigns <code>ELBSecurityPolicy-2016-08</code>: no TLS 1.3, so no hybrid group. We saw this in our ALB lab on 6 Dec 2026, where a normal client got TLS 1.2 with classical ECDHE P-256.</span></div>
+<div><b>TLS 1.3 alone isn’t enough</b><span>Our classical test server spoke TLS 1.3 and still used X25519. <code>Protocol: TLSv1.3</code> is not the line to read; <code>Negotiated TLS1.3 group</code> is.</span></div>
+<div><b>The hop behind the edge</b><span>A host on a managed edge platform can show you the hybrid group while the connection from the edge to your origin is a separate one with its own settings. Cloudflare reported in September 2026 that only a minority of the origin servers it connects to supported X25519MLKEM768. This check can’t see that hop.</span></div>
+</div></section>
+
+<section id="scope"><h2>What this does and doesn’t cover</h2>
+<div class="scope"><p><b>It protects</b> the confidentiality of traffic between clients and each host that negotiates the hybrid group, against recording now and decrypting later.</p>
+<ul><li>X25519MLKEM768 combines classical X25519 with ML-KEM-768, the key-encapsulation mechanism NIST standardised in FIPS 203 (August 2024). It works on TLS 1.3 only: our TLS 1.2 test server got a classical group.</li><li>Certificates and signatures stay classical until post-quantum signatures (ML-DSA) are deployed.</li><li>It covers the hosts you list, tested from outside. It doesn’t see the hop from an edge or load balancer to your origin, traffic inside your network, or the outbound calls your application makes.</li><li>Login pages served by an identity provider, and supplier APIs, are set by those providers. The same check shows what they negotiated; the change is theirs, so ask them for a plan and a date.</li><li>Our outputs come from test servers on our own machine and one ALB in our own AWS account, with OpenSSL 3.5.7 as the client. We didn’t test API Gateway, NGINX or identity providers for this page, and other clients may offer different groups.</li><li>It isn’t a compliance claim. No UK regulation requires it today.</li></ul></div></section>
+
+<section id="sources"><h2>Sources</h2>
+<ul class="src"><li><a href="https://blog.cloudflare.com/automatic-key-exchange-for-origins/">Cloudflare blog: automatic post-quantum key exchange for origin servers</a><span>8 Sep 2026</span></li><li><a href="https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web">F5 Labs: 2026 State of PQC on the Web</a><span>22 Sep 2026</span></li><li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html">AWS Elastic Load Balancing: Security policies for your Application Load Balancer</a><span>accessed 6 Dec 2026</span></li><li><a href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard</a><span>Aug 2024</span></li><li><a href="https://solidquantum.io/study.html">SolidQuantum study, rounds 1 and 2</a><span>Dec 2026</span></li></ul></section>
+<section class="end dark" id="scorecard"><h2>Check yours</h2>
+<p>Get a free scorecard of your public endpoints within 48 hours. It shows which endpoints offered post-quantum key exchange and which didn’t.</p>
+<a class="btn" href="https://solidquantum.io/#start">Get your free scorecard</a></section>
+<div class="rel"><a href="/guides/aws/application-load-balancer/"><b>Application Load Balancer</b><small>Without ssl_policy, Terraform listeners get no TLS 1.3. The policy to set, with tested Terraform.</small></a><div><b>Answering a supplier questionnaire</b><small>Plain answers mapped to NSA and CISA vendor questions. Coming soon.</small></div><div><b>API Gateway</b><small>What a custom domain negotiates today, and where to check. Coming soon.</small></div><div><b>NGINX</b><small>One directive, an OpenSSL 3.5 build, and a command to prove it. Coming soon.</small></div></div>
+</article></div>
+</main>
+<footer><div class="wrap"><p>SolidQuantum, a trading division of SOLID COMPUTING Ltd (07795981), London.</p>
+<p>Passive public checks only. Hybrid key exchange protects data in transit; certificates stay classical.</p></div></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
