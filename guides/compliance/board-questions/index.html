@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What to Tell Your Board About Post-Quantum | SolidQuantum</title>
+<meta name="description" content="Plain answers to the questions boards ask about post-quantum risk: urgency, regulation, customer pressure, cost and what evidence to show.">
+<link rel="canonical" href="https://solidquantum.io/guides/compliance/board-questions/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SolidQuantum">
+<meta property="og:title" content="What to Tell Your Board About Post-Quantum | SolidQuantum">
+<meta property="og:description" content="Plain answers to the questions boards ask about post-quantum risk: urgency, regulation, customer pressure, cost and what evidence to show.">
+<meta property="og:url" content="https://solidquantum.io/guides/compliance/board-questions/">
+<meta property="og:image" content="https://solidquantum.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/guides/assets/guides.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "What to tell your board about post-quantum: questions and straight answers", "description": "Plain answers to the questions boards ask about post-quantum risk: urgency, regulation, customer pressure, cost and what evidence to show.", "url": "https://solidquantum.io/guides/compliance/board-questions/", "mainEntityOfPage": "https://solidquantum.io/guides/compliance/board-questions/", "author": {"@type": "Person", "name": "Robiul Islam"}, "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "datePublished": "2026-12-07", "dateModified": "2026-12-07"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "Questionnaires and guidance", "item": "https://solidquantum.io/guides/compliance/"}, {"@type": "ListItem", "position": 3, "name": "What to tell your board", "item": "https://solidquantum.io/guides/compliance/board-questions/"}]}</script>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="/"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M34.02 49.59A20 20 0 1 1 49.59 34.02" fill="none" stroke="currentColor" stroke-width="9"/><path d="M38.54 31.46l21 21M31.46 38.54l21 21" fill="none" stroke="var(--lit)" stroke-width="6"/></svg>SolidQuantum</a>
+<nav class="top" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="https://solidquantum.io/study.html">Study</a><a href="https://solidquantum.io/#pricing">Packages</a></nav>
+<a class="btn sm" href="https://solidquantum.io/#start">Free scorecard</a></div></header>
+<main>
+<div class="dark"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="/guides/">Guides</a></li><li><a href="/guides/compliance/">Questionnaires and guidance</a></li><li aria-current="page">What to tell your board</li></ol></nav>
+<div class="art-hero">
+<h1>What to tell your board about post-quantum: questions and straight answers</h1>
+<p class="answer">Directors tend to ask six things about post-quantum cryptography, covered below: risk, urgency, regulation, customers, cost and ownership. Encrypted traffic recorded today could be read once a large enough quantum computer exists, so long-lived data in transit comes first. Nobody can give a date for that computer, so plan on the agencies’ dates instead. Customers, banks in particular, are able to ask suppliers for a plan, and a published question list makes that easy.</p>
+<p class="answer">No UK regulation requires post-quantum cryptography today. The Bank of England, PRA and FCA have published effective practices that say they are not formal expectations, but they set out how boards can oversee the risk.</p>
+<p class="answer">Take one tested fact about your own hosts into the meeting. Your main website is a weak guide: in our study, 32 of 87 suppliers had a post-quantum main website and at least one API, login or app endpoint that did not negotiate post-quantum key exchange in our test. Before the meeting, run the handshake check from <a href="/guides/servers/x25519mlkem768/">the X25519MLKEM768 guide</a> on your API and login hosts.</p>
+<p class="fwd">Not the CTO? Send this to whoever will brief the board or risk committee. The answers need one afternoon of host checks behind them, not a project.</p>
+<div class="meta"><span>Last verified <b><time datetime="2026-12-07">7 Dec 2026</time></b></span><span>Evidence example: <b>OpenSSL 3.5.7</b></span><span>By <b>Robiul Islam</b></span><span>Study: <b>Rounds 1 and 2</b></span></div>
+</div></div></div>
+
+<div class="wrap art light">
+<details class="toc" open><summary>On this page</summary><ol>
+<li><a href="#risk">What is the risk, in two sentences</a></li><li><a href="#urgent">Is this urgent, and why not “wait and see”</a></li><li><a href="#regulation">Does any regulation require it today?</a></li><li><a href="#customers">What are our customers and banks going to ask us?</a></li><li><a href="#cost">What does it cost and who owns it?</a></li><li><a href="#show">What can we show, and what is still unknown?</a></li><li><a href="#test">The one check to run before the meeting</a></li><li><a href="#summary">A one-page summary to take into the meeting</a></li><li><a href="#not-to-say">What not to tell the board</a></li><li><a href="#study">Where suppliers stand today (our study)</a></li><li><a href="#scope">What this guide does and doesn’t cover</a></li><li><a href="#sources">Sources</a></li></ol></details>
+<script>if(matchMedia('(max-width:860px)').matches)document.querySelector('.toc').removeAttribute('open')</script>
+<article class="body">
+<section id="risk"><h2>What is the risk, in two sentences</h2>
+<p>Encrypted connections that agree their keys with classical public-key cryptography (RSA or elliptic curves) could be read by a large enough quantum computer. Someone who records that traffic today could read it later, so the data at risk now is data that must stay confidential for years.</p>
+<div class="qag"><h3>The questions directors ask first</h3>
+
+<div class="pit qa">
+<div><b>What exactly is the risk to us?</b><dl><dt>Answer</dt><dd>“Where traffic between our customers and our systems still uses classical key exchange, a large enough future quantum computer could break it. An attacker could record it now and read it then. That matters for data that must stay confidential for years: contracts, health or financial records, credentials. Separately, digital signatures and certificates will need replacing later; that is a second, slower change.” For the detail, see <a href="/guides/compliance/harvest-now-decrypt-later/">the harvest now, decrypt later guide</a>.</dd><dt>Evidence</dt><dd>A short list of the data you hold that must stay confidential for more than a few years, and the hosts it travels through.</dd><dt>Avoid</dt><dd>Saying today’s encryption has been broken. The risk is recording now and reading later.</dd></dl></div><div><b>Can a quantum computer read our data today?</b><dl><dt>Answer</dt><dd>“No publicly known quantum computer can break the encryption we use today. The NCSC says it is hard to predict when one will be able to.”</dd><dt>Evidence</dt><dd>The NCSC whitepaper and NIST IR 8547 in the sources below.</dd><dt>Avoid</dt><dd>Any year for when a quantum computer will arrive. Nobody can support one; quote the agencies’ planning dates instead.</dd></dl></div>
+</div></div>
+<p>Before the meeting, write down which of your data must stay secret longest. That list decides what you fix first.</p></section>
+
+<section id="urgent"><h2>Is this urgent, and why not “wait and see”</h2>
+<p>Boards like a deadline. There isn’t one set by a regulator, but there are dated agency plans, and waiting has a cost: whatever is recorded before you switch could be read by whoever recorded it, if a large enough quantum computer is ever built.</p>
+<div class="qag"><h3>Urgency</h3>
+
+<div class="pit qa">
+<div><b>When do we need to be done?</b><dl><dt>Answer</dt><dd>“We are planning on the agencies’ dates. The NCSC says organisations should finish discovery and an initial plan by 2028, the highest-priority migrations by 2031, and everything by 2035. NIST will deprecate today’s public-key algorithms after 2030 and disallow them after 2035 under its standards.”</dd><dt>Evidence</dt><dd>The NCSC timelines page (March 2025) and NIST IR 8547 (October 2026).</dd><dt>Avoid</dt><dd>Presenting the NIST years as your legal deadline. NIST sets standards for federal systems; for you its years are a planning edge, and for most customers the NCSC dates are the ones to cite.</dd></dl></div><div><b>Why not wait until it is needed?</b><dl><dt>Answer</dt><dd>“Two reasons. Traffic recorded before we switch stays exposed: for data that must stay secret for many years, the exposure has already started. The NCSC says this mostly matters for very high-value information, so we start with our longest-lived data. And these changes take years, because they reach hosts, suppliers and certificates. NIST’s own rule of thumb: if the years data must stay secret plus the years the move takes exceed the years until a quantum computer exists, you are already late. The first step, protecting traffic on our public hosts, is often a configuration change.”</dd><dt>Evidence</dt><dd>Your host list with the date each one was checked, and the hosts already switched.</dd><dt>Avoid</dt><dd>Alarm. Give the board a dated plan and a first step.</dd></dl></div>
+</div></div>
+<p>Put the NCSC’s 2028 milestone on the board’s calendar: discovery and an initial plan. That is the first thing you will report against.</p></section>
+
+<section id="regulation"><h2>Does any regulation require it today?</h2>
+<p>No UK regulation requires post-quantum cryptography today. Directors will still hear about the regulators’ paper, so give them its status in one line.</p>
+<div class="qag"><h3>Regulation</h3>
+
+<div class="pit qa">
+<div><b>Are we required to do this?</b><dl><dt>Answer</dt><dd>“Not by law or regulation today. In November 2026 the PRA, FCA and Bank of England published effective practices on quantum risk. The paper says they are not part of the regulators’ formal expectations. It does say boards and senior management need to consider the risk, that responsibility for it should be assigned to named individuals, and that the board can be given timely information on progress. It also says banks may ask the suppliers they depend on for their preparedness and migration plans.”</dd><dt>Evidence</dt><dd>The paper itself: para 1.2 (not formal expectations), paras 3.1 to 3.5 (board oversight, a named owner, management information), paras 6.4 to 6.6 (third parties).</dd><dt>Avoid</dt><dd>Saying a regulation requires it, or that you meet one. Both are untrue today and a director may repeat them to a customer.</dd></dl></div><div><b>What about US government rules?</b><dl><dt>Answer</dt><dd>“US federal agencies have their own migration orders. They bind those agencies and their systems. If we sell to federal agencies, their contracts may pass requirements to us; otherwise we treat NIST’s years as a planning edge.”</dd><dt>Evidence</dt><dd>NIST IR 8547, which sets the deprecation and disallowance years and refers to the federal orders.</dd><dt>Avoid</dt><dd>Quoting a federal agency deadline as if it applied to your company.</dd></dl></div>
+</div></div>
+<p>If you sell to banks, read paras 3.1 to 3.5 and 6.4 to 6.6 of the regulators’ paper before the meeting: they describe what your bank customers will ask of you.</p></section>
+
+<section id="customers"><h2>What are our customers and banks going to ask us?</h2>
+<p>The pressure comes from customers’ procurement and risk teams.</p>
+<div class="qag"><h3>Customer pressure</h3>
+
+<div class="pit qa">
+<div><b>Will customers ask us about this?</b><dl><dt>Answer</dt><dd>“They may. In July 2026 Australia’s cyber agency, with CISA and NSA, published a list of post-quantum questions to ask vendors: inventory, data flows, a plan, who owns it, dates. Banks following the regulators’ paper may ask material third parties for their preparedness and migration plans, and they stay accountable for the risk even when we provide the service.”</dd><dt>Evidence</dt><dd>The joint question list, and how you would answer it: see <a href="/guides/compliance/supplier-questionnaire/">the supplier questionnaire guide</a>.</dd><dt>Avoid</dt><dd>“Nobody has asked yet.” Even if true, the first request usually arrives inside a renewal with a deadline.</dd></dl></div><div><b>Could this cost us a deal?</b><dl><dt>Answer</dt><dd>“A vague answer could. A reviewer can run the same simple connection test we can, so a yes that their test contradicts is worse than a dated ‘not yet’ with an owner. Show what is done, what isn’t, and when.”</dd><dt>Evidence</dt><dd>A dated handshake result per public host, and the plan with owners and dates.</dd><dt>Avoid</dt><dd>Promising a customer a date before the host list exists.</dd></dl></div>
+</div></div>
+<p>Ask your account managers whether any customer questionnaire in the last year mentioned quantum or cryptography. Bring the answer to the meeting.</p></section>
+
+<section id="cost"><h2>What does it cost and who owns it?</h2>
+<p>Directors will want a number. Give them where the work sits first; a cost range belongs after discovery, not before.</p>
+<div class="qag"><h3>Cost and ownership</h3>
+
+<div class="pit qa">
+<div><b>What will it cost?</b><dl><dt>Answer</dt><dd>“Likely mostly engineering time. We have no cost figure yet. Hosts behind a managed edge platform often have it on already: in our study, every product endpoint on a managed edge or web platform offered post-quantum key exchange, against 15 of 79 endpoints run directly on AWS. The work sits on hosts we run ourselves, our outbound calls, our suppliers, and later our certificates. We will bring a costed plan once the host and supplier list is done.”</dd><dt>Evidence</dt><dd>The host list split into already on, configuration change, and bigger change, with the tickets for the first batch.</dd><dt>Avoid</dt><dd>A single number before discovery. Also be wary of paying extra for post-quantum support: the agencies’ vendor list names post-quantum support sold as a premium add-on as a concern.</dd></dl></div><div><b>Who owns it?</b><dl><dt>Answer</dt><dd>“One named executive, usually the CTO or Head of Engineering, owns the plan and reports on it. It sits in the risk register. Security or compliance owns the customer answers.”</dd><dt>Evidence</dt><dd>The risk register entry with the owner’s name and the next review date.</dd><dt>Avoid</dt><dd>Naming a team rather than a person. The regulators’ paper asks for clearly assigned responsibility, and the agencies’ vendor list asks for executive ownership.</dd></dl></div>
+</div></div>
+<p>Ask the board to agree one thing in this meeting: the named owner and the date of the first report.</p></section>
+
+<section id="show"><h2>What can we show, and what is still unknown?</h2>
+<p>Mark every line <b>tested</b> (we ran a check and kept the dated output) or <b>declared</b> (we state it but can’t show it from outside).</p>
+<div class="qag"><h3>Where we stand and what comes back to the board</h3>
+
+<div class="pit qa">
+<div><b>Where do we stand today?</b><dl><dt>Answer</dt><dd>“Our public hosts: [n] of [total] negotiate hybrid post-quantum key exchange, tested on [date]. Our main website is not the whole picture. Most suppliers’ main websites in a recent study used it, yet many had an API, login or app endpoint that didn’t. Internal links, outbound calls and suppliers are declared or not yet checked. Certificates stay classical until our providers support the next standard (a quantum-resistant replacement for today’s identity checks).”</dd><dt>Evidence</dt><dd>The handshake output per host, the coverage map (public endpoints, links that cross the internet, applications, plan and ownership, network and remote access), each marked tested, declared or not covered yet.</dd><dt>Avoid</dt><dd>Reporting the main website as the answer for the company. Check the API and login hosts too.</dd></dl></div><div><b>What will you report back, and when?</b><dl><dt>Answer</dt><dd>“Within [a month]: the host and supplier list, with what each negotiates. Within [a quarter]: a plan with owners and dates set inside the NCSC’s 2028, 2031 and 2035 milestones. After that, progress each quarter: hosts switched, suppliers answered, open risks.”</dd><dt>Evidence</dt><dd>A one-page quarterly report in the same format each time, so directors can see movement.</dd><dt>Avoid</dt><dd>Dates the team can’t meet, or a plan with no date for the next report.</dd></dl></div>
+</div></div>
+<p>Fill in the bracketed parts of the first answer from your own handshake results before the meeting.</p></section>
+
+<section id="test"><h2>The one check to run before the meeting</h2>
+<p>The quickest tested fact for a board is one handshake per public host. This is the host-list check from <a href="/guides/endpoints/api-and-login/">APIs and login pages</a>: put one <code>host:port</code> per line in <code>hosts.txt</code> and run it with OpenSSL 3.5 or later (<code>openssl version</code>). It makes a normal TLS handshake; run it only against hosts you own or are allowed to test. The output below is from our own lab on 6 Dec 2026: three OpenSSL test servers on our own machine, one offering the hybrid group, one on TLS 1.3 with classical groups only, one on TLS 1.2 only. None of them is a company’s endpoint.</p>
+<div class="fn"><span>Terminal</span><span>Command</span></div>
+<pre tabindex="0" role="region" aria-label="Command: one line per host in hosts.txt, with OpenSSL&#x27;s defaults"><span class="c"># one line per host in hosts.txt, with OpenSSL&#x27;s defaults</span>
+while read -r host; do
+  printf &#x27;%s  &#x27; &quot;$host&quot;
+  openssl s_client -connect &quot;$host&quot; -servername &quot;${host%:*}&quot; &lt;/dev/null 2&gt;/dev/null \
+    | grep -E &#x27;^(Negotiated TLS1.3 group|Peer Temp Key|Protocol):&#x27; | tr &#x27;\n&#x27; &#x27; &#x27;
+  echo
+done &lt; hosts.txt</pre>
+<div class="fn"><span>Host list against our three local test servers: hybrid, classical TLS 1.3, TLS 1.2 only</span><span>Our lab, 6 Dec 2026, OpenSSL 3.5.7</span></div>
+<pre tabindex="0" role="region" aria-label="Host list against our three local test servers: hybrid, classical TLS 1.3, TLS 1.2 only"><span class="a">$ ./check.sh   (the host-list loop above, run against hosts.txt)
+127.0.0.1:4433  Negotiated TLS1.3 group: X25519MLKEM768 Protocol: TLSv1.3
+127.0.0.1:4434  Peer Temp Key: X25519, 253 bits Protocol: TLSv1.3
+127.0.0.1:4435  Peer Temp Key: X25519, 253 bits Protocol: TLSv1.2</span></pre>
+<p class="s">For the board, count the lines. <code>Negotiated TLS1.3 group: X25519MLKEM768</code> is a host with hybrid post-quantum key exchange on the day you tested. <code>Peer Temp Key: X25519</code> is classical. <code>Protocol: TLSv1.2</code> means the host can’t use the hybrid group until it moves to TLS 1.3. Old versions are not rare: in our study, 21 of 110 suppliers accepted TLS 1.0 or 1.1 (very old connection security versions) on at least one public endpoint. Your slide gets one line: [n] of [total] hosts, tested on [date].</p></section>
+
+<aside class="mid" aria-label="Free scorecard"><p>Want one dated page of evidence to take into the meeting? The free scorecard tests your website, API and login endpoints from outside in 48 hours, and says what it didn’t test.</p>
+<a class="btn ink" href="https://solidquantum.io/#start">Get your free scorecard</a></aside>
+
+<section id="summary"><h2>A one-page summary to take into the meeting</h2>
+<p>Copy this onto one slide and fill in the brackets, including the dates, with ones your team can meet.</p>
+<ul class="ticks"><li><b>Risk:</b> encrypted traffic recorded today could be read once a large enough quantum computer exists. Our long-lived data in transit comes first. Signatures and certificates (the identity checks on connections) follow later.</li><li><b>Urgency:</b> no one can date that computer. We plan on the NCSC’s milestones: plan by 2028 (NCSC: discovery and initial plan), priority systems by 2031, everything by 2035.</li><li><b>Regulation:</b> no UK regulation requires it today. The regulators’ effective-practices paper (not a formal expectation) sets out how boards can oversee the risk.</li><li><b>Customers:</b> customers, especially banks, can now ask suppliers for a plan and evidence; a joint government question list exists for this.</li><li><b>Today:</b> [n] of [total] public hosts tested with the newer quantum-resistant key exchange (the protection against record-now-read-later) on [date]; [what is declared or not yet checked].</li><li><b>Owner:</b> [name, role]. In the risk register.</li><li><b>Cost:</b> not yet known; costed plan with the first report.</li><li><b>Next report:</b> [date]: host and supplier list. Then a dated plan, then quarterly progress.</li><li><b>Decision needed:</b> confirm the owner and the reporting dates.</li></ul>
+<p>Keep the slide. Next quarter, change only the numbers and dates, so the board sees progress against the same lines.</p></section>
+
+<section id="not-to-say"><h2>What not to tell the board</h2>
+<p>Directors repeat what they hear, including to customers and auditors. Leave out anything you couldn’t defend to a customer’s security reviewer.</p>
+<ul class="ticks"><li>That you are “ready”, or “done”. Say what was tested, on which hosts, on what date.</li><li>That you meet a regulation, or that one requires this. Neither is true in the UK today.</li><li>That today’s encryption has been broken. It hasn’t, publicly.</li><li>A year when quantum computers will arrive. Give the agencies’ planning dates instead.</li><li>That switching on post-quantum key exchange covers everything. It protects traffic in transit; certificates, signatures and stored data are separate.</li><li>That your cloud provider or CDN handles it. Some platforms offer it by default, others don’t; the handshake result per host decides.</li><li>That a full list of every system using cryptography exists, unless it does. Say what your list covers and what it doesn’t yet.</li></ul>
+<p>Read your slide against this list before the meeting, and cut any line that breaks it.</p></section>
+
+<section id="study"><h2>Where suppliers stand today (our study)</h2>
+<p>We checked 110 B2B software suppliers (not a random sample) from the outside with normal TLS handshakes. 91 of 110 suppliers’ main websites negotiated post-quantum key exchange. Of the 87 with an API, login or app endpoint we could see, 42 had at least one such endpoint that did not negotiate it in our test. If a director asks “are we behind?”, this is the comparison, and the reason to report on your API and login hosts, not the website.</p>
+<div class="fig"><p class="big"><span>42</span> of 87 suppliers had at least one API, login or app endpoint without post-quantum key exchange</p>
+<p>Counted by company: suppliers with at least one API, login or app endpoint we could see.</p>
+<p class="cap">Passive public check, study rounds 1 and 2, December 2026. 110 B2B software suppliers: 49 UK, 42 US, 9 Canada and 10 elsewhere. Counted by company; not claimed to be representative. “Classical only” means our test saw no post-quantum key exchange on that endpoint. It is not a rating of its overall security. Product endpoints by hosting, counted by endpoint: 235 of 235 on managed edge and web-platform hosts offered post-quantum key exchange, against 15 of 79 run directly on AWS (load balancers, API Gateway and EC2, not via CloudFront).</p></div></section>
+
+<section id="scope"><h2>What this guide does and doesn’t cover</h2>
+<div class="scope"><p><b>It protects</b> the confidentiality of traffic in transit between your customers and each host that negotiates hybrid ML-KEM key exchange, against recording now and decrypting later. That is the part a board report can show as tested today.</p>
+<ul><li>Certificates, signatures and authentication stay classical until ML-DSA is deployed. Hybrid key exchange doesn’t change them.</li><li>Stored data, internal links and your application’s outbound calls need their own checks or a declared answer.</li><li>We give no date for a cryptographically relevant quantum computer. The years on this page are the agencies’ planning dates.</li><li>The sample answers are a starting point. Change them to match what you have tested; don’t present a declared answer as tested.</li><li>Our evidence example comes from test servers on our own machine with OpenSSL 3.5.7, not from any company’s endpoint.</li><li>This isn’t legal advice or a compliance claim. No UK regulation requires post-quantum cryptography today.</li></ul></div></section>
+
+<section id="sources"><h2>Sources</h2>
+<ul class="src"><li><a href="https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/effective-practices-cyber-risk-and-resilience-management-relating-to-quantum-computing">PRA, FCA and Bank of England: Effective practices: cyber risk and resilience management relating to quantum computing</a><span>19 Nov 2026</span></li><li><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC: Timelines for migration to post-quantum cryptography</a><span>20 Mar 2025</span></li><li><a href="https://www.ncsc.gov.uk/whitepaper/next-steps-preparing-for-post-quantum-cryptography">NCSC: Next steps in preparing for post-quantum cryptography (whitepaper, version 2.0)</a><span>14 Aug 2024</span></li><li><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final)</a><span>Oct 2026</span></li><li><a href="https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors">ASD’s ACSC, CISA and NSA: Post-quantum questions to ask your vendors (first published 16 Jul 2026, last reviewed 5 Nov 2026)</a><span>16 Jul 2026</span></li><li><a href="https://solidquantum.io/study.html">SolidQuantum study, rounds 1 and 2</a><span>Dec 2026</span></li></ul></section>
+<section class="end dark" id="scorecard"><h2>Check yours</h2>
+<p>Get a free scorecard of your public endpoints within 48 hours. It shows which endpoints offered post-quantum key exchange and which didn’t.</p>
+<a class="btn" href="https://solidquantum.io/#start">Get your free scorecard</a></section>
+<div class="rel"><a href="/guides/compliance/supplier-questionnaire/"><b>Answering a supplier questionnaire</b><small>What to answer, what evidence to attach, and how to say “not yet” with a date.</small></a><a href="/guides/compliance/harvest-now-decrypt-later/"><b>Harvest now, decrypt later</b><small>Which data it affects, what hybrid key exchange fixes, and what to check this month.</small></a><a href="/guides/servers/x25519mlkem768/"><b>X25519MLKEM768, explained</b><small>What the group name means, what it protects, and a two-minute check with OpenSSL 3.5.</small></a></div>
+</article></div>
+</main>
+<footer><div class="wrap"><p>SolidQuantum, a trading division of SOLID COMPUTING Ltd (07795981), London.</p>
+<p>Passive public checks only. Hybrid key exchange protects data in transit; certificates stay classical.</p></div></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
