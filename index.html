@@ -305,6 +305,12 @@ details[open]>summary .pm::before{transform:translate(0,5px) rotate(-135deg)}
 .inc .incl li:last-child{padding-bottom:14px}
 .plan .btn{margin-top:22px;align-self:flex-start}
 .terms{margin-top:22px;font-size:15px;color:var(--soft);max-width:52em}
+.local{margin-top:10px;font-size:16px;max-width:52em;border-left:3px solid var(--on);padding-left:12px}
+.cur-pick{margin-top:10px;font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cur-pick[hidden]{display:none}
+.cur-pick button{font:inherit;font-size:13px;padding:0 14px;min-height:44px;border:1px solid currentColor;border-radius:999px;background:none;color:inherit;cursor:pointer}
+.cur-pick button[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:#fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:480px){.plan .btn{align-self:stretch}}
 @media (min-width:900px){.plans{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px;margin-top:44px}.stack{gap:20px}.plan-watch{align-self:start}}
 
@@ -610,7 +616,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
         <div role="rowheader"><h3>Public endpoints</h3></div>
         <p class="what" role="cell">Website, APIs, logins, portals and supplier endpoints</p>
         <p class="how" role="cell"><b class="tested">Tested by us</b><span>From outside, no access needed</span></p>
-        <p class="pk" role="cell">Watch, daily (suppliers on £299)</p>
+        <p class="pk" role="cell">Watch, daily (suppliers on <span data-price="299">£299</span>)</p>
       </div>
       <div class="area" role="row">
         <div role="rowheader"><h3>Links to other services</h3></div>
@@ -646,14 +652,15 @@ input[aria-invalid="true"]{border-color:var(--off)}
   <div class="wrap">
     <h2 id="price-h">Three ways to work with us.</h2>
     <p class="intro">Start with the free scorecard, then take one or all three.</p>
+    <p class="local" id="local-note">Mapped to the NCSC milestones (plan by 2028, priority systems by 2031, all by 2035) and the PRA, FCA and Bank of England quantum guidance of November 2026.</p>
     <div class="plans">
       <article class="plan plan-watch dark" aria-labelledby="watch-h">
         <p class="kind">Monthly</p>
         <h3 id="watch-h">Quantum Watch</h3>
         <p class="desc">Every public endpoint we can find, checked daily from outside.</p>
         <div class="tiers">
-          <div class="tier"><p class="amt">£149 <small>a month</small></p><span>Up to 10 endpoints</span></div>
-          <div class="tier"><p class="amt">£299 <small>a month</small></p><span>Up to 50 endpoints, plus your suppliers</span></div>
+          <div class="tier"><p class="amt"><span data-price="149">£149</span> <small>a month</small></p><span>Up to 10 endpoints</span></div>
+          <div class="tier"><p class="amt"><span data-price="299">£299</span> <small>a month</small></p><span>Up to 50 endpoints, plus your suppliers</span></div>
         </div>
         <p class="host-note">An endpoint is one web address, such as api.yourcompany.com, so one domain usually has several.</p>
         <ul class="incl">
@@ -668,7 +675,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
           <p class="kind">One-off, when a customer asks</p>
           <h3 id="pack-h">Readiness Pack</h3>
           <p class="desc">The evidence to hand over when a bank or large customer asks.</p>
-          <p class="amt">From £1,500 <small>fixed fee</small></p>
+          <p class="amt">From <span data-price="1500">£1,500</span> <small>fixed fee</small></p>
           <details class="inc" data-wide-open>
             <summary>What's included<i class="pm" aria-hidden="true"></i></summary>
             <ul class="incl">
@@ -683,7 +690,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
           <p class="kind">One-off, to close the gaps</p>
           <h3 id="fix-h">Quantum Fix</h3>
           <p class="desc">We close the gaps we find, without touching your application code.</p>
-          <p class="amt">From £2,500 <small>fixed fee, usually two weeks</small></p>
+          <p class="amt">From <span data-price="2500">£2,500</span> <small>fixed fee, usually two weeks</small></p>
           <details class="inc" data-wide-open>
             <summary>What's included<i class="pm" aria-hidden="true"></i></summary>
             <ul class="incl">
@@ -696,7 +703,8 @@ input[aria-invalid="true"]{border-color:var(--off)}
         </article>
       </div>
     </div>
-    <p class="terms">Prices in GBP and exclude VAT; USD or CAD for US and Canadian clients. SSH, VPN, firewall and on-premise work is quoted separately, with a partner.</p>
+    <p class="terms"><span id="cur-terms">Prices in GBP and exclude VAT; in USD for clients outside the UK.</span> SSH, VPN, firewall and on-premise work is quoted separately, with a partner.</p>
+    <div class="cur-pick" role="group" aria-labelledby="cur-lab" hidden><span id="cur-lab">Show prices in</span> <button type="button" data-cur="GBP" aria-pressed="true">GBP</button><button type="button" data-cur="USD" aria-pressed="false">USD</button><span class="vh" role="status" id="cur-status"></span></div>
   </div>
 </section>
 
@@ -891,6 +899,48 @@ input[aria-invalid="true"]{border-color:var(--off)}
     sent.textContent = `Your email app should now be open with a request for ${domain}. Send it, and we'll reply within one working day. Scorecards arrive within 48 hours.`;
     sent.classList.add('on');
   });
+}
+</script>
+<script>
+{
+  // Prices: GBP for UK visitors, one USD price list for the rest of the world.
+  // The country is guessed from the browser's time zone (no lookup service, nothing sent anywhere);
+  // ?cur=GB|UK|GBP|US|USD|CA|CAD or the buttons override it. The country line is UK, Canada or the
+  // default (NSA/CISA + NIST); the buttons change only the currency.
+  // These are set list prices, not live exchange rates: change them on purpose, not to track FX.
+  const PRICES = { GBP:{149:'£149',299:'£299',1500:'£1,500',2500:'£2,500'},
+                   USD:{149:'$199',299:'$399',1500:'$2,500',2500:'$4,500'} };
+  const TERMS = { GBP:'Prices in GBP and exclude VAT.',
+                  USD:'Prices in USD, invoiced in USD by SOLID COMPUTING Ltd (UK). UK VAT is not charged to businesses outside the UK; any local sales tax is separate.' };
+  const NOTES = { GB:'Mapped to the NCSC milestones (plan by 2028, priority systems by 2031, all by 2035) and the PRA, FCA and Bank of England quantum guidance of November 2026.',
+                  US:'Mapped to the NSA and CISA vendor questions, with NIST’s dates in view: RSA and elliptic-curve keys deprecated after 2030, disallowed after 2035.',
+                  CA:'Canada’s Cyber Centre asks for high-priority systems to move by the end of 2031; NIST’s dates are 2030 and 2035. Our evidence is mapped to the NSA and CISA vendor questions.' };
+  const CA_TZ = /^America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Swift_Current|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Dawson_Creek|Fort_Nelson|Yellowknife|Inuvik|Iqaluit|Rankin_Inlet|Resolute|Cambridge_Bay|Atikokan|Blanc-Sablon|Creston|Nipigon|Thunder_Bay|Rainy_River|Pangnirtung|Coral_Harbour)$|^Canada\/[A-Za-z_-]+$/;
+  const UK_TZ = /^(Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)|GB|GB-Eire)$/;
+  const country = (() => {
+    const q = new URLSearchParams(location.search).get('cur');
+    const c = q && ({GB:'GB',UK:'GB',GBP:'GB',US:'US',USD:'US',CA:'CA',CAD:'CA'})[q.toUpperCase()];
+    if (c) return c;
+    let tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (!tz || UK_TZ.test(tz)) return 'GB'; // unknown: keep the page's GBP default
+    if (CA_TZ.test(tz)) return 'CA';
+    return 'US'; // rest of the world: USD and the default line
+  })();
+  const terms = document.getElementById('cur-terms'), pick = document.querySelector('.cur-pick'),
+        status = document.getElementById('cur-status');
+  const NAMES = { GBP:'pounds (GBP)', USD:'US dollars (USD)' };
+  const showCur = cur => {
+    document.querySelectorAll('[data-price]').forEach(el => { el.textContent = PRICES[cur][el.dataset.price]; });
+    terms.textContent = TERMS[cur];
+    document.querySelectorAll('[data-cur]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cur === cur)));
+  };
+  document.querySelectorAll('[data-cur]').forEach(b => b.addEventListener('click', () => {
+    showCur(b.dataset.cur); status.textContent = 'Prices now shown in ' + NAMES[b.dataset.cur];
+  }));
+  document.getElementById('local-note').textContent = NOTES[country];
+  pick.hidden = false;
+  showCur(country === 'GB' ? 'GBP' : 'USD');
 }
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
