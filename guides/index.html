@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Post-quantum key exchange: our supplier study and how to test yours | SolidQuantum</title>
 <meta name="description" content="We checked 110 B2B software suppliers from the outside. 42 of 87 with an API, login or app endpoint had at least one without post-quantum key exchange. See the figures and how to test your own.">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://solidquantum.io/guides/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SolidQuantum">
@@ -19,7 +18,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/guides/assets/guides.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Post-quantum on the website. Half of the suppliers we checked had an API, login or app endpoint without it.", "url": "https://solidquantum.io/guides/", "description": "We checked 110 B2B software suppliers from the outside. 42 of 87 with an API, login or app endpoint had at least one without post-quantum key exchange. See the figures and how to test your own.", "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "hasPart": [{"@type": "TechArticle", "headline": "Post-quantum key exchange on your API and login endpoints", "url": "https://solidquantum.io/guides/endpoints/api-and-login/"}, {"@type": "TechArticle", "headline": "Post-quantum TLS on an AWS Application Load Balancer", "url": "https://solidquantum.io/guides/aws/application-load-balancer/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Post-quantum on the website. Nearly half of the suppliers with an API, login or app endpoint we could see had one without it.", "url": "https://solidquantum.io/guides/", "description": "We checked 110 B2B software suppliers from the outside. 42 of 87 with an API, login or app endpoint had at least one without post-quantum key exchange. See the figures and how to test your own.", "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "hasPart": [{"@type": "TechArticle", "headline": "Post-quantum key exchange on your API and login endpoints", "url": "https://solidquantum.io/guides/endpoints/api-and-login/"}, {"@type": "TechArticle", "headline": "Post-quantum TLS on an AWS Application Load Balancer", "url": "https://solidquantum.io/guides/aws/application-load-balancer/"}, {"@type": "TechArticle", "headline": "How to answer your customer’s post-quantum supplier questionnaire", "url": "https://solidquantum.io/guides/compliance/supplier-questionnaire/"}, {"@type": "TechArticle", "headline": "X25519MLKEM768 explained: the hybrid group and how to check a server for it", "url": "https://solidquantum.io/guides/servers/x25519mlkem768/"}]}</script>
 </head>
 <body>
 <header class="bar"><div class="wrap"><a class="brand" href="/"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M34.02 49.59A20 20 0 1 1 49.59 34.02" fill="none" stroke="currentColor" stroke-width="9"/><path d="M38.54 31.46l21 21M31.46 38.54l21 21" fill="none" stroke="var(--lit)" stroke-width="6"/></svg>SolidQuantum</a>
@@ -28,7 +27,7 @@
 <main>
 <section class="hero dark"><div class="wrap grid">
 <div>
-<h1 class="long">Post-quantum on the website. Half of the suppliers we checked had an API, login or app endpoint without it.</h1>
+<h1 class="long">Post-quantum on the website. Nearly half of the suppliers with an API, login or app endpoint we could see had one without it.</h1>
 <p class="lede">In rounds 1 and 2 of our study we checked 110 B2B software suppliers from the outside. 91 used post-quantum key exchange on their main website. Yet 42 of 87 with an API, login or app endpoint we could see had at least one that didn’t. These guides show how to test yours and switch it on.</p>
 <div class="cta"><a class="btn" href="https://solidquantum.io/#start">Get your free scorecard</a><a class="btn ghost" href="https://solidquantum.io/study.html">Read the study</a></div>
 <p class="qlink"><a href="#questionnaire">A customer sent you a post-quantum questionnaire? Start here</a></p>
@@ -52,14 +51,13 @@
 
 <section class="qstrip light" id="questionnaire" aria-labelledby="questionnaire-h"><div class="wrap qgrid">
 <div><h2 id="questionnaire-h" class="qh">A customer sent you a post-quantum questionnaire? Start here: what to answer, and what evidence to attach.</h2>
-<p class="qnext"><span class="qsoon">Answering a supplier questionnaire</span> <span class="tag">Coming soon</span></p>
-<p class="qnext">Until that guide is out, the free scorecard gives you dated evidence for your public endpoints. <a href="https://solidquantum.io/#start">Get your free scorecard</a></p></div>
+<p class="qnext"><a href="/guides/compliance/supplier-questionnaire/">Answering a supplier questionnaire</a></p></div>
 <p class="fwd">Not an engineer? Forward this page to your CTO.</p>
 </div></section>
 
 <section class="p light"><div class="wrap">
 <h2 class="h2">Pick the thing you run</h2>
-<p class="kicker">Each guide has a test you can repeat, the exact config to change, and what it does not cover.</p>
+<p class="kicker">Most guides have a test you can repeat and the exact config to change. All of them say what they don’t cover.</p>
 <div class="idx">
 <div class="cat"><div><h3><a href="/guides/aws/">AWS services</a></h3><p>Most endpoints here went without it in our study.</p></div><div class="pages">
 <a class="pg" href="/guides/aws/application-load-balancer/"><b>Application Load Balancer</b><span class="fg"><i class="e cl" aria-hidden="true"></i><span class="sr">AWS endpoints outside CloudFront (load balancers, API Gateway, EC2) offering post-quantum key exchange: </span>15 of 79</span><small>Without ssl_policy, Terraform listeners get no TLS 1.3. The policy to set, with tested Terraform.</small></a>
@@ -68,13 +66,13 @@
 <div class="cat"><div><h3>Hosting and CDN</h3><p>Mostly on by default. Check the hop behind it.</p></div><div class="pages">
 <div class="pg soon"><b>Cloudflare</b><span class="tag">Coming soon</span><small>Covered at the edge. What to check between Cloudflare and your origin.</small></div>
 <div class="pg soon"><b>CloudFront</b><span class="tag">Coming soon</span><small>Viewer policy, and the origin leg.</small></div></div></div>
-<div class="cat"><div><h3>Web servers and runtimes</h3><p>Config you can paste and test.</p></div><div class="pages">
+<div class="cat"><div><h3><a href="/guides/servers/">Web servers and runtimes</a></h3><p>Config you can paste and test.</p></div><div class="pages">
 <div class="pg soon"><b>NGINX</b><span class="tag">Coming soon</span><small>One directive, an OpenSSL 3.5 build, and a command to prove it.</small></div>
-<div class="pg soon"><b>X25519MLKEM768, explained</b><span class="tag">Coming soon</span><small>What the group name means and which clients offer it.</small></div></div></div>
+<a class="pg" href="/guides/servers/x25519mlkem768/"><b>X25519MLKEM768, explained</b><span class="fg"><i class="e cl" aria-hidden="true"></i><span class="sr">Product endpoints on companies’ own or other servers offering post-quantum key exchange: </span>3 of 28</span><small>What the group name means, what it protects, and a two-minute check with OpenSSL 3.5.</small></a></div></div>
 <div class="cat"><div><h3><a href="/guides/endpoints/">Endpoint types</a></h3><p>The part a homepage check misses.</p></div><div class="pages">
 <a class="pg" href="/guides/endpoints/api-and-login/"><b>APIs and login pages</b><span class="fg"><i class="e cl" aria-hidden="true"></i><span class="sr">Suppliers with at least one API, login or app endpoint without post-quantum key exchange: </span>42 of 87</span><small>Why a post-quantum website isn’t a guide to the API and login behind it.</small></a></div></div>
-<div class="cat"><div><h3>Questionnaires and guidance</h3><p>When a customer asks.</p></div><div class="pages">
-<div class="pg soon"><b>Answering a supplier questionnaire</b><span class="tag">Coming soon</span><small>Plain answers mapped to NSA and CISA vendor questions.</small></div>
+<div class="cat"><div><h3><a href="/guides/compliance/">Questionnaires and guidance</a></h3><p>When a customer asks.</p></div><div class="pages">
+<a class="pg" href="/guides/compliance/supplier-questionnaire/"><b>Answering a supplier questionnaire</b><span class="fg"><i class="e cl" aria-hidden="true"></i><span class="sr">Suppliers with at least one API, login or app endpoint without post-quantum key exchange: </span>42 of 87</span><small>What to answer, what evidence to attach, and how to say “not yet” with a date.</small></a>
 <div class="pg soon"><b>Harvest now, decrypt later</b><span class="tag">Coming soon</span><small>The risk, the timelines, and what to do first.</small></div></div></div>
 </div></div></section>
 

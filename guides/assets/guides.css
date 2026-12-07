@@ -164,3 +164,11 @@ pre:focus-visible{outline-color:var(--on)}
 .mid{margin:-24px 0 56px;padding:20px 22px;border:1px solid var(--rule);border-left:4px solid var(--on);border-radius:8px;background:var(--sheet);display:grid;gap:14px;justify-items:start}
 .mid p{margin:0;max-width:56ch}
 @media(max-width:860px){.qgrid{grid-template-columns:1fr}}
+/* guidance pages: question groups (answer, evidence, what not to say) */
+.qag{margin:30px 0 8px}.qag h3{font-size:20px;font-weight:750;margin-bottom:10px}
+.qa dl{margin:8px 0 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 14px;font-size:16px}
+.qa dt{font:600 12.5px/1.9 var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--soft)}
+.qa dd{margin:0;max-width:60ch}
+.qa dt:last-of-type{color:var(--off-ink)}
+.ticks{padding-left:20px}.ticks li{margin:6px 0}
+@media (max-width:600px){.qa dl{grid-template-columns:1fr;gap:2px}.qa dd{margin-bottom:8px}}
