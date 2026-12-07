@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Post-quantum TLS on AWS services | SolidQuantum</title>
-<meta name="description" content="Most AWS endpoints outside CloudFront in our study didn’t offer post-quantum key exchange. What we found, and the tested Application Load Balancer guide. API Gateway, NLB and EC2 are coming.">
+<meta name="description" content="Most AWS endpoints outside CloudFront in our study didn’t offer post-quantum key exchange. What we found, and a tested Application Load Balancer guide.">
 <link rel="canonical" href="https://solidquantum.io/guides/aws/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SolidQuantum">
 <meta property="og:title" content="Post-quantum TLS on AWS services | SolidQuantum">
-<meta property="og:description" content="Most AWS endpoints outside CloudFront in our study didn’t offer post-quantum key exchange. What we found, and the tested Application Load Balancer guide. API Gateway, NLB and EC2 are coming.">
+<meta property="og:description" content="Most AWS endpoints outside CloudFront in our study didn’t offer post-quantum key exchange. What we found, and a tested Application Load Balancer guide.">
 <meta property="og:url" content="https://solidquantum.io/guides/aws/">
 <meta property="og:image" content="https://solidquantum.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/guides/assets/guides.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Post-quantum TLS on AWS services", "url": "https://solidquantum.io/guides/aws/", "description": "Most AWS endpoints outside CloudFront in our study didn’t offer post-quantum key exchange. What we found, and the tested Application Load Balancer guide. API Gateway, NLB and EC2 are coming.", "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "hasPart": [{"@type": "TechArticle", "headline": "Post-quantum TLS on an AWS Application Load Balancer", "url": "https://solidquantum.io/guides/aws/application-load-balancer/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Post-quantum TLS on AWS services", "url": "https://solidquantum.io/guides/aws/", "description": "Most AWS endpoints outside CloudFront in our study didn’t offer post-quantum key exchange. What we found, and a tested Application Load Balancer guide.", "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "hasPart": [{"@type": "TechArticle", "headline": "Post-quantum TLS on an AWS Application Load Balancer", "url": "https://solidquantum.io/guides/aws/application-load-balancer/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "AWS services", "item": "https://solidquantum.io/guides/aws/"}]}</script>
 </head>
 <body>
@@ -40,9 +40,7 @@
 <p class="cap">Passive public check, study rounds 1 and 2, December 2026. 110 B2B software suppliers: 49 UK, 42 US, 9 Canada and 10 elsewhere. Counted by endpoint; not claimed to be representative. “Classical only” means our test saw no post-quantum key exchange on that endpoint. It is not a rating of its overall security.</p></div>
 <div class="idx">
 <div class="cat"><div><h3>AWS services</h3><p>Most endpoints here went without it in our study.</p></div><div class="pages">
-<a class="pg" href="/guides/aws/application-load-balancer/"><b>Application Load Balancer</b><span class="fg"><i class="e cl" aria-hidden="true"></i><span class="sr">AWS endpoints outside CloudFront (load balancers, API Gateway, EC2) offering post-quantum key exchange: </span>15 of 79</span><small>Without ssl_policy, Terraform listeners get no TLS 1.3. The policy to set, with tested Terraform.</small></a>
-<div class="pg soon"><b>API Gateway</b><span class="tag">Coming soon</span><small>What a custom domain negotiates today, and where to check.</small></div>
-<div class="pg soon"><b>Network Load Balancer and EC2</b><span class="tag">Coming soon</span><small>Listeners, instances and the OpenSSL version behind them.</small></div></div></div>
+<a class="pg" href="/guides/aws/application-load-balancer/"><b>Application Load Balancer</b><span class="fg"><i class="e cl" aria-hidden="true"></i><span class="sr">AWS endpoints outside CloudFront (load balancers, API Gateway, EC2) offering post-quantum key exchange: </span>15 of 79</span><small>Without ssl_policy, Terraform listeners get no TLS 1.3. The policy to set, with tested Terraform.</small></a></div></div>
 </div>
 <div class="catend">
 <section class="end dark" id="scorecard"><h2>Check yours</h2>

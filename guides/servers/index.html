@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Post-quantum TLS on web servers and OpenSSL 3.5 | SolidQuantum</title>
-<meta name="description" content="What X25519MLKEM768 means, how to test any server for it with OpenSSL 3.5, and NGINX config (coming).">
+<title>Post-quantum TLS on servers and OpenSSL 3.5 | SolidQuantum</title>
+<meta name="description" content="What X25519MLKEM768 means, how to test any server for it with OpenSSL 3.5, and tested NGINX config.">
 <link rel="canonical" href="https://solidquantum.io/guides/servers/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SolidQuantum">
-<meta property="og:title" content="Post-quantum TLS on web servers and OpenSSL 3.5 | SolidQuantum">
-<meta property="og:description" content="What X25519MLKEM768 means, how to test any server for it with OpenSSL 3.5, and NGINX config (coming).">
+<meta property="og:title" content="Post-quantum TLS on servers and OpenSSL 3.5 | SolidQuantum">
+<meta property="og:description" content="What X25519MLKEM768 means, how to test any server for it with OpenSSL 3.5, and tested NGINX config.">
 <meta property="og:url" content="https://solidquantum.io/guides/servers/">
 <meta property="og:image" content="https://solidquantum.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/guides/assets/guides.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Post-quantum TLS on web servers and runtimes", "url": "https://solidquantum.io/guides/servers/", "description": "What X25519MLKEM768 means, how to test any server for it with OpenSSL 3.5, and NGINX config (coming).", "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "hasPart": [{"@type": "TechArticle", "headline": "How to enable hybrid post-quantum key exchange on NGINX", "url": "https://solidquantum.io/guides/servers/nginx/"}, {"@type": "TechArticle", "headline": "X25519MLKEM768 explained: the hybrid group and how to check a server for it", "url": "https://solidquantum.io/guides/servers/x25519mlkem768/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Post-quantum TLS on web servers and runtimes", "url": "https://solidquantum.io/guides/servers/", "description": "What X25519MLKEM768 means, how to test any server for it with OpenSSL 3.5, and tested NGINX config.", "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "hasPart": [{"@type": "TechArticle", "headline": "How to enable hybrid post-quantum key exchange on NGINX", "url": "https://solidquantum.io/guides/servers/nginx/"}, {"@type": "TechArticle", "headline": "X25519MLKEM768 explained: the hybrid group and how to check a server for it", "url": "https://solidquantum.io/guides/servers/x25519mlkem768/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "Web servers and runtimes", "item": "https://solidquantum.io/guides/servers/"}]}</script>
 </head>
 <body>
@@ -37,7 +37,7 @@
 
 <div class="idx">
 <div class="cat"><div><h3>Web servers and runtimes</h3><p>Config you can paste and test.</p></div><div class="pages">
-<a class="pg" href="/guides/servers/nginx/"><b>NGINX</b><span class="fg"><i class="e cl" aria-hidden="true"></i><span class="sr">Product endpoints on companies’ own or other servers offering post-quantum key exchange: </span>3 of 28</span><small>One directive, an OpenSSL 3.5 build, and a command to prove it.</small></a>
+<a class="pg" href="/guides/servers/nginx/"><b>NGINX</b><small>One directive and an OpenSSL 3.5 build. In our lab the <code>nginx:alpine</code> image negotiated it with no config change; an OpenSSL 3.3.3 build failed <code>nginx -t</code>.</small></a>
 <a class="pg" href="/guides/servers/x25519mlkem768/"><b>X25519MLKEM768, explained</b><span class="fg"><i class="e cl" aria-hidden="true"></i><span class="sr">Product endpoints on companies’ own or other servers offering post-quantum key exchange: </span>3 of 28</span><small>What the group name means, what it protects, and a two-minute check with OpenSSL 3.5.</small></a></div></div>
 </div>
 <div class="catend">
