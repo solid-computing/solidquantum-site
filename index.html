@@ -122,6 +122,19 @@ a{color:inherit}
 .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:22px}
 .ctas .btn{padding-inline:18px}
 .hero .small{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--mist);max-width:36em}
+/* phones: promise, then the proof (the whole handshake fits the first screen), then the pitch.
+   The sticky header shows "Free scorecard" while the hero button is below the fold. */
+@media (max-width:899px){
+  .hero-grid{row-gap:22px}
+  .hero-copy{display:contents}
+  .hero-grid .hs{order:1}
+  .hero-grid .ctas{order:2;margin-top:0}
+  .hero-grid .small{order:3;margin-top:-12px}
+  .hero-grid .lead{order:4}
+  .hs .verdict{margin-top:14px}
+  .hs .verdict p{display:none}
+  .hs .note{margin-top:12px;padding-top:10px}
+}
 @media (min-width:720px){.hero h1{font-size:clamp(35px,4.7vw,68px)}.hero h1 span{white-space:nowrap}}
 @media (min-width:900px){
   .hero-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
@@ -140,6 +153,11 @@ a{color:inherit}
 .ladder::before,.ladder::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--ink-line)}
 .ladder::before{left:0}.ladder::after{right:0}
 .msg{padding:10px 0 12px}
+.msg .say{padding-inline:12px;font:600 15px/1.35 var(--sans);color:#fff}
+.msg-back .say{text-align:right}
+.msg .say+.lbl{margin-top:2px}
+.msg .say+.lbl b{color:var(--mist);font-weight:400}
+@media (max-width:719px){.msg .lbl{display:none}}
 .msg .lbl{padding-inline:12px;font:400 clamp(12px,1vw,12.5px)/1.5 var(--mono);font-stretch:75%;color:var(--mist);overflow-wrap:anywhere}
 .msg .lbl b{font-weight:500;color:#fff;margin-right:.5em}
 .msg-back .lbl{text-align:right}
@@ -374,7 +392,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
 .fill{height:100%;border-radius:7px;background:#0B6B56}
 .fill.low{background:#C27500}
 .bar-row .pc{font:700 16px var(--sans);text-align:right;white-space:nowrap}
-.bar-row .pc small{display:block;font:400 12.5px var(--sans);color:var(--soft)}
+.bar-row .pc small{display:block;white-space:normal;font:400 12.5px var(--sans);color:var(--soft)}
 .bar-note{margin-top:14px;font-size:14px;color:var(--soft);max-width:44em}
 .found-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
 @media (min-width:900px){.found-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px}}
@@ -443,10 +461,12 @@ input[aria-invalid="true"]{border-color:var(--off)}
       </div>
       <div class="ladder">
         <div class="msg">
+          <p class="say">Offers post-quantum encryption</p>
           <p class="lbl"><b>ClientHello</b>key_share X25519MLKEM768, X25519</p>
           <div class="ln" aria-hidden="true"></div>
         </div>
         <div class="msg msg-back">
+          <p class="say" id="reply-say">Replies: classical encryption only</p>
           <p class="lbl" id="reply"><b>ServerHello</b>TLS 1.2, ECDHE X25519</p>
           <div class="ln ln-one" id="reply-ln" aria-hidden="true"></div>
         </div>
@@ -832,13 +852,15 @@ input[aria-invalid="true"]{border-color:var(--off)}
   // Handshake toggle: Today (classical) vs After Quantum Fix (hybrid)
   const states = {
     before: {
+      say: 'Replies: classical encryption only',
       reply: '<b>ServerHello</b>TLS 1.2, ECDHE X25519',
       verdict: 'Traffic recorded today could be decrypted if a large enough quantum computer is ever built.',
       state: 'Not post-quantum: could be recorded now, decrypted later', ok: false
     },
     after: {
+      say: 'Replies: post-quantum encryption',
       reply: '<b>ServerHello</b>TLS 1.3, X25519MLKEM768',
-      verdict: 'Hybrid key exchange (classical plus post-quantum). Recorded traffic stays private unless both are broken.',
+      verdict: 'Classical and post-quantum encryption together. Recorded traffic stays private unless both are broken.',
       state: 'Key exchange protected, even if recorded today', ok: true
     }
   };
@@ -857,6 +879,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
     const s = states[b.dataset.state];
     document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     reply.innerHTML = s.reply;
+    document.getElementById('reply-say').textContent = s.say;
     verdict.textContent = s.verdict;
     state.textContent = s.state;
     state.classList.toggle('ok', s.ok);
