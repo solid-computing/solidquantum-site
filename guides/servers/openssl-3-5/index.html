@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenSSL 3.5 Post-Quantum Features, Tested | SolidQuantum</title>
+<meta name="description" content="OpenSSL 3.5 post-quantum support, tested: ML-KEM, ML-DSA, the default hybrid TLS group, which distros shipped 3.5 on 7 Dec 2026, and what to do on 3.0.">
+<link rel="canonical" href="https://solidquantum.io/guides/servers/openssl-3-5/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SolidQuantum">
+<meta property="og:title" content="OpenSSL 3.5 Post-Quantum Features, Tested | SolidQuantum">
+<meta property="og:description" content="OpenSSL 3.5 post-quantum support, tested: ML-KEM, ML-DSA, the default hybrid TLS group, which distros shipped 3.5 on 7 Dec 2026, and what to do on 3.0.">
+<meta property="og:url" content="https://solidquantum.io/guides/servers/openssl-3-5/">
+<meta property="og:image" content="https://solidquantum.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/guides/assets/guides.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenSSL 3.5 and post-quantum TLS: what it adds, which distros ship it, and what we tested", "description": "OpenSSL 3.5 post-quantum support, tested: ML-KEM, ML-DSA, the default hybrid TLS group, which distros shipped 3.5 on 7 Dec 2026, and what to do on 3.0.", "url": "https://solidquantum.io/guides/servers/openssl-3-5/", "mainEntityOfPage": "https://solidquantum.io/guides/servers/openssl-3-5/", "author": {"@type": "Person", "name": "Robiul Islam"}, "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "datePublished": "2026-12-07", "dateModified": "2026-12-07"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "Web servers and runtimes", "item": "https://solidquantum.io/guides/servers/"}, {"@type": "ListItem", "position": 3, "name": "OpenSSL 3.5", "item": "https://solidquantum.io/guides/servers/openssl-3-5/"}]}</script>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="/"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M34.02 49.59A20 20 0 1 1 49.59 34.02" fill="none" stroke="currentColor" stroke-width="9"/><path d="M38.54 31.46l21 21M31.46 38.54l21 21" fill="none" stroke="var(--lit)" stroke-width="6"/></svg>SolidQuantum</a>
+<nav class="top" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="https://solidquantum.io/study.html">Study</a><a href="https://solidquantum.io/#pricing">Packages</a></nav>
+<a class="btn sm" href="https://solidquantum.io/#start">Free scorecard</a></div></header>
+<main>
+<div class="dark"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="/guides/">Guides</a></li><li><a href="/guides/servers/">Web servers and runtimes</a></li><li aria-current="page">OpenSSL 3.5</li></ol></nav>
+<div class="art-hero">
+<h1>OpenSSL 3.5 and post-quantum TLS: what it adds, which distros ship it, and what we tested</h1>
+<p class="answer">OpenSSL 3.5.0 (8 April 2025) added the NIST post-quantum algorithms ML-KEM, ML-DSA and SLH-DSA, and changed the default TLS groups to prefer the hybrid X25519MLKEM768. It is a long-term support release: openssl-library.org says 3.5 is supported until 8 April 2030. In our lab an OpenSSL 3.5 test server with no group settings at all negotiated X25519MLKEM768 with an OpenSSL 3.5 client.</p>
+<p class="answer">Which OpenSSL your software loads is a separate question. Run <code>openssl version</code>, <code>nginx -V</code>, or ask the runtime (Python’s <code>ssl.OPENSSL_VERSION</code>, Node’s <code>process.versions.openssl</code>). On our own laptop, <code>openssl</code> reported 3.5.7, Python 3.0.16 and Node 3.5.8.</p>
+<p class="answer">On 7 Dec 2026 Ubuntu 24.04 and Debian 12 still shipped OpenSSL 3.0, which can’t offer the hybrid group. Ubuntu 26.04, Debian 13, Alpine 3.25, Amazon Linux 2023 and the RHEL 9.9 and 10.3 UBI images shipped 3.5.</p>
+<p class="fwd">Not an engineer? Send this to whoever owns your base images and servers: the version check is quick.</p>
+<div class="meta"><span>Last verified <b><time datetime="2026-12-07">7 Dec 2026</time></b></span><span>Tested with <b>OpenSSL 3.5.7 (laptop) and 3.0.22 (debian:12), Docker Desktop 29.10.1</b></span><span>By <b>Robiul Islam</b></span><span>Study: <b>Rounds 1 and 2</b></span></div>
+</div></div></div>
+
+<div class="wrap art light">
+<details class="toc" open><summary>On this page</summary><ol>
+<li><a href="#what-it-adds">What OpenSSL 3.5 adds for post-quantum</a></li><li><a href="#distros">Which distros and images ship it (checked 7 Dec 2026)</a></li><li><a href="#test">Find which OpenSSL your stack actually uses</a></li><li><a href="#switch">A local lab: test servers on 127.0.0.1</a></li><li><a href="#policy">What the handshake shows with defaults and with limited groups</a></li><li><a href="#verify">Check a real server</a></li><li><a href="#on-openssl-3-0">When your distro ships OpenSSL 3.0</a></li><li><a href="#study">What we found</a></li><li><a href="#evidence">Keep dated evidence for customer questionnaires</a></li><li><a href="#pitfalls">Common pitfalls</a></li><li><a href="#scope">What OpenSSL 3.5 changes, and what it doesn’t</a></li><li><a href="#sources">Sources</a></li></ol></details>
+<script>if(matchMedia('(max-width:860px)').matches)document.querySelector('.toc').removeAttribute('open')</script>
+<article class="body">
+<section id="what-it-adds"><h2>What OpenSSL 3.5 adds for post-quantum</h2>
+<p>Three algorithm families, all in the default provider, so there is no plug-in to install. ML-KEM (FIPS 203) is a key-encapsulation mechanism, the part TLS uses for key exchange. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) are signature schemes. The 3.5.0 release notes also change TLS defaults: the default group list now includes and prefers hybrid post-quantum groups, and the default key shares a client sends are X25519MLKEM768 and X25519. On this page, “the hybrid group” means X25519MLKEM768.</p>
+<p>That last change is the one that matters in practice. In our lab, an <code>openssl s_server</code> and <code>s_client</code> on 3.5 used the hybrid group with no config, and a client offering only X25519 still connected. We didn’t test other server software, Apache or Java for example, and an older <code>Groups</code> setting overrides the default (see the lab below). <a href="/guides/servers/x25519mlkem768/">Our X25519MLKEM768 guide</a> explains what the group is and what it protects.</p>
+<p>3.5 is a long-term support release. OpenSSL’s release strategy page says it is supported until 8 April 2030, and lists 3.0 as no longer supported (paid extended support aside). The newest 3.5 patch release on the release notes page when we checked was 3.5.10, dated 1 December 2026.</p>
+<p>If <code>openssl list -kem-algorithms</code> shows no <code>ML-KEM</code> lines, you are on an older OpenSSL.</p></section>
+
+<section id="distros"><h2>Which distros and images ship it (checked 7 Dec 2026)</h2>
+<p>We pulled each official base image on 7 Dec 2026 and read the installed OpenSSL library package and the version the package repository offered (with <code>dpkg-query</code> and <code>apt-cache policy</code>, <code>apk</code>, <code>rpm</code> and <code>dnf</code>). These are package versions read in the image, not servers we ran on each one. Image digests are in our lab record.</p>
+<ul class="ticks"><li><b>Ubuntu 24.04.5 LTS</b> (<code>ubuntu:24.04</code>): libssl3t64 <code>3.0.13-0ubuntu3.16</code> installed, <code>3.0.13-0ubuntu3.18</code> offered. OpenSSL 3.0, no hybrid group.</li><li><b>Ubuntu 26.04.1 LTS</b> (<code>ubuntu:26.04</code>): libssl3t64 <code>3.5.5-1ubuntu3.7</code> installed, <code>3.5.5-1ubuntu3.8</code> offered.</li><li><b>Debian 12 bookworm</b> (<code>debian:12</code>): libssl3 <code>3.0.22-1~deb12u2</code> offered (not in the base image). OpenSSL 3.0, no hybrid group.</li><li><b>Debian 13 trixie</b> (<code>debian:13</code>): libssl3t64 <code>3.5.9-1~deb13u1</code> installed, <code>3.5.10-1~deb13u1</code> offered.</li><li><b>Alpine 3.25</b> (<code>alpine:latest</code>): libssl3 <code>3.5.10-r0</code>.</li><li><b>Amazon Linux 2023</b> (<code>amazonlinux:2023</code>, release 2023.12.20261127): openssl-libs <code>3.5.8-1.amzn2023.0.4</code>.</li><li><b>RHEL 9.9</b> (Red Hat UBI 9 image): openssl-libs <code>3.5.9-1.el9_9</code>.</li><li><b>RHEL 10.3</b> (Red Hat UBI 10 image): openssl-libs <code>3.5.9-1.el10_3</code>.</li></ul>
+<p>An older minor release or a pinned image tag can sit on an older OpenSSL than the ones above, so read the version in the image you actually ship.</p></section>
+
+<section id="test"><h2>Find which OpenSSL your stack actually uses</h2>
+<p>The <code>openssl</code> command, your web server and your application runtime can each carry a different OpenSSL. What matters for a TLS connection is the library the process doing the handshake loads. So check each one, on the server or inside the image you ship.</p>
+<p>The outputs below come from our own Windows laptop and from official Docker images run locally on 7 Dec 2026, not from any company. On the same laptop, Python linked OpenSSL 3.0.16 while Node reported 3.5.8 and the <code>openssl</code> command was 3.5.7. Java’s built-in TLS normally doesn’t use the system OpenSSL at all; we didn’t test Java, so look at your JDK’s own documentation.</p>
+<div class="fn"><span>Terminal</span><span>Command</span></div>
+<pre tabindex="0" role="region" aria-label="Command: the command-line tool, and what it lists"><span class="c"># the command-line tool, and what it lists</span>
+openssl version
+openssl list -kem-algorithms
+openssl list -signature-algorithms | grep -E &#x27;ML-DSA|SLH-DSA&#x27;
+
+<span class="c"># what your runtimes load (these also print the Python and Node version)</span>
+python -c &quot;import ssl, sys; print(sys.version.split()[0], ssl.OPENSSL_VERSION)&quot;
+node -p &quot;process.version + &#x27; &#x27; + process.versions.openssl&quot;
+
+<span class="c"># NGINX: untested here (no NGINX on our laptop; the NGINX guide ran it)</span>
+nginx -V 2&gt;&amp;1 | grep -i openssl</pre>
+<div class="fn"><span>OpenSSL 3.5.7: ML-KEM at three sizes plus four hybrid KEMs, all in the default provider</span><span>Our lab, 7 Dec 2026, OpenSSL 3.5.7 (laptop) and 3.0.22 (debian:12), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="OpenSSL 3.5.7: ML-KEM at three sizes plus four hybrid KEMs, all in the default provider"><span class="g">$ openssl list -kem-algorithms
+  { 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default
+  { 1.2.840.10045.2.1, EC, id-ecPublicKey } @ default
+  { 1.3.101.110, X25519 } @ default
+  { 1.3.101.111, X448 } @ default
+  { 2.16.840.1.101.3.4.4.1, id-alg-ml-kem-512, ML-KEM-512, MLKEM512 } @ default
+  { 2.16.840.1.101.3.4.4.2, id-alg-ml-kem-768, ML-KEM-768, MLKEM768 } @ default
+  { 2.16.840.1.101.3.4.4.3, id-alg-ml-kem-1024, ML-KEM-1024, MLKEM1024 } @ default
+  X25519MLKEM768 @ default
+  X448MLKEM1024 @ default
+  SecP256r1MLKEM768 @ default
+  SecP384r1MLKEM1024 @ default</span></pre>
+<div class="fn"><span>OpenSSL 3.5.7: ML-DSA at three sizes (twelve SLH-DSA lines follow in our record)</span><span>Our lab, 7 Dec 2026, OpenSSL 3.5.7 (laptop) and 3.0.22 (debian:12), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="OpenSSL 3.5.7: ML-DSA at three sizes (twelve SLH-DSA lines follow in our record)"><span class="g">$ openssl list -signature-algorithms | grep -E &#x27;ML-DSA|SLH-DSA&#x27;
+  { 2.16.840.1.101.3.4.3.17, id-ml-dsa-44, ML-DSA-44, MLDSA44 } @ default
+  { 2.16.840.1.101.3.4.3.18, id-ml-dsa-65, ML-DSA-65, MLDSA65 } @ default
+  { 2.16.840.1.101.3.4.3.19, id-ml-dsa-87, ML-DSA-87, MLDSA87 } @ default</span></pre>
+<div class="fn"><span>debian:12 container, OpenSSL 3.0.22: no ML-KEM, no hybrid KEMs</span><span>Our lab, 7 Dec 2026, OpenSSL 3.5.7 (laptop) and 3.0.22 (debian:12), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="debian:12 container, OpenSSL 3.0.22: no ML-KEM, no hybrid KEMs"><span class="a">$ openssl version
+OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)
+
+$ openssl list -kem-algorithms
+  { 1.2.840.113549.1.1.1, 2.5.8.1.1, RSA, rsaEncryption } @ default</span></pre>
+<div class="fn"><span>Same OpenSSL 3.0.22 client asked for the hybrid group: refused before connecting</span><span>Our lab, 7 Dec 2026, OpenSSL 3.5.7 (laptop) and 3.0.22 (debian:12), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Same OpenSSL 3.0.22 client asked for the hybrid group: refused before connecting"><span class="a">$ openssl s_client -connect 127.0.0.1:8476 -servername localhost -groups X25519MLKEM768
+Call to SSL_CONF_cmd(-groups, X25519MLKEM768) failed</span></pre>
+<div class="fn"><span>Same Windows laptop: Python linked OpenSSL 3.0.16, Node carried 3.5.8</span><span>Our lab, 7 Dec 2026, OpenSSL 3.5.7 (laptop) and 3.0.22 (debian:12), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Same Windows laptop: Python linked OpenSSL 3.0.16, Node carried 3.5.8"><span class="a">$ python -c &quot;import ssl, sys; print(sys.version.split()[0], ssl.OPENSSL_VERSION)&quot;
+3.12.10 OpenSSL 3.0.16 11 Feb 2025
+
+$ node -p &quot;process.version + &#x27; &#x27; + process.versions.openssl&quot;
+v22.23.3 3.5.8</span></pre>
+<div class="fn"><span>Official Python images: the Debian 13 based tag had 3.5.9, the bookworm tag 3.0.22</span><span>Our lab, 7 Dec 2026, OpenSSL 3.5.7 (laptop) and 3.0.22 (debian:12), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Official Python images: the Debian 13 based tag had 3.5.9, the bookworm tag 3.0.22"><span class="a">$ docker run --rm python:3.13-slim python -c &quot;import ssl; print(ssl.OPENSSL_VERSION)&quot;
+OpenSSL 3.5.9 29 Sep 2026
+
+$ docker run --rm python:3.13-slim-bookworm python -c &quot;import ssl; print(ssl.OPENSSL_VERSION)&quot;
+OpenSSL 3.0.22 25 Aug 2026</span></pre>
+<p class="s"><code>ML-KEM-768</code> and <code>X25519MLKEM768</code> in the KEM list mean the library can do the hybrid exchange. A list with only RSA, as on OpenSSL 3.0, means it can’t. If <code>nginx -V</code> shows <code>(running with OpenSSL ...)</code>, that is the library NGINX loaded; the <a href="/guides/servers/nginx/">NGINX guide</a> covers that case.</p></section>
+
+<aside class="mid" aria-label="Free scorecard"><p>Not sure which of your public hosts already negotiate the hybrid group? The free scorecard checks your website, API and login endpoints from outside in 48 hours.</p>
+<a class="btn ink" href="https://solidquantum.io/#start">Get your free scorecard</a></aside>
+
+<section id="switch"><h2>A local lab: test servers on 127.0.0.1</h2>
+<p>You can watch both sides of the handshake on your own machine before touching a real server. These are the test servers behind the outputs on this page, run with OpenSSL 3.5.7 on 127.0.0.1 on 7 Dec 2026. Each <code>-groups</code> list is the server’s order of preference; leave it out and you get OpenSSL 3.5’s defaults.</p>
+<div class="fn"><span>test servers on 127.0.0.1 (from our lab, 7 Dec 2026)</span><span>Shell</span></div>
+<pre tabindex="0" role="region" aria-label="Shell: OpenSSL 3.5 test servers on 127.0.0.1 with default groups, classical groups only, an ML-DSA certificate and pure ML-KEM-1024"># throwaway self-signed certificates: one P-256, one ML-DSA-65
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 \
+  -subj &quot;/CN=localhost&quot; -keyout key.pem -out cert.pem
+openssl req -x509 -newkey ML-DSA-65 -nodes -days 2 \
+  -subj &quot;/CN=localhost&quot; -keyout mldsa-key.pem -out mldsa-cert.pem
+# 8471: OpenSSL 3.5 defaults, no -groups
+<span class="g">openssl s_server -accept 127.0.0.1:8471 -cert cert.pem -key key.pem -www -quiet &amp;</span>
+# 8472: classical groups only
+<span class="g">openssl s_server -accept 127.0.0.1:8472 -cert cert.pem -key key.pem -groups X25519:P-256 -www -quiet &amp;</span>
+# 8473: defaults, ML-DSA certificate
+<span class="g">openssl s_server -accept 127.0.0.1:8473 -cert mldsa-cert.pem -key mldsa-key.pem -www -quiet &amp;</span>
+# 8474: pure ML-KEM-1024, no classical part
+<span class="g">openssl s_server -accept 127.0.0.1:8474 -cert cert.pem -key key.pem -groups MLKEM1024 -www -quiet &amp;</span></pre>
+<p class="s">Stop the servers by their process IDs when you’re done (<code>kill $(jobs -p)</code> in the same shell). On Git Bash for Windows, put <code>MSYS_NO_PATHCONV=1</code> in front of the <code>openssl req</code> lines, or it rewrites <code>/CN=localhost</code> as a file path.</p>
+<div class="fn"><span>limit.cnf: limit the groups for every program that reads this file (tested 7 Dec 2026)</span><span>INI</span></div>
+<pre tabindex="0" role="region" aria-label="OpenSSL config file: a system_default section with Groups = X25519:P-256">openssl_conf = openssl_init
+[openssl_init]
+ssl_conf = ssl_sect
+[ssl_sect]
+system_default = system_default_sect
+[system_default_sect]
+<span class="g">Groups = X25519:P-256</span></pre>
+<p class="s">We started a fifth server on 8475 with <code>OPENSSL_CONF=limit.cnf</code> and no <code>-groups</code>, and ran a client the same way. Both stuck to X25519. To prefer the hybrid group instead, write <code>Groups = X25519MLKEM768:X25519:P-256</code>: in a later re-run, a server started with that file gave X25519MLKEM768 to a default client and still served clients offering only X25519 or only P-256. On Windows the path had to be in <code>C:/...</code> form; a <code>/c/...</code> path was ignored with no error. Whether your own application reads the system file depends on how it starts OpenSSL; we tested this with the <code>openssl</code> command only.</p></section>
+
+<section id="policy"><h2>What the handshake shows with defaults and with limited groups</h2>
+<p>Point a client at each test server and read the group line. The <code>-groups</code> option sets what the client offers, in order; on the server it sets what the server accepts. The <code>show</code> function below keeps the signature, group, cipher and protocol lines, plus any alert. These are the exact commands behind the outputs, re-run on 7 Dec 2026 against servers started from the config block above.</p>
+<div class="fn"><span>Terminal</span><span>Command</span></div>
+<pre tabindex="0" role="region" aria-label="Command: keep the signature, group, cipher and protocol lines, and any alert"><span class="c"># keep the signature, group, cipher and protocol lines, and any alert</span>
+show() { openssl s_client -connect &quot;127.0.0.1:$1&quot; -servername localhost &quot;${@:2}&quot; &lt;/dev/null 2&gt;&amp;1 \
+  | grep -E &#x27;^(Peer signature type:|Negotiated TLS1.3 group:|Peer Temp Key:|New,|Protocol:)|alert&#x27;; }
+show 8471                     # defaults on both ends
+show 8471 -groups X25519      # client offers classical X25519 only
+show 8472                     # server limited with -groups
+show 8475                     # server limited by limit.cnf
+show 8473                     # ML-DSA certificate
+show 8474                     # pure ML-KEM-1024 server, default client
+show 8474 -groups MLKEM1024   # same server, client offers MLKEM1024</pre>
+<div class="fn"><span>Server and client both on OpenSSL 3.5 defaults: hybrid negotiated, no settings needed</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Server and client both on OpenSSL 3.5 defaults: hybrid negotiated, no settings needed"><span class="g">$ show 8471
+Peer signature type: ecdsa_secp256r1_sha256
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>Same server, client offering only X25519: classical X25519, still connects</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Same server, client offering only X25519: classical X25519, still connects"><span class="g">$ show 8471 -groups X25519
+Peer signature type: ecdsa_secp256r1_sha256
+Peer Temp Key: X25519, 253 bits
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>Server limited with -groups X25519:P-256: classical X25519</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Server limited with -groups X25519:P-256: classical X25519"><span class="a">$ show 8472
+Peer signature type: ecdsa_secp256r1_sha256
+Peer Temp Key: X25519, 253 bits
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>Server limited by Groups in openssl.cnf instead: classical X25519</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Server limited by Groups in openssl.cnf instead: classical X25519"><span class="a">$ show 8475
+Peer signature type: ecdsa_secp256r1_sha256
+Peer Temp Key: X25519, 253 bits
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>ML-DSA-65 certificate between two OpenSSL 3.5 ends: post-quantum signature and the hybrid group</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="ML-DSA-65 certificate between two OpenSSL 3.5 ends: post-quantum signature and the hybrid group"><span class="g">$ show 8473
+Peer signature type: mldsa65
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>Server with pure ML-KEM-1024 only, default client: no shared group, no connection</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Server with pure ML-KEM-1024 only, default client: no shared group, no connection"><span class="a">$ show 8474
+FC0C0000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../openssl-3.5.7/ssl/record/rec_layer_s3.c:918:SSL alert number 40
+Negotiated TLS1.3 group: &lt;NULL&gt;
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>Same server, client offering MLKEM1024: connects</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Same server, client offering MLKEM1024: connects"><span class="g">$ show 8474 -groups MLKEM1024
+Peer signature type: ecdsa_secp256r1_sha256
+Negotiated TLS1.3 group: MLKEM1024
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3</span></pre>
+<p class="s">With no settings, two OpenSSL 3.5 ends agreed on X25519MLKEM768, and a client offering only X25519 still connected. Limiting the server, by flag or by config file, gave X25519 with no error, so an old limit in a config file can hide the new default. A default client didn’t connect to a server offering only pure ML-KEM-1024 (the handshake failed with no shared group); with <code>-trace</code>, its offer listed X25519MLKEM768 and classical groups but no pure ML-KEM group. The ML-DSA certificate worked here because both ends were OpenSSL 3.5 and we skipped certificate checks; Mozilla wrote in December 2026 that there are no publicly trusted post-quantum certificate authorities yet.</p></section>
+
+<section id="verify"><h2>Check a real server</h2>
+<p>A server on OpenSSL 3.5 can still pin an old group list in its own config. From a machine with OpenSSL 3.5, run the <code>s_client</code> line from the <code>show</code> function against the host and its port, with <code>-servername</code> set to the name, and look for <code>Negotiated TLS1.3 group: X25519MLKEM768</code>. Then add <code>-groups X25519</code> to make sure older clients still connect. It is a normal TLS handshake; run it only against hosts you own or may test.</p>
+<p>For NGINX, the setting is <code>ssl_ecdh_curve</code>, and the <a href="/guides/servers/nginx/">NGINX guide</a> has the tested config and rollback. For the group itself, what the output lines mean and how to read a client’s offer with <code>-trace</code>, see <a href="/guides/servers/x25519mlkem768/">the X25519MLKEM768 guide</a>.</p></section>
+
+<section id="on-openssl-3-0"><h2>When your distro ships OpenSSL 3.0</h2>
+<p>OpenSSL 3.0 can’t offer the hybrid group at all. We ran <code>debian:12</code> in Docker, installed its <code>openssl</code> package (3.0.22), and started <code>openssl s_server</code> on 127.0.0.1:8476 inside the container; its own client refused <code>-groups X25519MLKEM768</code> before connecting. No setting fixes that. These are the options, roughly from least to most work. Only the version checks behind them ran in our lab; the moves themselves are untested here.</p>
+<ul class="ticks"><li><b>Move the base image or release.</b> Debian 12 to 13, Ubuntu 24.04 to 26.04, or an Alpine, Amazon Linux 2023 or UBI 9.9 or 10 image all shipped 3.5 on 7 Dec 2026. For runtime images the suffix decides: <code>python:3.13-slim</code> had 3.5.9, <code>python:3.13-slim-bookworm</code> had 3.0.22. Untested beyond reading the version.</li><li><b>End TLS in front of the service.</b> A load balancer or CDN that offers the hybrid group takes the public handshake off the old library. <a href="/guides/aws/application-load-balancer/">The Application Load Balancer guide</a> has a tested policy. The hop behind it still runs on 3.0, so plan that hop too.</li><li><b>Build against OpenSSL 3.5 yourself.</b> Possible for NGINX and other servers, but you then own the patching of that build. Untested here.</li><li><b>Wait for the distro, with a date.</b> Ubuntu and Debian were still publishing updated 3.0 packages on 7 Dec 2026, so the library still gets fixes, just not the hybrid group. Put the upgrade on the roadmap with a date, and say so if a customer asks.</li></ul></section>
+
+<section id="study"><h2>What we found</h2>
+<p>In our study, most product endpoints on companies’ own or other servers didn’t offer post-quantum key exchange. Product endpoints on managed edge or web platforms all did. A passive check can’t see which OpenSSL sits behind a host, so this counts endpoints by where they are hosted, not by library version. On self-run servers, the library and its group list are where you make the change.</p>
+<div class="fig"><p class="big"><span>3</span> of 28 offered post-quantum key exchange</p>
+<div class="led" role="img" aria-label="3 of 28 Own or other servers endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e cl" style="--i:3"></i><i class="e cl" style="--i:4"></i><i class="e cl" style="--i:5"></i><i class="e cl" style="--i:6"></i><i class="e cl" style="--i:7"></i><i class="e cl" style="--i:8"></i><i class="e cl" style="--i:9"></i><i class="e cl" style="--i:10"></i><i class="e cl" style="--i:11"></i><i class="e cl" style="--i:12"></i><i class="e cl" style="--i:13"></i><i class="e cl" style="--i:14"></i><i class="e cl" style="--i:15"></i><i class="e cl" style="--i:16"></i><i class="e cl" style="--i:17"></i><i class="e cl" style="--i:18"></i><i class="e cl" style="--i:19"></i><i class="e cl" style="--i:20"></i><i class="e cl" style="--i:21"></i><i class="e cl" style="--i:22"></i><i class="e cl" style="--i:23"></i><i class="e cl" style="--i:24"></i><i class="e cl" style="--i:25"></i><i class="e cl" style="--i:26"></i><i class="e cl" style="--i:27"></i></div>
+<p>Product endpoints (API, login, app) on companies’ own or other servers, across 16 companies.</p>
+<p class="cap">Passive public check, study rounds 1 and 2, December 2026. 110 B2B software suppliers: 49 UK, 42 US, 9 Canada and 10 elsewhere. Counted by endpoint; not claimed to be representative. “Classical only” means our test saw no post-quantum key exchange on that endpoint. It is not a rating of its overall security. For comparison, in the “AWS, not via CloudFront” group 15 of 79 product endpoints offered it, and in the “Managed edge or web platform” group 235 of 235.</p></div><div class="card flat strip">
+
+<p class="sub">How the hosting groups compared: product endpoints, study rounds 1 and 2. This guide matters most for the Own or other servers row: there, the OpenSSL your servers load is yours to change.</p>
+<div class="row dim"><div class="n"><span class="h">Managed edge or web platform</span><b>235 of 235</b>69 companies</div>
+<div class="led" role="img" aria-label="Managed edge or web platform: 235 of 235 endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e pq" style="--i:3"></i><i class="e pq" style="--i:4"></i><i class="e pq" style="--i:5"></i><i class="e pq" style="--i:6"></i><i class="e pq" style="--i:7"></i><i class="e pq" style="--i:8"></i><i class="e pq" style="--i:9"></i><i class="e pq" style="--i:10"></i><i class="e pq" style="--i:11"></i><i class="e pq" style="--i:12"></i><i class="e pq" style="--i:13"></i><i class="e pq" style="--i:14"></i><i class="e pq" style="--i:15"></i><i class="e pq" style="--i:16"></i><i class="e pq" style="--i:17"></i><i class="e pq" style="--i:18"></i><i class="e pq" style="--i:19"></i><i class="e pq" style="--i:20"></i><i class="e pq" style="--i:21"></i><i class="e pq" style="--i:22"></i><i class="e pq" style="--i:23"></i><i class="e pq" style="--i:24"></i><i class="e pq" style="--i:25"></i><i class="e pq" style="--i:26"></i><i class="e pq" style="--i:27"></i><i class="e pq" style="--i:28"></i><i class="e pq" style="--i:29"></i><i class="e pq" style="--i:30"></i><i class="e pq" style="--i:31"></i><i class="e pq" style="--i:32"></i><i class="e pq" style="--i:33"></i><i class="e pq" style="--i:34"></i><i class="e pq" style="--i:35"></i><i class="e pq" style="--i:36"></i><i class="e pq" style="--i:37"></i><i class="e pq" style="--i:38"></i><i class="e pq" style="--i:39"></i><i class="e pq" style="--i:40"></i><i class="e pq" style="--i:41"></i><i class="e pq" style="--i:42"></i><i class="e pq" style="--i:43"></i><i class="e pq" style="--i:44"></i><i class="e pq" style="--i:45"></i><i class="e pq" style="--i:46"></i><i class="e pq" style="--i:47"></i><i class="e pq" style="--i:48"></i><i class="e pq" style="--i:49"></i><i class="e pq" style="--i:50"></i><i class="e pq" style="--i:51"></i><i class="e pq" style="--i:52"></i><i class="e pq" style="--i:53"></i><i class="e pq" style="--i:54"></i><i class="e pq" style="--i:55"></i><i class="e pq" style="--i:56"></i><i class="e pq" style="--i:57"></i><i class="e pq" style="--i:58"></i><i class="e pq" style="--i:59"></i><i class="e pq" style="--i:60"></i><i class="e pq" style="--i:61"></i><i class="e pq" style="--i:62"></i><i class="e pq" style="--i:63"></i><i class="e pq" style="--i:64"></i><i class="e pq" style="--i:65"></i><i class="e pq" style="--i:66"></i><i class="e pq" style="--i:67"></i><i class="e pq" style="--i:68"></i><i class="e pq" style="--i:69"></i><i class="e pq" style="--i:70"></i><i class="e pq" style="--i:71"></i><i class="e pq" style="--i:72"></i><i class="e pq" style="--i:73"></i><i class="e pq" style="--i:74"></i><i class="e pq" style="--i:75"></i><i class="e pq" style="--i:76"></i><i class="e pq" style="--i:77"></i><i class="e pq" style="--i:78"></i><i class="e pq" style="--i:79"></i><i class="e pq" style="--i:80"></i><i class="e pq" style="--i:81"></i><i class="e pq" style="--i:82"></i><i class="e pq" style="--i:83"></i><i class="e pq" style="--i:84"></i><i class="e pq" style="--i:85"></i><i class="e pq" style="--i:86"></i><i class="e pq" style="--i:87"></i><i class="e pq" style="--i:88"></i><i class="e pq" style="--i:89"></i><i class="e pq" style="--i:90"></i><i class="e pq" style="--i:91"></i><i class="e pq" style="--i:92"></i><i class="e pq" style="--i:93"></i><i class="e pq" style="--i:94"></i><i class="e pq" style="--i:95"></i><i class="e pq" style="--i:96"></i><i class="e pq" style="--i:97"></i><i class="e pq" style="--i:98"></i><i class="e pq" style="--i:99"></i><i class="e pq" style="--i:100"></i><i class="e pq" style="--i:101"></i><i class="e pq" style="--i:102"></i><i class="e pq" style="--i:103"></i><i class="e pq" style="--i:104"></i><i class="e pq" style="--i:105"></i><i class="e pq" style="--i:106"></i><i class="e pq" style="--i:107"></i><i class="e pq" style="--i:108"></i><i class="e pq" style="--i:109"></i><i class="e pq" style="--i:110"></i><i class="e pq" style="--i:111"></i><i class="e pq" style="--i:112"></i><i class="e pq" style="--i:113"></i><i class="e pq" style="--i:114"></i><i class="e pq" style="--i:115"></i><i class="e pq" style="--i:116"></i><i class="e pq" style="--i:117"></i><i class="e pq" style="--i:118"></i><i class="e pq" style="--i:119"></i><i class="e pq" style="--i:120"></i><i class="e pq" style="--i:121"></i><i class="e pq" style="--i:122"></i><i class="e pq" style="--i:123"></i><i class="e pq" style="--i:124"></i><i class="e pq" style="--i:125"></i><i class="e pq" style="--i:126"></i><i class="e pq" style="--i:127"></i><i class="e pq" style="--i:128"></i><i class="e pq" style="--i:129"></i><i class="e pq" style="--i:130"></i><i class="e pq" style="--i:131"></i><i class="e pq" style="--i:132"></i><i class="e pq" style="--i:133"></i><i class="e pq" style="--i:134"></i><i class="e pq" style="--i:135"></i><i class="e pq" style="--i:136"></i><i class="e pq" style="--i:137"></i><i class="e pq" style="--i:138"></i><i class="e pq" style="--i:139"></i><i class="e pq" style="--i:140"></i><i class="e pq" style="--i:141"></i><i class="e pq" style="--i:142"></i><i class="e pq" style="--i:143"></i><i class="e pq" style="--i:144"></i><i class="e pq" style="--i:145"></i><i class="e pq" style="--i:146"></i><i class="e pq" style="--i:147"></i><i class="e pq" style="--i:148"></i><i class="e pq" style="--i:149"></i><i class="e pq" style="--i:150"></i><i class="e pq" style="--i:151"></i><i class="e pq" style="--i:152"></i><i class="e pq" style="--i:153"></i><i class="e pq" style="--i:154"></i><i class="e pq" style="--i:155"></i><i class="e pq" style="--i:156"></i><i class="e pq" style="--i:157"></i><i class="e pq" style="--i:158"></i><i class="e pq" style="--i:159"></i><i class="e pq" style="--i:160"></i><i class="e pq" style="--i:161"></i><i class="e pq" style="--i:162"></i><i class="e pq" style="--i:163"></i><i class="e pq" style="--i:164"></i><i class="e pq" style="--i:165"></i><i class="e pq" style="--i:166"></i><i class="e pq" style="--i:167"></i><i class="e pq" style="--i:168"></i><i class="e pq" style="--i:169"></i><i class="e pq" style="--i:170"></i><i class="e pq" style="--i:171"></i><i class="e pq" style="--i:172"></i><i class="e pq" style="--i:173"></i><i class="e pq" style="--i:174"></i><i class="e pq" style="--i:175"></i><i class="e pq" style="--i:176"></i><i class="e pq" style="--i:177"></i><i class="e pq" style="--i:178"></i><i class="e pq" style="--i:179"></i><i class="e pq" style="--i:180"></i><i class="e pq" style="--i:181"></i><i class="e pq" style="--i:182"></i><i class="e pq" style="--i:183"></i><i class="e pq" style="--i:184"></i><i class="e pq" style="--i:185"></i><i class="e pq" style="--i:186"></i><i class="e pq" style="--i:187"></i><i class="e pq" style="--i:188"></i><i class="e pq" style="--i:189"></i><i class="e pq" style="--i:190"></i><i class="e pq" style="--i:191"></i><i class="e pq" style="--i:192"></i><i class="e pq" style="--i:193"></i><i class="e pq" style="--i:194"></i><i class="e pq" style="--i:195"></i><i class="e pq" style="--i:196"></i><i class="e pq" style="--i:197"></i><i class="e pq" style="--i:198"></i><i class="e pq" style="--i:199"></i><i class="e pq" style="--i:200"></i><i class="e pq" style="--i:201"></i><i class="e pq" style="--i:202"></i><i class="e pq" style="--i:203"></i><i class="e pq" style="--i:204"></i><i class="e pq" style="--i:205"></i><i class="e pq" style="--i:206"></i><i class="e pq" style="--i:207"></i><i class="e pq" style="--i:208"></i><i class="e pq" style="--i:209"></i><i class="e pq" style="--i:210"></i><i class="e pq" style="--i:211"></i><i class="e pq" style="--i:212"></i><i class="e pq" style="--i:213"></i><i class="e pq" style="--i:214"></i><i class="e pq" style="--i:215"></i><i class="e pq" style="--i:216"></i><i class="e pq" style="--i:217"></i><i class="e pq" style="--i:218"></i><i class="e pq" style="--i:219"></i><i class="e pq" style="--i:220"></i><i class="e pq" style="--i:221"></i><i class="e pq" style="--i:222"></i><i class="e pq" style="--i:223"></i><i class="e pq" style="--i:224"></i><i class="e pq" style="--i:225"></i><i class="e pq" style="--i:226"></i><i class="e pq" style="--i:227"></i><i class="e pq" style="--i:228"></i><i class="e pq" style="--i:229"></i><i class="e pq" style="--i:230"></i><i class="e pq" style="--i:231"></i><i class="e pq" style="--i:232"></i><i class="e pq" style="--i:233"></i><i class="e pq" style="--i:234"></i></div></div>
+<div class="row dim"><div class="n"><span class="h">AWS, not via CloudFront</span><b>15 of 79</b>35 companies</div>
+<div class="led" role="img" aria-label="AWS, not via CloudFront: 15 of 79 endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e pq" style="--i:3"></i><i class="e pq" style="--i:4"></i><i class="e pq" style="--i:5"></i><i class="e pq" style="--i:6"></i><i class="e pq" style="--i:7"></i><i class="e pq" style="--i:8"></i><i class="e pq" style="--i:9"></i><i class="e pq" style="--i:10"></i><i class="e pq" style="--i:11"></i><i class="e pq" style="--i:12"></i><i class="e pq" style="--i:13"></i><i class="e pq" style="--i:14"></i><i class="e cl" style="--i:15"></i><i class="e cl" style="--i:16"></i><i class="e cl" style="--i:17"></i><i class="e cl" style="--i:18"></i><i class="e cl" style="--i:19"></i><i class="e cl" style="--i:20"></i><i class="e cl" style="--i:21"></i><i class="e cl" style="--i:22"></i><i class="e cl" style="--i:23"></i><i class="e cl" style="--i:24"></i><i class="e cl" style="--i:25"></i><i class="e cl" style="--i:26"></i><i class="e cl" style="--i:27"></i><i class="e cl" style="--i:28"></i><i class="e cl" style="--i:29"></i><i class="e cl" style="--i:30"></i><i class="e cl" style="--i:31"></i><i class="e cl" style="--i:32"></i><i class="e cl" style="--i:33"></i><i class="e cl" style="--i:34"></i><i class="e cl" style="--i:35"></i><i class="e cl" style="--i:36"></i><i class="e cl" style="--i:37"></i><i class="e cl" style="--i:38"></i><i class="e cl" style="--i:39"></i><i class="e cl" style="--i:40"></i><i class="e cl" style="--i:41"></i><i class="e cl" style="--i:42"></i><i class="e cl" style="--i:43"></i><i class="e cl" style="--i:44"></i><i class="e cl" style="--i:45"></i><i class="e cl" style="--i:46"></i><i class="e cl" style="--i:47"></i><i class="e cl" style="--i:48"></i><i class="e cl" style="--i:49"></i><i class="e cl" style="--i:50"></i><i class="e cl" style="--i:51"></i><i class="e cl" style="--i:52"></i><i class="e cl" style="--i:53"></i><i class="e cl" style="--i:54"></i><i class="e cl" style="--i:55"></i><i class="e cl" style="--i:56"></i><i class="e cl" style="--i:57"></i><i class="e cl" style="--i:58"></i><i class="e cl" style="--i:59"></i><i class="e cl" style="--i:60"></i><i class="e cl" style="--i:61"></i><i class="e cl" style="--i:62"></i><i class="e cl" style="--i:63"></i><i class="e cl" style="--i:64"></i><i class="e cl" style="--i:65"></i><i class="e cl" style="--i:66"></i><i class="e cl" style="--i:67"></i><i class="e cl" style="--i:68"></i><i class="e cl" style="--i:69"></i><i class="e cl" style="--i:70"></i><i class="e cl" style="--i:71"></i><i class="e cl" style="--i:72"></i><i class="e cl" style="--i:73"></i><i class="e cl" style="--i:74"></i><i class="e cl" style="--i:75"></i><i class="e cl" style="--i:76"></i><i class="e cl" style="--i:77"></i><i class="e cl" style="--i:78"></i></div></div>
+<div class="row dim"><div class="n"><span class="h">Google Cloud or Azure</span><b>29 of 42</b>13 companies</div>
+<div class="led" role="img" aria-label="Google Cloud or Azure: 29 of 42 endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e pq" style="--i:3"></i><i class="e pq" style="--i:4"></i><i class="e pq" style="--i:5"></i><i class="e pq" style="--i:6"></i><i class="e pq" style="--i:7"></i><i class="e pq" style="--i:8"></i><i class="e pq" style="--i:9"></i><i class="e pq" style="--i:10"></i><i class="e pq" style="--i:11"></i><i class="e pq" style="--i:12"></i><i class="e pq" style="--i:13"></i><i class="e pq" style="--i:14"></i><i class="e pq" style="--i:15"></i><i class="e pq" style="--i:16"></i><i class="e pq" style="--i:17"></i><i class="e pq" style="--i:18"></i><i class="e pq" style="--i:19"></i><i class="e pq" style="--i:20"></i><i class="e pq" style="--i:21"></i><i class="e pq" style="--i:22"></i><i class="e pq" style="--i:23"></i><i class="e pq" style="--i:24"></i><i class="e pq" style="--i:25"></i><i class="e pq" style="--i:26"></i><i class="e pq" style="--i:27"></i><i class="e pq" style="--i:28"></i><i class="e cl" style="--i:29"></i><i class="e cl" style="--i:30"></i><i class="e cl" style="--i:31"></i><i class="e cl" style="--i:32"></i><i class="e cl" style="--i:33"></i><i class="e cl" style="--i:34"></i><i class="e cl" style="--i:35"></i><i class="e cl" style="--i:36"></i><i class="e cl" style="--i:37"></i><i class="e cl" style="--i:38"></i><i class="e cl" style="--i:39"></i><i class="e cl" style="--i:40"></i><i class="e cl" style="--i:41"></i></div></div>
+<div class="row gap"><div class="n"><span class="h">Own or other servers</span><b>3 of 28</b>16 companies</div>
+<div class="led" role="img" aria-label="Own or other servers: 3 of 28 endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e cl" style="--i:3"></i><i class="e cl" style="--i:4"></i><i class="e cl" style="--i:5"></i><i class="e cl" style="--i:6"></i><i class="e cl" style="--i:7"></i><i class="e cl" style="--i:8"></i><i class="e cl" style="--i:9"></i><i class="e cl" style="--i:10"></i><i class="e cl" style="--i:11"></i><i class="e cl" style="--i:12"></i><i class="e cl" style="--i:13"></i><i class="e cl" style="--i:14"></i><i class="e cl" style="--i:15"></i><i class="e cl" style="--i:16"></i><i class="e cl" style="--i:17"></i><i class="e cl" style="--i:18"></i><i class="e cl" style="--i:19"></i><i class="e cl" style="--i:20"></i><i class="e cl" style="--i:21"></i><i class="e cl" style="--i:22"></i><i class="e cl" style="--i:23"></i><i class="e cl" style="--i:24"></i><i class="e cl" style="--i:25"></i><i class="e cl" style="--i:26"></i><i class="e cl" style="--i:27"></i></div></div>
+<div class="key"><span><i class="e pq" aria-hidden="true"></i>Offered post-quantum key exchange</span><span><i class="e cl" aria-hidden="true"></i>Classical only in our test</span></div>
+
+</div></section>
+
+<section id="evidence"><h2>Keep dated evidence for customer questionnaires</h2>
+<p>A customer questionnaire may ask which crypto library you run and whether you offer post-quantum key exchange. Keep, per service and dated: the OpenSSL version your software loads (the check above), the base image tag and digest, and the <code>openssl s_client</code> output against the live host before and after the change, including one run with <code>-groups X25519</code> to show older clients still connect. The <a href="/guides/endpoints/api-and-login/">APIs and login pages</a> guide has a loop that runs the handshake check across a list of hosts.</p>
+<p>Re-run it after every base image bump; it catches rebuilds that fall back to an older tag.</p></section>
+
+<section id="pitfalls"><h2>Common pitfalls</h2>
+<div class="pit">
+<div><b>The openssl command isn’t your application</b><span>On our laptop the <code>openssl</code> command was 3.5.7 and Python linked 3.0.16. A green <code>openssl version</code> says nothing about the service. Ask the process that does the handshake.</span></div>
+<div><b>An old group list beats the new default</b><span>OpenSSL 3.5 only prefers the hybrid group when nothing overrides the default. Our server limited to X25519 and P-256 gave X25519 to a 3.5 client with no warning. Search your configs for <code>Groups</code>, <code>-groups</code>, <code>ssl_ecdh_curve</code> or a curves setting before you assume the upgrade did the work.</span></div>
+<div><b>Look at the tag, not just the Python version</b><span>On 7 Dec 2026 <code>python:3.13-slim</code> and <code>python:3.13-slim-bookworm</code>, the same Python on different Debian releases, carried OpenSSL 3.5.9 and 3.0.22.</span></div>
+<div><b>Pure ML-KEM is not the web default</b><span>The hybrid group X25519MLKEM768 is in RFC 10024. Pure ML-KEM groups such as <code>MLKEM1024</code> are defined in an IETF draft that hadn’t become an RFC on 7 Dec 2026, and a default OpenSSL 3.5 client didn’t offer them in our test. If a customer asks for ML-KEM-1024, keep X25519MLKEM768 in the list as well, since a server offering only MLKEM1024 refused a default client. A server offering <code>X25519MLKEM768:MLKEM1024</code> gave the hybrid group to a default client and MLKEM1024 to a client asking for it, but refused a client offering only X25519, so keep X25519 in that list too.</span></div>
+<div><b>OPENSSL_CONF paths on Windows</b><span>With the Git Bash build, <code>OPENSSL_CONF=/c/...</code> was ignored and <code>C:/...</code> worked. If a config limit seems to do nothing, look at the path form first.</span></div>
+</div></section>
+
+<section id="scope"><h2>What OpenSSL 3.5 changes, and what it doesn’t</h2>
+<div class="scope"><p><b>It protects</b> the confidentiality of traffic in transit when both ends negotiate the hybrid group, against someone who records it now and tries to decrypt it later.</p>
+<ul><li>Certificates stay classical in practice. OpenSSL 3.5 can make and use ML-DSA certificates, as our lab shows, but Mozilla wrote in December 2026 that there are no publicly trusted post-quantum certificate authorities yet, so your public certificate and its signature stay classical.</li><li>It only helps software that loads it. Services on OpenSSL 3.0, Java, Go and other stacks with their own TLS code are separate checks; we tested the <code>openssl</code> command, Python and Node version reports only.</li><li>Older clients still get classical X25519; that is the fallback.</li><li>Hybrid is a transition step. The joint ASD, CISA and NSA vendor question list calls it temporary; <a href="/guides/compliance/supplier-questionnaire/">the supplier questionnaire guide</a> covers how to answer that.</li><li>Our outputs come from OpenSSL 3.5.7 test servers on our own machine and official images run locally. We didn’t run servers on each distro image, only read their package versions.</li><li>No UK regulation requires it today.</li></ul></div></section>
+
+<section id="sources"><h2>Sources</h2>
+<ul class="src"><li><a href="https://openssl-library.org/news/openssl-3.5-notes/">OpenSSL 3.5 release notes (3.5.0, 8 Apr 2025; 3.5.10 listed, 1 Dec 2026)</a><span>8 Apr 2025</span></li><li><a href="https://openssl-library.org/policies/releasestrat/">OpenSSL: Release strategy (3.5 supported until 2030-04-08; last modified 7 May 2026)</a><span>updated 7 May 2026</span></li><li><a href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard</a><span>Aug 2024</span></li><li><a href="https://csrc.nist.gov/pubs/fips/204/final">NIST FIPS 204, Module-Lattice-Based Digital Signature Standard</a><span>Aug 2024</span></li><li><a href="https://csrc.nist.gov/pubs/fips/205/final">NIST FIPS 205, Stateless Hash-Based Digital Signature Standard</a><span>Aug 2024</span></li><li><a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3 (formerly draft-ietf-tls-ecdhe-mlkem)</a><span>Aug 2026</span></li><li><a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/">IETF draft-ietf-tls-mlkem-11: ML-KEM Post-Quantum Key Agreement for TLS 1.3</a><span>17 Sep 2026</span></li><li><a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/">Mozilla: Accelerating our post-quantum transition</a><span>3 Dec 2026</span></li><li><a href="https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors">ASD’s ACSC, CISA and NSA: Post-quantum questions to ask your vendors (first published 16 Jul 2026, last reviewed 5 Nov 2026)</a><span>16 Jul 2026</span></li><li><a href="https://solidquantum.io/study.html">SolidQuantum study, rounds 1 and 2</a><span>Dec 2026</span></li></ul></section>
+<section class="end dark" id="scorecard"><h2>Check yours</h2>
+<p>Get a free scorecard of your public endpoints within 48 hours. It shows which endpoints offered post-quantum key exchange and which didn’t.</p>
+<a class="btn" href="https://solidquantum.io/#start">Get your free scorecard</a></section>
+<div class="rel"><a href="/guides/servers/x25519mlkem768/"><b>X25519MLKEM768, explained</b><small>What the group name means, what it protects, and a two-minute check with OpenSSL 3.5.</small></a><a href="/guides/servers/nginx/"><b>NGINX</b><small>One directive and an OpenSSL 3.5 build. In our lab the <code>nginx:alpine</code> image negotiated it with no config change; an OpenSSL 3.3.3 build failed <code>nginx -t</code>.</small></a><a href="/guides/endpoints/api-and-login/"><b>APIs and login pages</b><small>Why a post-quantum website isn’t a guide to the API and login behind it.</small></a><a href="/guides/aws/application-load-balancer/"><b>Application Load Balancer</b><small>Without ssl_policy, Terraform listeners get no TLS 1.3. The policy to set, with tested Terraform.</small></a></div>
+</article></div>
+</main>
+<footer><div class="wrap"><p>SolidQuantum, a trading division of SOLID COMPUTING Ltd (07795981), London.</p>
+<p>Passive public checks only. Hybrid key exchange protects data in transit; certificates stay classical.</p></div></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
