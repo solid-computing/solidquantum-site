@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSH and SFTP Post-Quantum Key Exchange | SolidQuantum</title>
+<meta name="description" content="OpenSSH offers hybrid post-quantum key exchange. How to check your SFTP and partner links, and what to ask when a supplier runs them.">
+<link rel="canonical" href="https://solidquantum.io/guides/endpoints/sftp-and-partner-links/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SolidQuantum">
+<meta property="og:title" content="SSH and SFTP Post-Quantum Key Exchange | SolidQuantum">
+<meta property="og:description" content="OpenSSH offers hybrid post-quantum key exchange. How to check your SFTP and partner links, and what to ask when a supplier runs them.">
+<meta property="og:url" content="https://solidquantum.io/guides/endpoints/sftp-and-partner-links/">
+<meta property="og:image" content="https://solidquantum.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/guides/assets/guides.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SFTP, SSH and partner links: which post-quantum key exchange does your connection use?", "description": "OpenSSH offers hybrid post-quantum key exchange. How to check your SFTP and partner links, and what to ask when a supplier runs them.", "url": "https://solidquantum.io/guides/endpoints/sftp-and-partner-links/", "mainEntityOfPage": "https://solidquantum.io/guides/endpoints/sftp-and-partner-links/", "author": {"@type": "Person", "name": "Robiul Islam"}, "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "datePublished": "2026-12-07", "dateModified": "2026-12-07"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "Endpoint types", "item": "https://solidquantum.io/guides/endpoints/"}, {"@type": "ListItem", "position": 3, "name": "SFTP and partner links", "item": "https://solidquantum.io/guides/endpoints/sftp-and-partner-links/"}]}</script>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="/"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M34.02 49.59A20 20 0 1 1 49.59 34.02" fill="none" stroke="currentColor" stroke-width="9"/><path d="M38.54 31.46l21 21M31.46 38.54l21 21" fill="none" stroke="var(--lit)" stroke-width="6"/></svg>SolidQuantum</a>
+<nav class="top" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="https://solidquantum.io/study.html">Study</a><a href="https://solidquantum.io/#pricing">Packages</a></nav>
+<a class="btn sm" href="https://solidquantum.io/#start">Free scorecard</a></div></header>
+<main>
+<div class="dark"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="/guides/">Guides</a></li><li><a href="/guides/endpoints/">Endpoint types</a></li><li aria-current="page">SFTP and partner links</li></ol></nav>
+<div class="art-hero">
+<h1>SFTP, SSH and partner links: which post-quantum key exchange does your connection use?</h1>
+<p class="answer">OpenSSH has offered a hybrid post-quantum key exchange by default since 9.0 (April 2022): <code>sntrup761x25519-sha512</code>. Release 9.9 (September 2024) added <code>mlkem768x25519-sha256</code>, built on ML-KEM-768, and 10.0 (April 2025) made it the preferred default. Both ends of a link have to share one. In our lab on 7 Dec 2026, the Ubuntu 26.04, Debian 13 and Alpine 3.25 images agreed <code>mlkem768x25519-sha256</code> with no settings. Ubuntu 24.04 and Debian 12 used the older NTRU Prime hybrid. Amazon Linux 2023 ships OpenSSH 9.9, but its system crypto policy leaves both hybrids out, so it used classical <code>curve25519-sha256</code>.</p>
+<p class="answer">To see what a link uses, run <code>ssh -v</code> or <code>sftp -v</code> from the machine that makes the connection and read the <code>kex: algorithm:</code> line. It prints before login. Run it against your own hosts, or a partner’s with their permission. Host keys and logins stay classical either way: the hybrid protects the session’s confidentiality in transit, nothing more.</p>
+<p class="answer">Our free scorecard checks public HTTPS endpoints only. It doesn’t connect to SSH or SFTP at all.</p>
+<p class="fwd">Not an engineer? Send this to whoever runs your file transfers and partner connections: the check takes a minute per link.</p>
+<div class="meta"><span>Last verified <b><time datetime="2026-12-07">7 Dec 2026</time></b></span><span>Tested with <b>OpenSSH 9.2p1 to 10.6p2 (six distro images), 10.5p1 and Windows 9.5p2 (laptop), Docker Desktop 29.10.1</b></span><span>By <b>Robiul Islam</b></span></div>
+</div></div></div>
+
+<div class="wrap art light">
+<details class="toc" open><summary>On this page</summary><ol>
+<li><a href="#separate-question">Why SFTP and partner links are a separate question from your website</a></li><li><a href="#two-hybrids">The two OpenSSH hybrids: mlkem768x25519-sha256 and sntrup761x25519-sha512</a></li><li><a href="#distros">What each distro image did (checked 7 Dec 2026)</a></li><li><a href="#test">How to see what a client and server agree</a></li><li><a href="#policy">Fallback: a server limited to classical key exchange</a></li><li><a href="#switch">Put the hybrids first: a tested drop-in file</a></li><li><a href="#verify">Check a real link</a></li><li><a href="#both-ends">Both ends have to support it: servers, managed SFTP, clients and partners</a></li><li><a href="#ask">What to ask a bank, partner or SFTP vendor (and what to say when asked)</a></li><li><a href="#coverage-map">Where this sits on your coverage map</a></li><li><a href="#pitfalls">Common pitfalls</a></li><li><a href="#scope">What stays classical (host keys, user authentication)</a></li><li><a href="#sources">Sources</a></li></ol></details>
+<script>if(matchMedia('(max-width:860px)').matches)document.querySelector('.toc').removeAttribute('open')</script>
+<article class="body">
+<section id="separate-question"><h2>Why SFTP and partner links are a separate question from your website</h2>
+<p>Your website’s TLS and your SFTP drop to a bank run on different software with different settings. The website might sit behind a CDN that agreed a hybrid key exchange years ago. The SFTP host is often an OpenSSH server on a VM, a managed transfer service, or the partner’s own server, and the client is whatever runs your batch job. Each SSH connection agrees its own key exchange, and both ends get a say.</p>
+<p>These links can carry payment files, customer extracts and reports, the kind of data someone might record now and try to decrypt later. <a href="/guides/compliance/harvest-now-decrypt-later/">Our harvest-now, decrypt-later guide</a> covers that risk and how to weigh it.</p>
+<p>Start with a list: for each SSH or SFTP link, the host, which way it goes, who runs the server and who runs the client.</p></section>
+
+<section id="two-hybrids"><h2>The two OpenSSH hybrids: mlkem768x25519-sha256 and sntrup761x25519-sha512</h2>
+<p>Both combine a post-quantum algorithm with classical X25519, so the session key stays protected as long as either part holds. Dates are from the OpenSSH release notes, read on 7 Dec 2026.</p>
+<ul class="ticks"><li><b><code>sntrup761x25519-sha512</code></b>: Streamlined NTRU Prime plus X25519. Added in OpenSSH 8.5 (3 March 2021) as <code>sntrup761x25519-sha512@openssh.com</code>, off by default. The default from 9.0 (8 April 2022). Release 9.9 added the plain name without the suffix (Debian 12’s 9.2p1 package lists it too).</li><li><b><code>mlkem768x25519-sha256</code></b>: ML-KEM-768 (NIST FIPS 203) plus X25519. Added in OpenSSH 9.9 (19 September 2024) and on by default there. From 10.0 (9 April 2025) it is first in the default list. RFC 10042 (August 2026, an Informational RFC, not a standards-track one) defines it, alongside <code>mlkem768nistp256-sha256</code> and <code>mlkem1024nistp384-sha384</code>.</li><li><b>The warning</b>: from OpenSSH 10.1 (6 October 2025), <code>ssh</code> prints “WARNING: connection is not using a post-quantum key exchange algorithm” when a connection settles on a classical method. The <code>WarnWeakCrypto</code> client option controls it and is on by default.</li></ul>
+<p>The newest OpenSSH release on 7 Dec 2026 was 10.6p2 (5 November 2026). The 10.5p1 and 10.6p2 builds we ran also list <code>mlkem768nistp256-sha256</code> in <code>ssh -Q kex</code>. On 10.6p2 (Alpine) it is not in the default list. If <code>ssh -Q kex</code> shows neither <code>mlkem</code> nor <code>sntrup</code>, that client can’t do a hybrid exchange.</p></section>
+
+<section id="distros"><h2>What each distro image did (checked 7 Dec 2026)</h2>
+<p>We installed OpenSSH from each distro’s own repository in its official Docker image on 7 Dec 2026, then connected each image’s client to its own server with no settings changed. Image digests are in our lab record.</p>
+<ul class="ticks"><li><b>Ubuntu 24.04.5 LTS</b>: OpenSSH 9.6p1 (<code>1:9.6p1-3ubuntu13.20</code>). Agreed <code>sntrup761x25519-sha512@openssh.com</code>. No ML-KEM.</li><li><b>Ubuntu 26.04.1 LTS</b>: OpenSSH 10.2p1 (<code>1:10.2p1-2ubuntu3.8</code>). Agreed <code>mlkem768x25519-sha256</code>.</li><li><b>Debian 12 bookworm</b>: OpenSSH 9.2p1 (<code>1:9.2p1-2+deb12u10</code>). Agreed <code>sntrup761x25519-sha512</code>. No ML-KEM.</li><li><b>Debian 13 trixie</b>: OpenSSH 10.0 (<code>1:10.0p1-7+deb13u4</code>; <code>ssh -V</code> prints 10.0p2). Agreed <code>mlkem768x25519-sha256</code>.</li><li><b>Alpine 3.25</b> (<code>alpine:latest</code>): OpenSSH 10.6p2 (<code>10.6_p2-r0</code>). Agreed <code>mlkem768x25519-sha256</code>.</li><li><b>Amazon Linux 2023</b> (2023.12.20261127): OpenSSH 9.9p1 (<code>9.9p1-16.amzn2023.0.1</code>). Lists both hybrids in <code>ssh -Q kex</code>, but the DEFAULT crypto policy’s <code>KexAlgorithms</code> line has neither, for the client or the server. Agreed classical <code>curve25519-sha256</code>.</li></ul>
+<p>An image tag you pinned months ago, or a VM built from an older release, can sit on an older OpenSSH than these. Run <code>ssh -V</code> on the machine you actually use.</p></section>
+
+<section id="test"><h2>How to see what a client and server agree</h2>
+<p>Run these on the machine that makes the connection (the client), and the <code>sshd -T</code> line on the server you run. Point <code>ssh</code> and <code>sftp</code> only at hosts you run, or at a partner’s host with their permission. <code>ssh -Q kex</code> lists what the client can do; <code>ssh -G</code> shows what it will offer after its config files; <code>sshd -T</code> shows what the server allows after its config. The <code>-v</code> run prints the method actually agreed, before authentication, so a login failure still shows it.</p>
+<p>The outputs below come from official Docker images on our own laptop on 7 Dec 2026, each running sshd on a private Docker network, not from any company. We had no user accounts on the test servers, so every login fails on purpose after the key exchange.</p>
+<div class="fn"><span>Terminal</span><span>Command</span></div>
+<pre tabindex="0" role="region" aria-label="Command: what this client can do, and what it will offer"><span class="c"># what this client can do, and what it will offer</span>
+ssh -V
+ssh -Q kex | grep -nE &#x27;mlkem|sntrup&#x27;
+ssh -G sftp.example.test | grep -i &#x27;^kexalgorithms&#x27;
+
+<span class="c"># what your server allows (run on the server, as root)</span>
+sshd -T | grep -i &#x27;^kexalgorithms&#x27;
+
+<span class="c"># what one connection agreed (sftp works the same way)</span>
+ssh -v -o BatchMode=yes user@sftp.example.test true 2&gt;&amp;1 \
+  | grep -E &#x27;kex: algorithm:|WARNING|Unable to negotiate&#x27;</pre>
+<div class="fn"><span>Ubuntu 26.04 client, OpenSSH 10.2p1: lists both hybrids</span><span>Our lab, 7 Dec 2026, OpenSSH 9.2p1 to 10.6p2 (six distro images), 10.5p1 and Windows 9.5p2 (laptop), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Ubuntu 26.04 client, OpenSSH 10.2p1: lists both hybrids"><span class="g">$ [sftp-u2604] ssh -V
+OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026
+
+$ [sftp-u2604] ssh -Q kex | grep -nE &#x27;mlkem|sntrup&#x27;
+13:sntrup761x25519-sha512
+14:sntrup761x25519-sha512@openssh.com
+15:mlkem768x25519-sha256</span></pre>
+<div class="fn"><span>Ubuntu 26.04 client to its own server, no settings: mlkem768x25519-sha256</span><span>Our lab, 7 Dec 2026, OpenSSH 9.2p1 to 10.6p2 (six distro images), 10.5p1 and Windows 9.5p2 (laptop), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Ubuntu 26.04 client to its own server, no settings: mlkem768x25519-sha256"><span class="g">$ [sftp-u2604] ssh -v  test@localhost true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: kex: algorithm: mlkem768x25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519</span></pre>
+<div class="fn"><span>Debian 12 client (OpenSSH 9.2p1) to the Ubuntu 26.04 server: the older NTRU Prime hybrid</span><span>Our lab, 7 Dec 2026, OpenSSH 9.2p1 to 10.6p2 (six distro images), 10.5p1 and Windows 9.5p2 (laptop), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Debian 12 client (OpenSSH 9.2p1) to the Ubuntu 26.04 server: the older NTRU Prime hybrid"><span class="g">$ [sftp-d12] ssh -v  test@sftp-u2604 true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: kex: algorithm: sntrup761x25519-sha512
+debug1: kex: host key algorithm: ssh-ed25519</span></pre>
+<div class="fn"><span>sftp from Debian 13 to Ubuntu 26.04: the same key exchange line as ssh</span><span>Our lab, 7 Dec 2026, OpenSSH 9.2p1 to 10.6p2 (six distro images), 10.5p1 and Windows 9.5p2 (laptop), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="sftp from Debian 13 to Ubuntu 26.04: the same key exchange line as ssh"><span class="g">$ [sftp-d13] sftp -v -o BatchMode=yes ... test@sftp-u2604  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: kex: algorithm: mlkem768x25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519</span></pre>
+<div class="fn"><span>Amazon Linux 2023 client to its own server (OpenSSH 9.9p1): classical, the crypto policy leaves both hybrids out</span><span>Our lab, 7 Dec 2026, OpenSSH 9.2p1 to 10.6p2 (six distro images), 10.5p1 and Windows 9.5p2 (laptop), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Amazon Linux 2023 client to its own server (OpenSSH 9.9p1): classical, the crypto policy leaves both hybrids out"><span class="a">$ [sftp-al2023] ssh -v  test@localhost true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_9.9
+debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519</span></pre>
+<div class="fn"><span>Windows built-in OpenSSH 9.5p2 on our laptop to the Ubuntu 26.04 server: classical</span><span>Our lab, 7 Dec 2026, OpenSSH 9.2p1 to 10.6p2 (six distro images), 10.5p1 and Windows 9.5p2 (laptop), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Windows built-in OpenSSH 9.5p2 on our laptop to the Ubuntu 26.04 server: classical"><span class="a">$ /c/Windows/System32/OpenSSH/ssh.exe -V
+OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
+
+$ /c/Windows/System32/OpenSSH/ssh.exe -v -p 2222 test@127.0.0.1 true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519</span></pre>
+<p class="s"><code>mlkem768x25519-sha256</code> or <code>sntrup761x25519-sha512</code> (with or without <code>@openssh.com</code>) on the <code>kex: algorithm:</code> line means the session key was agreed with a hybrid method. <code>curve25519-sha256</code>, <code>ecdh-sha2-*</code> or <code>diffie-hellman-*</code> means classical only. The host key line below it stays classical (<code>ssh-ed25519</code> in every run that printed it).</p></section>
+
+<aside class="mid" aria-label="Free scorecard"><p>Our free scorecard is an HTTPS check: it looks at your website, API and login endpoints from outside in 48 hours. It doesn’t touch SSH or SFTP; those links you test yourself, as on this page.</p>
+<a class="btn ink" href="https://solidquantum.io/#start">Get your free scorecard</a></aside>
+
+<section id="policy"><h2>Fallback: a server limited to classical key exchange</h2>
+<p>Many servers carry an old hardening line such as <code>KexAlgorithms curve25519-sha256,ecdh-sha2-nistp256</code>. We started an Alpine server with exactly that and pointed different clients at it, then tried two drop-in files that put the hybrids first (the config block below). Same commands as above, re-run on 7 Dec 2026.</p>
+<div class="fn"><span>Terminal</span><span>Command</span></div>
+<pre tabindex="0" role="region" aria-label="Command: on the server: what it allows after every config file"><span class="c"># on the server: what it allows after every config file</span>
+sshd -T | grep -i &#x27;^kexalgorithms&#x27;
+<span class="c"># from each client</span>
+ssh -v -o BatchMode=yes user@host true 2&gt;&amp;1 | grep -E &#x27;kex: algorithm:|WARNING|Unable to negotiate&#x27;
+<span class="c"># a client that insists on the hybrid</span>
+ssh -v -o KexAlgorithms=mlkem768x25519-sha256 -o BatchMode=yes user@host true</pre>
+<div class="fn"><span>Server limited to two classical methods</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Server limited to two classical methods"><span class="a">$ [sftp-classical] /usr/sbin/sshd -T -o KexAlgorithms=curve25519-sha256,ecdh-sha2-nistp256 2&gt;/dev/null | grep -i &#x27;^kexalgorithms&#x27;
+KexAlgorithms curve25519-sha256,ecdh-sha2-nistp256</span></pre>
+<div class="fn"><span>OpenSSH 10.2p1 client: classical curve25519-sha256, with the post-quantum warning</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="OpenSSH 10.2p1 client: classical curve25519-sha256, with the post-quantum warning"><span class="a">$ [sftp-u2604] ssh -v  test@sftp-classical true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.6
+debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519
+** WARNING: connection is not using a post-quantum key exchange algorithm.</span></pre>
+<div class="fn"><span>OpenSSH 10.0 client (Debian 13): classical too, but no warning, which arrived in 10.1</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="OpenSSH 10.0 client (Debian 13): classical too, but no warning, which arrived in 10.1"><span class="a">$ [sftp-d13] ssh -v  test@sftp-classical true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.6
+debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519</span></pre>
+<div class="fn"><span>Client allowing only the ML-KEM hybrid: no shared method, no connection</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Client allowing only the ML-KEM hybrid: no shared method, no connection"><span class="a">$ [sftp-u2604] ssh -v -o KexAlgorithms=mlkem768x25519-sha256 test@sftp-classical true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.6
+debug1: kex: algorithm: (no match)
+Unable to negotiate with 172.19.0.8 port 22: no matching key exchange method found. Their offer: curve25519-sha256,ecdh-sha2-nistp256,ext-info-s,kex-strict-s-v00@openssh.com</span></pre>
+<div class="fn"><span>Debian 13 server with the drop-in: ML-KEM hybrid for a 10.2p1 client, NTRU Prime hybrid for Ubuntu 24.04’s 9.6p1</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Debian 13 server with the drop-in: ML-KEM hybrid for a 10.2p1 client, NTRU Prime hybrid for Ubuntu 24.04’s 9.6p1"><span class="g">$ [sftp-u2604] ssh -v  test@sftp-d13cfg true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.0p2 Debian-7+deb13u4
+debug1: kex: algorithm: mlkem768x25519-sha256
+
+$ [sftp-u2404] ssh -v  test@sftp-d13cfg true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.0p2 Debian-7+deb13u4
+debug1: kex: algorithm: sntrup761x25519-sha512@openssh.com</span></pre>
+<div class="fn"><span>Amazon Linux 2023 server with the same drop-in: ML-KEM hybrid</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Amazon Linux 2023 server with the same drop-in: ML-KEM hybrid"><span class="g">$ [sftp-u2604] ssh -v  test@sftp-al2023cfg true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_9.9
+debug1: kex: algorithm: mlkem768x25519-sha256</span></pre>
+<div class="fn"><span>Amazon Linux 2023 client with the drop-in in ssh_config.d: ML-KEM hybrid</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Amazon Linux 2023 client with the drop-in in ssh_config.d: ML-KEM hybrid"><span class="g">$ [sftp-al2023] cat /etc/ssh/ssh_config.d/40-pq-kex.conf
+# Hybrid post-quantum first, classical fallback for older clients
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org
+
+$ [sftp-al2023] ssh -G example.test | grep -i ^kexalgorithms
+kexalgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org
+
+$ [sftp-al2023] ssh -v test@sftp-u2604 true  (filtered)
+debug1: Remote protocol version 2.0, remote software version OpenSSH_10.2p1 Ubuntu-2ubuntu3.8
+debug1: kex: algorithm: mlkem768x25519-sha256</span></pre>
+<div class="fn"><span>The same drop-in on OpenSSH 9.6p1 (Ubuntu 24.04): sshd -t rejects the ML-KEM name</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="The same drop-in on OpenSSH 9.6p1 (Ubuntu 24.04): sshd -t rejects the ML-KEM name"><span class="a">$ [sftp-u2404cfg] sshd -t; echo exit=$?
+Unsupported KEX algorithm &quot;mlkem768x25519-sha256&quot;
+/etc/ssh/sshd_config.d/40-pq-kex.conf line 2: Bad SSH2 KexAlgorithms &#x27;mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org&#x27;.</span></pre>
+<p class="s">An old <code>KexAlgorithms</code> line beats every new default, on both ends, and no error tells you. Only clients on 10.1 or later print the warning. A client or server that allows only a hybrid method locks out every peer without one, so keep a classical method at the end of the list. With the drop-in, the Windows built-in client on our laptop still agreed <code>curve25519-sha256</code>: the server can only offer, the client has to have it too.</p></section>
+
+<section id="switch"><h2>Put the hybrids first: a tested drop-in file</h2>
+<p>Both blocks hold the same line, tested on 7 Dec 2026. It puts both hybrids first, keeps both names of the NTRU Prime method (OpenSSH 9.6p1 lists only the <code>@openssh.com</code> one), and ends with classical X25519 so older peers still connect. OpenSSH uses the first value it reads for a setting. On Ubuntu 24.04 the main <code>sshd_config</code> includes the <code>.d</code> folder at line 12, and Amazon Linux 2023 ships the vendor’s <code>50-redhat.conf</code> there, so a file named <code>40-...</code> is read first. The drop-in took effect on Debian 13 and Amazon Linux 2023, as <code>sshd -T</code> showed. Check the result with <code>sshd -T</code> or <code>ssh -G</code>, not by reading the file.</p>
+<div class="fn"><span>/etc/ssh/sshd_config.d/40-pq-kex.conf (server; tested on Debian 13 and Amazon Linux 2023, 7 Dec 2026)</span><span>sshd_config</span></div>
+<pre tabindex="0" role="region" aria-label="sshd_config drop-in: KexAlgorithms with mlkem768x25519-sha256 and sntrup761x25519-sha512 first, curve25519-sha256 last"># Hybrid post-quantum first, classical fallback for older clients
+<span class="g">KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org</span></pre>
+<p class="s">Test with <code>sshd -t</code> before restarting, and keep a second session open while you restart sshd so a mistake doesn’t lock you out. The server needs OpenSSH 9.9 or later for the ML-KEM method: on Ubuntu 24.04’s 9.6p1, <code>sshd -t</code> rejected this exact line (“Unsupported KEX algorithm”), so on 9.0 to 9.8 leave <code>mlkem768x25519-sha256</code> out. The line also narrows the server to those five methods: a partner client that offers only <code>ecdh-sha2-nistp256</code> or a <code>diffie-hellman</code> method would stop connecting. Check your sshd logs for the methods partners use before you change it. Rollback: delete the file and restart sshd. On Amazon Linux 2023 this overrides the system crypto policy for sshd, which is a deliberate choice to record.</p>
+<div class="fn"><span>/etc/ssh/ssh_config.d/40-pq-kex.conf (client; tested on Amazon Linux 2023, 7 Dec 2026)</span><span>ssh_config</span></div>
+<pre tabindex="0" role="region" aria-label="ssh_config drop-in: the same KexAlgorithms line for the client side"># Hybrid post-quantum first, classical fallback for older clients
+<span class="g">KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org</span></pre>
+<p class="s">Only needed where something has replaced the client default, as Amazon Linux 2023’s crypto policy does. For one job you can pass <code>-o KexAlgorithms=mlkem768x25519-sha256,curve25519-sha256</code> instead; that also worked in our lab. Ubuntu 26.04, Debian 13 and Alpine 3.25 already offered the hybrids first with no file.</p></section>
+
+<section id="verify"><h2>Check a real link</h2>
+<p>Run the <code>ssh -v</code> line from the host that runs the transfer job, not from your laptop: the client decides half of the answer, and your laptop’s client may differ. Use the same user and port the job uses. Kex is agreed before login, so you see it even with <code>BatchMode=yes</code> and no key loaded, but only point it at servers you run or a partner has said you may test.</p>
+<p>Save the line with the date, the host and <code>ssh -V</code> from the client. Re-run it after an OS upgrade on either end, and when a partner says they’ve changed their side.</p></section>
+
+<section id="both-ends"><h2>Both ends have to support it: servers, managed SFTP, clients and partners</h2>
+<p>The client sends its list in order of preference and the server picks the first method on that list it also allows. Upgrading only your side helps only if the other side already has a hybrid in common with you.</p>
+<p><b>AWS Transfer Family.</b> Its documentation, read on 7 Dec 2026, says a new server created in the console, API or CLI gets <code>TransferSecurityPolicy-2024-01</code>, which has no ML-KEM method, and one created with CloudFormation on the default gets <code>TransferSecurityPolicy-2018-11</code>. The post-quantum policies are <code>TransferSecurityPolicy-2025-03</code> and <code>TransferSecurityPolicy-FIPS-2025-03</code>. They list <code>mlkem768x25519-sha256</code>, <code>mlkem768nistp256-sha256</code> and <code>mlkem1024nistp384-sha384</code>, and no <code>sntrup</code> method. So a client that only knows the NTRU Prime hybrid, such as Ubuntu 24.04’s OpenSSH 9.6p1, has no hybrid in common with them. We read this from the policy lists; we didn’t test Transfer Family.</p>
+<p><b>Other managed SFTP services and transfer products</b> have their own policy names and defaults. Ask the vendor for the key exchange list and the date it changed, or read it from their docs.</p>
+<p><b>Clients that aren’t OpenSSH.</b> The Windows built-in OpenSSH on our laptop (9.5p2) listed no hybrid method at all, so it agreed <code>curve25519-sha256</code> even with servers that offered both hybrids. We didn’t test PuTTY, WinSCP or SSH libraries such as JSch, Paramiko or Go’s SSH package, which your batch jobs may use. Check each one’s own release notes for <code>mlkem768x25519-sha256</code>.</p>
+<p>For each link on your list, note which end you control and which version or policy the other end runs.</p></section>
+
+<section id="ask"><h2>What to ask a bank, partner or SFTP vendor (and what to say when asked)</h2>
+<p>You can’t test a partner’s server without their permission, so ask. The same questions come back to you in customer questionnaires. <a href="/guides/compliance/supplier-questionnaire/">The supplier questionnaire guide</a> covers the wider list.</p>
+<div class="qag"><h3>Asking the other end</h3>
+
+<div class="pit qa">
+<div><b>Which SSH key exchange methods does your SFTP endpoint allow, in order?</b><dl><dt>Answer</dt><dd>A list that starts with <code>mlkem768x25519-sha256</code> or <code>sntrup761x25519-sha512</code>, with a classical method after it for older clients. For a managed service, the policy name.</dd><dt>Evidence</dt><dd>The <code>kexalgorithms</code> line from <code>sshd -T</code>, the vendor’s policy name with a link to its documentation, or a dated <code>ssh -v</code> line they ran.</dd><dt>Avoid</dt><dd>Accepting “we use SSH, so it’s encrypted”. Every SSH session is encrypted; the question is how the key was agreed.</dd></dl></div><div><b>If neither hybrid is on the list, when will it be?</b><dl><dt>Answer</dt><dd>A version or policy name and a date, such as a move to OpenSSH 10 or to a post-quantum policy.</dd><dt>Evidence</dt><dd>A roadmap line or change ticket with a date.</dd><dt>Avoid</dt><dd>Pushing them to allow only a hybrid method. Any peer without it is shut out: in our lab a client limited to the ML-KEM hybrid could not connect to a server that lacked it.</dd></dl></div>
+</div></div>
+<div class="qag"><h3>When a customer asks you</h3>
+
+<div class="pit qa">
+<div><b>Do your file transfer and partner links use post-quantum key exchange?</b><dl><dt>Answer</dt><dd>Per link: the method each one agreed on a given date, and for the links still on classical, who owns the other end and the date you expect it to change.</dd><dt>Evidence</dt><dd>The dated <code>kex: algorithm:</code> line for each link, your <code>sshd -T</code> output, and the client version from <code>ssh -V</code>.</dd><dt>Avoid</dt><dd>Saying “yes” for every link because your own server offers a hybrid. If the partner’s client doesn’t, that link still runs on a classical method.</dd></dl></div>
+</div></div></section>
+
+<section id="coverage-map"><h2>Where this sits on your coverage map</h2>
+<p>We sort readiness evidence into five areas. SSH and SFTP links that cross the internet to banks and partners belong to “links that cross the internet”: your own team tests them, because testing them needs access and permission we don’t have before an engagement. VPNs, firewalls and on-premises remote access sit under “network and remote access”.</p>
+<p>Our free scorecard is passive and checks public HTTPS only: normal TLS handshakes to your website, API and login hosts. It doesn’t connect to SSH, scan ports or touch SFTP hosts. In the Readiness Pack, your team runs the checks on these links with our tool and we map the results. SSH, VPN and firewall changes go to a vetted network-security partner and are quoted separately.</p>
+<p>Keep the dated output from the checks above with your list of links. That is the evidence for this part of the map.</p></section>
+
+<section id="pitfalls"><h2>Common pitfalls</h2>
+<div class="pit">
+<div><b>A system crypto policy can hide the hybrids</b><span>Amazon Linux 2023’s OpenSSH 9.9p1 can do <code>mlkem768x25519-sha256</code>, but its DEFAULT crypto policy left both hybrids out of the client and server lists, so it agreed <code>curve25519-sha256</code> even with a server that offered the hybrid first. Look at <code>ssh -G</code> and <code>sshd -T</code>, not just the version.</span></div>
+<div><b>No warning on older clients</b><span>The post-quantum warning arrived in OpenSSH 10.1. Debian 13’s 10.0 and Ubuntu 24.04’s 9.6p1 connected to the classical-only server without a word. Read the <code>kex: algorithm:</code> line instead.</span></div>
+<div><b>Two names for one method</b><span>OpenSSH 9.6p1 on Ubuntu 24.04 lists only <code>sntrup761x25519-sha512@openssh.com</code>. Debian 12’s 9.2p1 and every newer build we ran also list the plain name, so a distro’s package can differ from the upstream release notes. If you write your own list, keep both names.</span></div>
+<div><b>Hybrid-only breaks partners</b><span>A client limited to <code>mlkem768x25519-sha256</code> couldn’t connect to a classical-only server: “no matching key exchange method found”. Keep a classical method at the end of every list until you know every peer has a hybrid.</span></div>
+<div><b>The Windows built-in client</b><span>OpenSSH for Windows 9.5p2 on our laptop listed no hybrid method in <code>ssh -Q kex</code>. A transfer job that runs on Windows with that client stays classical whatever the server offers. Check <code>ssh -V</code> on the machine that runs the job.</span></div>
+</div></section>
+
+<section id="scope"><h2>What stays classical (host keys, user authentication)</h2>
+<div class="scope"><p><b>It protects</b> the confidentiality of the SSH session in transit, including the files sftp moves, when both ends agree a hybrid method, against someone who records the traffic now and tries to decrypt it later.</p>
+<ul><li>Host keys stay classical. Every run that printed the host key line used <code>ssh-ed25519</code>. OpenSSH says it will add post-quantum signature algorithms in the future, and notes that signatures don’t carry the record-now, decrypt-later risk.</li><li>User authentication stays classical: your Ed25519 or RSA login keys, and passwords, are unchanged by the key exchange.</li><li>Files at rest, PGP-encrypted payloads and the systems either side of the link are separate checks.</li><li>Hybrid is a transition step. The joint ASD, CISA and NSA vendor question list calls it temporary; <a href="/guides/compliance/supplier-questionnaire/">the supplier questionnaire guide</a> covers how to answer that.</li><li>Our outputs come from local Docker images and the two clients on our own laptop. We didn’t test AWS Transfer Family, other managed SFTP services, PuTTY, WinSCP or SSH libraries.</li><li>No UK regulation requires it today.</li></ul></div></section>
+
+<section id="sources"><h2>Sources</h2>
+<ul class="src"><li><a href="https://www.openssh.org/pq.html">OpenSSH: Post-Quantum Cryptography (pq.html; no date on the page)</a><span>accessed 7 Dec 2026</span></li><li><a href="https://www.openssh.org/txt/release-8.5">OpenSSH 8.5 release notes (sntrup761x25519-sha512@openssh.com added, off by default)</a><span>3 Mar 2021</span></li><li><a href="https://www.openssh.org/txt/release-9.0">OpenSSH 9.0 release notes (hybrid NTRU Prime + X25519 by default)</a><span>8 Apr 2022</span></li><li><a href="https://www.openssh.org/txt/release-9.9">OpenSSH 9.9 release notes (mlkem768x25519-sha256 added, available by default)</a><span>19 Sep 2024</span></li><li><a href="https://www.openssh.org/txt/release-10.0">OpenSSH 10.0 release notes (mlkem768x25519-sha256 used by default)</a><span>9 Apr 2025</span></li><li><a href="https://www.openssh.org/txt/release-10.1">OpenSSH 10.1 release notes (warning for non-post-quantum key agreement; WarnWeakCrypto)</a><span>6 Oct 2025</span></li><li><a href="https://www.openssh.org/releasenotes.html">OpenSSH release notes (newest listed: 10.6p2, 5 Nov 2026)</a><span>accessed 7 Dec 2026</span></li><li><a href="https://www.rfc-editor.org/rfc/rfc10042.html">RFC 10042: Post-Quantum/Traditional Hybrid Key Exchange with the Module-Lattice-Based Key-Encapsulation Mechanism for Use in SSH (Informational)</a><span>Aug 2026</span></li><li><a href="https://docs.aws.amazon.com/transfer/latest/userguide/security-policies.html">AWS Transfer Family: Security policies for AWS Transfer Family servers</a><span>accessed 7 Dec 2026</span></li><li><a href="https://docs.aws.amazon.com/transfer/latest/userguide/post-quantum-security-policies.html">AWS Transfer Family: Using hybrid post-quantum key exchange with AWS Transfer Family</a><span>accessed 7 Dec 2026</span></li><li><a href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard</a><span>Aug 2024</span></li><li><a href="https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors">ASD’s ACSC, CISA and NSA: Post-quantum questions to ask your vendors (first published 16 Jul 2026, last reviewed 5 Nov 2026)</a><span>16 Jul 2026</span></li></ul></section>
+<section class="end dark" id="scorecard"><h2>Check your HTTPS endpoints</h2>
+<p>The free scorecard checks your public HTTPS endpoints (website, API, login) within 48 hours and shows which offered post-quantum key exchange. It doesn’t test SSH or SFTP.</p>
+<a class="btn" href="https://solidquantum.io/#start">Get your free scorecard</a></section>
+<div class="rel"><a href="/guides/compliance/supplier-questionnaire/"><b>Answering a supplier questionnaire</b><small>What to answer, what evidence to attach, and how to say “not yet” with a date.</small></a><a href="/guides/compliance/harvest-now-decrypt-later/"><b>Harvest now, decrypt later</b><small>Which data it affects, what hybrid key exchange fixes, and what to check this month.</small></a><a href="/guides/servers/x25519mlkem768/"><b>X25519MLKEM768, explained</b><small>What the group name means, what it protects, and a two-minute check with OpenSSL 3.5.</small></a><a href="/guides/servers/openssl-3-5/"><b>OpenSSL 3.5</b><small>What 3.5 adds for post-quantum, which base images shipped it on 7 Dec 2026, and a local lab: defaults negotiated the hybrid group, OpenSSL 3.0 refused it.</small></a></div>
+</article></div>
+</main>
+<footer><div class="wrap"><p>SolidQuantum, a trading division of SOLID COMPUTING Ltd (07795981), London.</p>
+<p>Passive public checks only. Hybrid key exchange protects data in transit; certificates stay classical.</p></div></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

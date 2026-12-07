@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-Quantum TLS in Outbound API Clients | SolidQuantum</title>
+<meta name="description" content="Do your app’s outbound calls to banks and partner APIs offer X25519MLKEM768? How to check Go, Node.js, Python, Java, curl and .NET.">
+<link rel="canonical" href="https://solidquantum.io/guides/servers/outbound-clients/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SolidQuantum">
+<meta property="og:title" content="Post-Quantum TLS in Outbound API Clients | SolidQuantum">
+<meta property="og:description" content="Do your app’s outbound calls to banks and partner APIs offer X25519MLKEM768? How to check Go, Node.js, Python, Java, curl and .NET.">
+<meta property="og:url" content="https://solidquantum.io/guides/servers/outbound-clients/">
+<meta property="og:image" content="https://solidquantum.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/guides/assets/guides.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Do Go, Node.js, Python, Java, curl and .NET offer X25519MLKEM768 on outbound API calls?", "description": "Do your app’s outbound calls to banks and partner APIs offer X25519MLKEM768? How to check Go, Node.js, Python, Java, curl and .NET.", "url": "https://solidquantum.io/guides/servers/outbound-clients/", "mainEntityOfPage": "https://solidquantum.io/guides/servers/outbound-clients/", "author": {"@type": "Person", "name": "Robiul Islam"}, "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "datePublished": "2026-12-07", "dateModified": "2026-12-07"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "Web servers and runtimes", "item": "https://solidquantum.io/guides/servers/"}, {"@type": "ListItem", "position": 3, "name": "Outbound API clients", "item": "https://solidquantum.io/guides/servers/outbound-clients/"}]}</script>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="/"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M34.02 49.59A20 20 0 1 1 49.59 34.02" fill="none" stroke="currentColor" stroke-width="9"/><path d="M38.54 31.46l21 21M31.46 38.54l21 21" fill="none" stroke="var(--lit)" stroke-width="6"/></svg>SolidQuantum</a>
+<nav class="top" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="https://solidquantum.io/study.html">Study</a><a href="https://solidquantum.io/#pricing">Packages</a></nav>
+<a class="btn sm" href="https://solidquantum.io/#start">Free scorecard</a></div></header>
+<main>
+<div class="dark"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="/guides/">Guides</a></li><li><a href="/guides/servers/">Web servers and runtimes</a></li><li aria-current="page">Outbound API clients</li></ol></nav>
+<div class="art-hero">
+<h1>Do Go, Node.js, Python, Java, curl and .NET offer X25519MLKEM768 on outbound API calls?</h1>
+<p class="answer">Mostly yes on current images; no on older ones and on .NET’s default Linux image. In our local lab on 7 Dec 2026 the official images of Go (with a <code>go 1.24</code> or newer line in <code>go.mod</code>), Node.js 22 and 26, Python 3.15, Temurin Java 25.0.5 and 27, and curl 8.23 offered X25519MLKEM768 by default. Node.js 18, Python 3.13 on Debian 12, Temurin Java 21.0.13.1, .NET on the default <code>sdk:10.0</code> image and Go with an old <code>go</code> line did not. A client that doesn’t offer the group connects on classical X25519 even when the bank’s or partner’s server supports the hybrid.</p>
+<p class="answer">What decides it is the TLS code under the call. Go and Java carry their own, so the runtime version and its settings matter. Node.js bundles OpenSSL. Python, curl and .NET on Linux use the OpenSSL in the image, so the base image tag matters. .NET on Windows uses SChannel, which offered only classical groups on our Windows 11 machine. Hybrid protects the confidentiality of the connection in transit; certificates and authentication stay classical.</p>
+<p class="fwd">Not an engineer? Send this to whoever owns the services that call your banks, partners and SaaS providers: the check is one test server and one call per runtime.</p>
+<div class="meta"><span>Last verified <b><time datetime="2026-12-07">7 Dec 2026</time></b></span><span>Tested with <b>OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</b></span><span>By <b>Robiul Islam</b></span><span>Study: <b>Rounds 1 and 2</b></span></div>
+</div></div></div>
+
+<div class="wrap art light">
+<details class="toc" open><summary>On this page</summary><ol>
+<li><a href="#why-separate">Why outbound calls are a separate question from your website</a></li><li><a href="#by-runtime">What each runtime offered by default (tested 7 Dec 2026)</a></li><li><a href="#test">A local lab: a test server that shows the groups a client offers</a></li><li><a href="#reading">Reading the result</a></li><li><a href="#switch">What to change: the go line, the base image, Java and curl settings</a></li><li><a href="#policy">Settings that change what the client offers</a></li><li><a href="#verify">Check the image you actually ship</a></li><li><a href="#far-end">When the other end doesn’t support it</a></li><li><a href="#study">What we found on the supplier side</a></li><li><a href="#evidence">Keep dated evidence for customer questionnaires</a></li><li><a href="#pitfalls">Common pitfalls</a></li><li><a href="#scope">What this covers, and what it doesn’t</a></li><li><a href="#sources">Sources</a></li></ol></details>
+<script>if(matchMedia('(max-width:860px)').matches)document.querySelector('.toc').removeAttribute('open')</script>
+<article class="body">
+<section id="why-separate"><h2>Why outbound calls are a separate question from your website</h2>
+<p>In TLS the client speaks first. Its hello lists the key-exchange groups it supports and sends a key share for one or two of them. The server can only pick from that list. So when your service calls a bank’s API, the bank’s settings decide nothing if your HTTP client never puts X25519MLKEM768 on the list. <a href="/guides/servers/x25519mlkem768/">Our X25519MLKEM768 guide</a> explains the group itself.</p>
+<p>Your public website and API are the server side: someone else’s client calls you. Outbound calls flip that. The code that matters is your own runtime, its TLS library and the image it runs in, and none of it is visible from outside. Our free scorecard is a passive check of your public HTTPS endpoints, so it can’t see these calls. You test them yourself, or declare them with versions and a date.</p>
+<p>List the services that make outbound calls to customers, banks, payment providers and partners. Those are the calls this page is about.</p></section>
+
+<section id="by-runtime"><h2>What each runtime offered by default (tested 7 Dec 2026)</h2>
+<p>The table sums up our lab: one HTTPS request from each official image to a local OpenSSL 3.5.10 test server that logs every client hello. The lines under it add what each vendor’s own docs say. Versions are the ones the images carried on 7 Dec 2026. A different tag or an older patch release can behave differently, so read the version in the image you ship.</p>
+<div class="tbl" role="region" tabindex="0" aria-label="Which runtimes offered X25519MLKEM768 by default in our lab on 7 Dec 2026"><table>
+<thead><tr><th scope="col">Runtime and image (7 Dec 2026)</th><th scope="col">Offered X25519MLKEM768 by default?</th><th scope="col">What decides it</th></tr></thead>
+<tbody>
+<tr><td>Go 1.27.4 (<code>golang:latest</code>)</td><td>Yes with <code>go 1.24</code> or newer in <code>go.mod</code>; no with <code>go 1.21</code></td><td>The <code>go</code> line in <code>go.mod</code></td></tr>
+<tr><td>Go 1.23.12 (<code>golang:1.23-alpine</code>)</td><td>No: offered the old Kyber draft, which our server didn’t pick</td><td>Go version</td></tr>
+<tr><td>Node.js 26.14.0 and 22.23.5</td><td>Yes (bundled OpenSSL 3.5.9)</td><td>OpenSSL bundled with Node.js</td></tr>
+<tr><td>Node.js 18.20.8 (end of life)</td><td>No (bundled OpenSSL 3.0.16)</td><td>OpenSSL bundled with Node.js</td></tr>
+<tr><td>Python 3.15.2 (Debian 13 and Alpine images)</td><td>Yes (OpenSSL 3.5.10 and 3.5.9)</td><td>OpenSSL in the image</td></tr>
+<tr><td>Python 3.13.18 (Debian 12 image)</td><td>No (OpenSSL 3.0.22)</td><td>OpenSSL in the image</td></tr>
+<tr><td>Temurin Java 27.0.1.1 and 25.0.5.1</td><td>Yes</td><td>JDK version; <code>jdk.tls.namedGroups</code> if something sets it</td></tr>
+<tr><td>Temurin Java 21.0.13.1</td><td>No, and naming the group in <code>jdk.tls.namedGroups</code> didn’t help</td><td>JDK version</td></tr>
+<tr><td>curl 8.23.0 (<code>curlimages/curl</code>)</td><td>Yes (OpenSSL 3.5.9)</td><td>OpenSSL in the image; <code>--curves</code> if set</td></tr>
+<tr><td>.NET 10.0.15 on <code>sdk:10.0-alpine</code></td><td>Yes (OpenSSL 3.5.9)</td><td>OpenSSL in the image</td></tr>
+<tr><td>.NET 10.0.15 on <code>sdk:10.0</code> (Ubuntu 24.04.5)</td><td>No (OpenSSL 3.0.13)</td><td>OpenSSL in the image</td></tr>
+<tr><td>.NET 10.0.11 and <code>curl.exe</code> 8.22.0 on our Windows 11 machine</td><td>No</td><td>Schannel in Windows; we tested one build</td></tr>
+</tbody></table></div>
+<ul class="ticks"><li><b>Go</b> has its own TLS code in <code>crypto/tls</code>. The Go 1.24 release notes (February 2025) say X25519MLKEM768 is on by default when <code>Config.CurvePreferences</code> is nil; the <code>crypto/tls</code> docs add that from Go 1.26 the default also includes SecP256r1MLKEM768 and SecP384r1MLKEM1024. The catch is the <code>go</code> line in your <code>go.mod</code>: Go’s GODEBUG docs say the defaults follow that version. In our lab Go 1.27.4 offered X25519MLKEM768 for a module saying <code>go 1.24</code>, all three hybrid groups for <code>go 1.27</code>, and only classical groups for <code>go 1.21</code>. Go 1.23.12 offered the old draft group X25519Kyber768Draft00, which our OpenSSL 3.5 server ignored, so the call ended up on X25519.</li><li><b>Node.js</b> releases come with an OpenSSL version of their own: the v24.5.0 release notes (31 July 2025) say that release was distributed with OpenSSL 3.5.1, and <code>process.versions.openssl</code> shows the one you have. On 7 Dec 2026 <code>node:lts</code> and <code>node:current</code> were the same image, Node 26.14.0 with OpenSSL 3.5.9, and offered the hybrid group, as did <code>node:lts-alpine</code>. So did <code>node:22-slim</code> (Node 22.23.5, OpenSSL 3.5.9). An old <code>node:18</code> image (Node 18.20.8, OpenSSL 3.0.16, end of life) offered only classical groups.</li><li><b>Python</b>’s <code>ssl</code> module uses the OpenSSL it is linked against, so the image decides. <code>python:latest</code> (Python 3.15.2 on Debian 13, OpenSSL 3.5.10) and <code>python:alpine</code> (3.15.2, OpenSSL 3.5.9) offered the hybrid group. <code>python:3.13-slim-bookworm</code> (3.13.18, OpenSSL 3.0.22) offered only classical groups. Python 3.15 adds <code>SSLContext.set_groups()</code> and <code>SSLSocket.group()</code>, per the 3.15 docs; we used <code>group()</code> to read the result and didn’t test <code>set_groups()</code>.</li><li><b>Java</b> has its own TLS code (JSSE). JEP 527 turned X25519MLKEM768 on by default in JDK 27, and Oracle’s JDK 25.0.5 release notes (20 October 2026) list the same change there, enabled by default. In our lab Temurin 27.0.1.1 and 25.0.5.1 offered it with no settings. Temurin 21.0.13.1 didn’t, and asking for it with <code>-Djdk.tls.namedGroups</code> on Java 21 just dropped the name: the client offered X25519 alone, with no error. Oracle’s own JDK builds may differ; test yours.</li><li><b>curl</b> offers whatever its TLS library does. The curl docs say no flag is needed when the library and the server both support it, and that <code>--curves</code> replaces OpenSSL’s default list. <code>curlimages/curl</code> (curl 8.23.0 on OpenSSL 3.5.9) offered the hybrid group and <code>-v</code> printed it. The <code>curl.exe</code> that ships with Windows (8.22.0, Schannel) offered only classical groups on our machine.</li><li><b>.NET</b> uses the operating system’s libraries for cryptography, OpenSSL on Linux, per Microsoft’s cross-platform cryptography page. That page doesn’t describe TLS key-exchange groups, so this line is lab only. .NET 10.0.15 on the default <code>sdk:10.0</code> image tag, which was Ubuntu 24.04.5 with OpenSSL 3.0.13, offered only classical groups. The same .NET on the <code>sdk:10.0-alpine</code> tag (OpenSSL 3.5.9) offered the hybrid group. On our Windows 11 machine (build 26300), .NET 10.0.11 over SChannel offered only classical groups. We found no Microsoft page saying whether or when SChannel offers it.</li></ul>
+<p>We tested the runtimes’ own HTTP clients, not libraries on top of them such as <code>requests</code>, <code>httpx</code> or <code>axios</code>. If your code uses one, run the lab below with it.</p></section>
+
+<section id="test"><h2>A local lab: a test server that shows the groups a client offers</h2>
+<p>The test server is plain OpenSSL 3.5 with <code>-trace</code>, which prints every client hello it receives, including the offered groups, the key shares and the group it picked. It runs in a container on a private Docker network, and each client runs in its own official image on the same network. Nothing leaves the machine.</p>
+<p>Each client makes one GET with default TLS settings, except that certificate checks are off for the self-signed test certificate. Node.js, Python and curl are the one-liners below, as we ran them. Go is the short program below it, run once per <code>go</code> line; the <code>mkdir</code>, <code>printf</code> and <code>docker run</code> lines around it are how to repeat it. For Java and .NET we used a similar short program with the standard HTTP client (the <code>HttpClient</code> class in each). The outputs are from 7 Dec 2026; under each, the server summary is our condensed reading of the trace lines for that one call.</p>
+<div class="fn"><span>Terminal</span><span>Command</span></div>
+<pre tabindex="0" role="region" aria-label="Command: test server: OpenSSL 3.5 with default groups, printing every handshake"><span class="c"># test server: OpenSSL 3.5 with default groups, printing every handshake</span>
+docker network create outbound-net
+docker run -d --name outbound-server --network outbound-net alpine:latest sh -c \
+  &#x27;apk add -q --no-cache openssl &amp;&amp; cd /tmp &amp;&amp; openssl req -x509 -newkey ec \
+   -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -subj /CN=outbound-server \
+   -keyout key.pem -out cert.pem &amp;&amp; exec openssl s_server -accept 8491 \
+   -cert cert.pem -key key.pem -www -trace&#x27;
+docker logs -f outbound-server | grep -A12 &#x27;supported_groups\|ServerHello&#x27;
+
+<span class="c"># clients: one call each, from the image you want to test</span>
+docker run --rm --network outbound-net node:lts node -e &quot;const https=require(&#x27;https&#x27;);console.log(process.version,&#x27;OpenSSL&#x27;,process.versions.openssl);https.get(&#x27;https://outbound-server:8491/&#x27;,{rejectUnauthorized:false},r=&gt;{console.log(&#x27;status&#x27;,r.statusCode,&#x27;group&#x27;,JSON.stringify(r.socket.getEphemeralKeyInfo()));r.resume()})&quot;
+docker run --rm --network outbound-net python:latest python -c &quot;import ssl,sys,socket;print(&#x27;Python&#x27;,sys.version.split()[0],ssl.OPENSSL_VERSION);c=ssl._create_unverified_context();s=c.wrap_socket(socket.create_connection((&#x27;outbound-server&#x27;,8491)),server_hostname=&#x27;outbound-server&#x27;);s.sendall(b&#x27;GET / HTTP/1.0\r\n\r\n&#x27;);print(s.recv(64).split(b&#x27;\r\n&#x27;)[0].decode(),&#x27;| group:&#x27;,s.group() if hasattr(s,&#x27;group&#x27;) else &#x27;n/a (SSLSocket.group is new in 3.15)&#x27;)&quot;
+docker run --rm --network outbound-net curlimages/curl:latest -skv -o /dev/null https://outbound-server:8491/ 2&gt;&amp;1 | grep &#x27;SSL connection using&#x27;
+
+<span class="c"># Go: the program we ran; go.mod differed only in its go line (1.21, 1.23, 1.24 or 1.27)</span>
+mkdir go-check &amp;&amp; cd go-check &amp;&amp; printf &#x27;module check\n\ngo 1.24\n&#x27; &gt; go.mod
+cat &gt; main.go &lt;&lt;&#x27;EOF&#x27;
+package main
+
+import (
+	&quot;crypto/tls&quot;
+	&quot;fmt&quot;
+	&quot;net/http&quot;
+	&quot;os&quot;
+	&quot;runtime&quot;
+)
+
+func main() {
+	url := os.Args[1]
+	// test certificate is self-signed: skip verification for this lab only
+	tr := &amp;http.Transport{TLSClientConfig: &amp;tls.Config{InsecureSkipVerify: true}}
+	resp, err := (&amp;http.Client{Transport: tr}).Get(url)
+	if err != nil {
+		fmt.Println(runtime.Version(), &quot;error:&quot;, err)
+		os.Exit(1)
+	}
+	resp.Body.Close()
+	fmt.Println(runtime.Version(), &quot;status&quot;, resp.StatusCode, &quot;TLS version&quot;, tls.VersionName(resp.TLS.Version))
+}
+EOF
+docker run --rm --network outbound-net -v &quot;$PWD&quot;:/w -w /w golang:latest go run . https://outbound-server:8491/
+
+<span class="c"># clean up</span>
+docker rm -f outbound-server &amp;&amp; docker network rm outbound-net</pre>
+<div class="fn"><span>Go 1.27.4 (golang:latest), module saying go 1.24: offered the hybrid group, got it</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Go 1.27.4 (golang:latest), module saying go 1.24: offered the hybrid group, got it"><span class="g">$ cd /w/go124 &amp;&amp; cat go.mod | grep ^go &amp;&amp; go run . https://outbound-server:8491/
+go 1.24
+go1.27.4 status 200 TLS version TLS 1.3
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: X25519MLKEM768 x25519 P-256 P-384 P-521
+  client key shares: X25519MLKEM768, x25519
+  server picked: X25519MLKEM768</span></pre>
+<div class="fn"><span>Node.js 26.14.0 (node:lts, same image as node:current), bundled OpenSSL 3.5.9: hybrid</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Node.js 26.14.0 (node:lts, same image as node:current), bundled OpenSSL 3.5.9: hybrid"><span class="g">v26.14.0 OpenSSL 3.5.9
+status 200 group {&quot;type&quot;:&quot;TLSGroup&quot;,&quot;name&quot;:&quot;X25519MLKEM768&quot;}
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: X25519MLKEM768 x25519 P-256 x448 P-384 P-521 ffdhe2048 ffdhe3072
+  client key shares: X25519MLKEM768, x25519
+  server picked: X25519MLKEM768</span></pre>
+<div class="fn"><span>Node.js 18 (old node:18 image, end of life), OpenSSL 3.0.16: classical only</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Node.js 18 (old node:18 image, end of life), OpenSSL 3.0.16: classical only"><span class="a">v18.20.8 OpenSSL 3.0.16
+status 200
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: x25519 P-256 x448 P-521 P-384 ffdhe2048 ffdhe3072 ffdhe4096 ffdhe6144 ffdhe8192
+  client key shares: x25519
+  server picked: x25519</span></pre>
+<div class="fn"><span>Python 3.15.2 (python:latest, Debian 13), OpenSSL 3.5.10: hybrid</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Python 3.15.2 (python:latest, Debian 13), OpenSSL 3.5.10: hybrid"><span class="g">Python 3.15.2 OpenSSL 3.5.10 1 Dec 2026
+HTTP/1.0 200 ok | group: X25519MLKEM768
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: X25519MLKEM768 x25519 P-256 x448 P-384 P-521 ffdhe2048 ffdhe3072
+  client key shares: X25519MLKEM768, x25519
+  server picked: X25519MLKEM768</span></pre>
+<div class="fn"><span>Python 3.13 on Debian 12 (python:3.13-slim-bookworm), OpenSSL 3.0.22: classical only</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Python 3.13 on Debian 12 (python:3.13-slim-bookworm), OpenSSL 3.0.22: classical only"><span class="a">Python 3.13.18 OpenSSL 3.0.22 25 Aug 2026
+HTTP/1.0 200 ok | group: n/a (SSLSocket.group is new in 3.15)
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: x25519 P-256 x448 P-521 P-384 ffdhe2048 ffdhe3072 ffdhe4096 ffdhe6144 ffdhe8192
+  client key shares: x25519
+  server picked: x25519</span></pre>
+<div class="fn"><span>Java 25.0.5.1 LTS (eclipse-temurin:latest): hybrid by default</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Java 25.0.5.1 LTS (eclipse-temurin:latest): hybrid by default"><span class="g">openjdk version &quot;25.0.5.1&quot; 2026-11-17 LTS
+Java 25.0.5.1+2-LTS status 200 namedGroups=null
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: X25519MLKEM768 x25519 P-256 P-384 P-521 x448 ffdhe2048 ffdhe3072 ffdhe4096 ffdhe6144 ffdhe8192
+  client key shares: X25519MLKEM768, x25519
+  server picked: X25519MLKEM768</span></pre>
+<div class="fn"><span>Java 21.0.13.1 LTS (eclipse-temurin:21): classical only</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Java 21.0.13.1 LTS (eclipse-temurin:21): classical only"><span class="a">openjdk version &quot;21.0.13.1&quot; 2026-11-17 LTS
+Java 21.0.13.1+2-LTS status 200 namedGroups=null
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: x25519 P-256 P-384 P-521 x448 ffdhe2048 ffdhe3072 ffdhe4096 ffdhe6144 ffdhe8192
+  client key shares: x25519, secp256r1
+  server picked: x25519</span></pre>
+<div class="fn"><span>curl 8.23.0 (curlimages/curl) on OpenSSL 3.5.9: hybrid, and -v names it</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="curl 8.23.0 (curlimages/curl) on OpenSSL 3.5.9: hybrid, and -v names it"><span class="g">$ curl -skv -o /dev/null https://outbound-server:8491/ 2&gt;&amp;1 | grep -E &#x27;SSL connection using&#x27;
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / id-ecPublicKey
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: X25519MLKEM768 x25519 P-256 x448 P-384 P-521 ffdhe2048 ffdhe3072
+  client key shares: X25519MLKEM768, x25519
+  server picked: X25519MLKEM768</span></pre>
+<div class="fn"><span>.NET 10.0.15 on the default sdk:10.0 tag (Ubuntu 24.04.5, OpenSSL 3.0.13): classical only</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label=".NET 10.0.15 on the default sdk:10.0 tag (Ubuntu 24.04.5, OpenSSL 3.0.13): classical only"><span class="a">PRETTY_NAME=&quot;Ubuntu 24.04.5 LTS&quot;
+.NET .NET 10.0.15 on Ubuntu 24.04.5 LTS, OpenSSL 0x300000D0, status 200
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: x25519 P-256 x448 P-521 P-384 ffdhe2048 ffdhe3072 ffdhe4096 ffdhe6144 ffdhe8192
+  client key shares: x25519
+  server picked: x25519</span></pre>
+<div class="fn"><span>Same .NET on the sdk:10.0-alpine tag (OpenSSL 3.5.9): hybrid</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Same .NET on the sdk:10.0-alpine tag (OpenSSL 3.5.9): hybrid"><span class="g">PRETTY_NAME=&quot;Alpine Linux v3.24&quot;
+.NET .NET 10.0.15 on Alpine Linux v3.24, OpenSSL 0x30500090, status 200
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: X25519MLKEM768 x25519 P-256 x448 P-384 P-521 ffdhe2048 ffdhe3072
+  client key shares: X25519MLKEM768, x25519
+  server picked: X25519MLKEM768</span></pre>
+<div class="fn"><span>.NET 10.0.11 on our Windows 11 machine (SChannel): classical only</span><span>Our lab, 7 Dec 2026, OpenSSL (test server) 3.5.10, Go 1.27.4 and 1.23.12, Node.js 26.14.0, 22.23.5, 18.20.8, Python 3.15.2 and 3.13.18, Java (Temurin) 27.0.1.1, 25.0.5.1, 21.0.13.1, curl 8.23.0 (Linux image), 8.22.0 (Windows, Schannel), .NET 10.0.15 (Linux), 10.0.11 (Windows), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label=".NET 10.0.11 on our Windows 11 machine (SChannel): classical only"><span class="a">.NET .NET 10.0.11 on Microsoft Windows 10.0.26300, status 200
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: x25519 P-256 P-384
+  client key shares: x25519, secp256r1, secp384r1
+  server picked: x25519</span></pre>
+<p class="s">Every client connected; what changed was the group. Where the TLS library was OpenSSL 3.0 or SChannel, or the runtime predates the change, the call was classical. Where it was OpenSSL 3.5, Java 25.0.5 or later, or Go 1.24 or later with a matching <code>go</code> line, it was hybrid.</p></section>
+
+<aside class="mid" aria-label="Free scorecard"><p>Your outbound calls are yours to test. The free scorecard covers the other direction: your public website, API and login endpoints, checked from outside in 48 hours.</p>
+<a class="btn ink" href="https://solidquantum.io/#start">Get your free scorecard</a></aside>
+
+<section id="reading"><h2>Reading the result</h2>
+<p>Look at two lines in each server summary. <code>client offered groups</code> is the client’s list, in its order of preference. <code>server picked</code> is what the connection used. If X25519MLKEM768 isn’t in the offered list, no server setting can fix that call. If it is offered but the server picked X25519, the far end is the limit (see “When the other end doesn’t support it” below).</p>
+<p>The key shares line shows which groups the client sent a key for up front. With default settings, every client that offered the hybrid group here also sent an X25519 share, so a server without the hybrid group can answer on X25519 straight away (we didn’t test that per runtime). Go 1.23 sent a share for the old Kyber draft; our OpenSSL 3.5 server skipped it and used the X25519 share.</p>
+<p>You can also read the group on the client side in some runtimes. In our lab Node 26 returned <code>{&quot;type&quot;:&quot;TLSGroup&quot;,&quot;name&quot;:&quot;X25519MLKEM768&quot;}</code> from <code>socket.getEphemeralKeyInfo()</code> (Node 22 returned an empty object, so an empty object doesn’t mean the connection was classical; read the server summary instead), Python 3.15’s <code>SSLSocket.group()</code> returned the name, and <code>curl -v</code> printed it in the <code>SSL connection using</code> line. For Java, Oracle’s JDK 25.0.5 notes point to JSSE’s handshake debug output, which shows the group in the server’s key share; we didn’t try it.</p></section>
+
+<section id="switch"><h2>What to change: the go line, the base image, Java and curl settings</h2>
+<p>Most of the fixes are a version or an image tag, not code. These are the changes behind the outputs on this page, tested on 7 Dec 2026. Change one service, run the lab against its image, then roll it out.</p>
+<div class="fn"><span>go.mod: the go line sets the TLS defaults (tested with Go 1.27.4)</span><span>go.mod</span></div>
+<pre tabindex="0" role="region" aria-label="go.mod file with a go 1.24 line, which turns on X25519MLKEM768 for outbound calls">module example/billing
+
+<span class="g">go 1.24</span></pre>
+<p class="s">Same program, same Go 1.27.4 toolchain: <code>go 1.21</code> offered only classical groups, <code>go 1.24</code> offered X25519MLKEM768, <code>go 1.27</code> offered all three hybrid groups. Raising the <code>go</code> line can change other defaults too, so read Go’s GODEBUG history before you bump it. If you can’t bump it yet, <code>GODEBUG=tlsmlkem=1</code> in the environment turned the hybrid group on for a <code>go 1.21</code> module in our test. If your code sets <code>tls.Config.CurvePreferences</code>, the Go docs say that list replaces the default; add <code>tls.X25519MLKEM768</code> to it (untested here).</p>
+<div class="fn"><span>Base image: Python, curl and .NET on Linux use the OpenSSL in the image</span><span>Dockerfile</span></div>
+<pre tabindex="0" role="region" aria-label="Dockerfile lines comparing a Debian 12 Python image with OpenSSL 3.0 and a current Python image with OpenSSL 3.5"># python:3.13-slim-bookworm: Python 3.13.18, OpenSSL 3.0.22, classical only
+# python:latest on 7 Dec 2026: Python 3.15.2, Debian 13, OpenSSL 3.5.10, hybrid
+<span class="g">FROM python:latest</span>
+RUN python -c &quot;import ssl; print(ssl.OPENSSL_VERSION)&quot;</pre>
+<p class="s">Pin your own version rather than <code>latest</code>, but pick a tag whose OpenSSL is 3.5 or newer and print it in the build log, as the <code>RUN</code> line does. For .NET on Linux the same rule held: Microsoft’s <code>sdk:10.0</code> tag was Ubuntu 24.04.5 with OpenSSL 3.0.13 and stayed classical, while <code>sdk:10.0-alpine</code> had OpenSSL 3.5.9 and offered the hybrid group. We tested SDK images only; check the runtime or web app image you actually deploy. The <a href="/guides/servers/openssl-3-5/">OpenSSL 3.5 guide</a> lists which distro releases shipped 3.5.</p>
+<div class="fn"><span>Java: the named-groups property (tested with Temurin 25.0.5.1, 27.0.1.1 and 21.0.13.1)</span><span>Shell</span></div>
+<pre tabindex="0" role="region" aria-label="Java command line setting jdk.tls.namedGroups to X25519MLKEM768 and x25519"># only needed if something already sets this property; 25.0.5+ and 27 offer the hybrid group by default
+<span class="g">java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 -jar app.jar</span></pre>
+<p class="s">We ran this flag with a single-file program rather than a jar. On Java 25 the client offered exactly X25519MLKEM768 and X25519. On Java 27, setting the property to <code>x25519,secp256r1</code> limited the offer to those two, so look for this property in start scripts and <code>JAVA_TOOL_OPTIONS</code> before assuming the upgrade worked. On Java 21 the hybrid name was dropped without an error; there the fix is the upgrade, not the flag.</p>
+<div class="fn"><span>curl: --curves sets the whole list (tested with curl 8.23.0, OpenSSL 3.5.9)</span><span>Shell</span></div>
+<pre tabindex="0" role="region" aria-label="curl command with --curves X25519MLKEM768:X25519"><span class="g">curl -v --curves X25519MLKEM768:X25519 https://partner.example/health</span></pre>
+<p class="s">With no <code>--curves</code>, curl on OpenSSL 3.5 already offered the hybrid group. With <code>--curves X25519</code> it offered X25519 alone. If a script or <code>.curlrc</code> sets <code>--curves</code>, include X25519MLKEM768 and keep X25519 for servers without it. The <code>-v</code> output names the group in the <code>SSL connection using</code> line. On Windows, the bundled <code>curl.exe</code> uses Schannel and offered only classical groups in our test.</p></section>
+
+<section id="policy"><h2>Settings that change what the client offers</h2>
+<p>A runtime that can offer the hybrid group won’t if something older pins the list. These runs used the same images and test server as above, with one setting changed each time.</p>
+<div class="fn"><span>Terminal</span><span>Command</span></div>
+<pre tabindex="0" role="region" aria-label="Command: Go: same code, different go line in go.mod, or a GODEBUG override"><span class="c"># Go: same code, different go line in go.mod, or a GODEBUG override</span>
+go run . https://outbound-server:8491/                     # module says go 1.21
+GODEBUG=tlsmlkem=0 go run . https://outbound-server:8491/  # module says go 1.24
+GODEBUG=tlsmlkem=1 go run . https://outbound-server:8491/  # module says go 1.21
+
+<span class="c"># Java: the named-groups property</span>
+java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 Main.java https://outbound-server:8491/
+java -Djdk.tls.namedGroups=x25519,secp256r1 Main.java https://outbound-server:8491/
+
+<span class="c"># curl: --curves</span>
+curl -sk --curves X25519 https://outbound-server:8491/</pre>
+<div class="fn"><span>Go 1.27.4, same code, module saying go 1.21: classical only</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Go 1.27.4, same code, module saying go 1.21: classical only"><span class="a">$ cd /w/go121 &amp;&amp; cat go.mod | grep ^go &amp;&amp; go run . https://outbound-server:8491/
+go 1.21
+go1.27.4 status 200 TLS version TLS 1.3
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: x25519 P-256 P-384 P-521
+  client key shares: x25519
+  server picked: x25519</span></pre>
+<div class="fn"><span>Go 1.27.4, go 1.24 module, GODEBUG=tlsmlkem=0: hybrid switched off</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Go 1.27.4, go 1.24 module, GODEBUG=tlsmlkem=0: hybrid switched off"><span class="a">$ cd /w/go124 &amp;&amp; GODEBUG=tlsmlkem=0 go run . https://outbound-server:8491/
+go1.27.4 status 200 TLS version TLS 1.3
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: x25519 P-256 P-384 P-521
+  client key shares: x25519
+  server picked: x25519</span></pre>
+<div class="fn"><span>Go 1.27.4, go 1.21 module, GODEBUG=tlsmlkem=1: hybrid switched back on</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Go 1.27.4, go 1.21 module, GODEBUG=tlsmlkem=1: hybrid switched back on"><span class="g">$ cd /w/go121 &amp;&amp; GODEBUG=tlsmlkem=1 go run . https://outbound-server:8491/
+go1.27.4 status 200 TLS version TLS 1.3
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: X25519MLKEM768 x25519 P-256 P-384 P-521
+  client key shares: X25519MLKEM768, x25519
+  server picked: X25519MLKEM768</span></pre>
+<div class="fn"><span>Go 1.23.12: offered the old Kyber draft, which the OpenSSL 3.5 server didn’t pick</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Go 1.23.12: offered the old Kyber draft, which the OpenSSL 3.5 server didn’t pick"><span class="a">$ cd /w/go123 &amp;&amp; GOTOOLCHAIN=local go run . https://outbound-server:8491/
+go1.23.12 status 200 TLS version TLS 1.3
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: X25519Kyber768Draft00 x25519 P-256 P-384 P-521
+  client key shares: X25519Kyber768Draft00, x25519
+  server picked: x25519</span></pre>
+<div class="fn"><span>Java 21.0.13.1 asked for the hybrid group by name: dropped without an error</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Java 21.0.13.1 asked for the hybrid group by name: dropped without an error"><span class="a">$ cd /w/java &amp;&amp; java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 Main.java https://outbound-server:8491/
+Java 21.0.13.1+2-LTS status 200 namedGroups=X25519MLKEM768,x25519
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: x25519
+  client key shares: x25519
+  server picked: x25519</span></pre>
+<div class="fn"><span>Java 27.0.1.1 with an old named-groups list: classical only</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Java 27.0.1.1 with an old named-groups list: classical only"><span class="a">$ cd /w/java &amp;&amp; java -Djdk.tls.namedGroups=x25519,secp256r1 Main.java https://outbound-server:8491/
+Java 27.0.1.1+4 status 200 namedGroups=x25519,secp256r1
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: x25519 P-256
+  client key shares: x25519, secp256r1
+  server picked: x25519</span></pre>
+<div class="fn"><span>curl 8.23.0 with --curves X25519: the list replaced the default</span><span>Our lab, 7 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="curl 8.23.0 with --curves X25519: the list replaced the default"><span class="a">$ curl -sk --curves X25519 -o /dev/null -w &#x27;status %{http_code}\n&#x27; https://outbound-server:8491/
+status 200
+server (OpenSSL 3.5.10 -trace) saw:
+  client offered groups: x25519
+  client key shares: x25519
+  server picked: x25519</span></pre>
+<p class="s">Search your code, start scripts and images for <code>CurvePreferences</code>, <code>GODEBUG</code>, <code>jdk.tls.namedGroups</code>, <code>--curves</code> and a <code>Groups</code> line in any <code>openssl.cnf</code> the service reads. Each one can hold the offer at classical after an upgrade.</p></section>
+
+<section id="verify"><h2>Check the image you actually ship</h2>
+<p>Print the TLS library from inside the production image, not your laptop: <code>node -p process.versions.openssl</code>, <code>python -c &quot;import ssl; print(ssl.OPENSSL_VERSION)&quot;</code>, <code>java -version</code>, <code>curl -V</code>, and for Go the <code>go</code> line in <code>go.mod</code> plus <code>go version</code>. For .NET on Linux, check which OpenSSL the base image ships (the <a href="/guides/servers/openssl-3-5/">OpenSSL 3.5 guide</a> shows how).</p>
+<p>Then point the service’s real HTTP client at the test server from the lab, from the same image, and read the server summary. That covers libraries and settings layered on top of the runtime, which a version number can’t. Don’t point tests at a supplier’s production API without their agreement; the local test server shows everything your client controls.</p></section>
+
+<section id="far-end"><h2>When the other end doesn’t support it</h2>
+<p>A hybrid connection needs both ends. If your client offers X25519MLKEM768 and the bank’s or partner’s server doesn’t support it, the connection uses a classical group. In the <a href="/guides/servers/openssl-3-5/">OpenSSL 3.5 guide</a>’s lab, an OpenSSL 3.5 client offering the hybrid group still connected to a server limited to classical groups. We didn’t repeat that test for each runtime here.</p>
+<p>Some old servers mishandle the larger handshake messages a hybrid key share produces. The Go 1.24 release notes give buggy servers that can’t handle large records, causing a handshake timeout, as the reason for the <code>tlsmlkem=0</code> switch, and the curl docs say older middleboxes or firewalls may block the larger packets. If an outbound call starts timing out after an upgrade, check that before you turn the hybrid group off, and if you do turn it off, do it for that one client with a date to revisit.</p>
+<p>Ask your suppliers for their dates. <a href="/guides/compliance/supplier-questionnaire/">The supplier questionnaire guide</a> has the questions and what a good answer looks like.</p></section>
+
+<section id="study"><h2>What we found on the supplier side</h2>
+<p>Your client is half the handshake. In our study of B2B suppliers’ public endpoints, most product endpoints on companies’ own or other servers didn’t offer post-quantum key exchange, while those on managed edge or web platforms all did. So when you call a supplier’s API, whether the call can be hybrid depends on where they host it as well as on your runtime. A passive check sees only the server side, so these figures say nothing about anyone’s outbound clients.</p>
+<div class="fig"><p class="big"><span>3</span> of 28 offered post-quantum key exchange</p>
+<div class="led" role="img" aria-label="3 of 28 Own or other servers endpoints offered post-quantum key exchange"><i class="e pq" style="--i:0"></i><i class="e pq" style="--i:1"></i><i class="e pq" style="--i:2"></i><i class="e cl" style="--i:3"></i><i class="e cl" style="--i:4"></i><i class="e cl" style="--i:5"></i><i class="e cl" style="--i:6"></i><i class="e cl" style="--i:7"></i><i class="e cl" style="--i:8"></i><i class="e cl" style="--i:9"></i><i class="e cl" style="--i:10"></i><i class="e cl" style="--i:11"></i><i class="e cl" style="--i:12"></i><i class="e cl" style="--i:13"></i><i class="e cl" style="--i:14"></i><i class="e cl" style="--i:15"></i><i class="e cl" style="--i:16"></i><i class="e cl" style="--i:17"></i><i class="e cl" style="--i:18"></i><i class="e cl" style="--i:19"></i><i class="e cl" style="--i:20"></i><i class="e cl" style="--i:21"></i><i class="e cl" style="--i:22"></i><i class="e cl" style="--i:23"></i><i class="e cl" style="--i:24"></i><i class="e cl" style="--i:25"></i><i class="e cl" style="--i:26"></i><i class="e cl" style="--i:27"></i></div>
+<p>Product endpoints (API, login, app) on companies’ own or other servers, across 16 companies.</p>
+<p class="cap">Passive public check, study rounds 1 and 2, December 2026. 110 B2B software suppliers: 49 UK, 42 US, 9 Canada and 10 elsewhere. Counted by endpoint; not claimed to be representative. “Classical only” means our test saw no post-quantum key exchange on that endpoint. It is not a rating of its overall security. For comparison, in the “AWS, not via CloudFront” group 15 of 79 product endpoints offered it, and in the “Managed edge or web platform” group 235 of 235.</p></div></section>
+
+<section id="evidence"><h2>Keep dated evidence for customer questionnaires</h2>
+<p>A customer’s security questionnaire may ask about your application’s outbound connections and the TLS libraries you ship. This is “declared” or “tested by you” coverage, not something an outside scan can show. Keep, per service and dated: the runtime and version, the image tag and digest, the TLS library version it loads, and the server summary from the lab run against that exact image.</p>
+<p>Run it again when you bump a base image or a runtime. A rebuild on an older tag, or a <code>go.mod</code> copied from an old project, can quietly undo it.</p></section>
+
+<section id="pitfalls"><h2>Common pitfalls</h2>
+<div class="pit">
+<div><b>The go line in go.mod</b><span>A current Go toolchain builds with the defaults of the version your <code>go.mod</code> names. Our Go 1.27.4 build offered only classical groups for a module saying <code>go 1.21</code>. Old services that were never touched are the likely ones.</span></div>
+<div><b>The default image tag</b><span>Microsoft’s <code>sdk:10.0</code> tag was Ubuntu 24.04.5 with OpenSSL 3.0.13 on 7 Dec 2026, and <code>python:3.13-slim-bookworm</code> carried OpenSSL 3.0.22. Both stayed classical. A newer runtime on an older OS doesn’t help Python, curl or .NET on Linux.</span></div>
+<div><b>An explicit list beats the new default</b><span><code>jdk.tls.namedGroups</code>, curl’s <code>--curves</code>, Go’s <code>CurvePreferences</code> and an OpenSSL <code>Groups</code> line each replace the default list. Java 21 also dropped an unknown group name without an error, so a flag can look right and do nothing.</span></div>
+<div><b>Windows services</b><span>On our Windows 11 machine, .NET 10 and the bundled <code>curl.exe</code> both went through SChannel and offered X25519, P-256 and P-384 only. We found no Microsoft documentation on SChannel and the hybrid group, so test a Windows service on its own build rather than assuming it matches Linux.</span></div>
+<div><b>Old Go and the Kyber draft</b><span>Go 1.23 offered X25519Kyber768Draft00, the pre-standard hybrid. Go 1.24 removed it, per its release notes. Our OpenSSL 3.5 server didn’t take it, so a Go 1.23 client got X25519. Upgrade to get the standard group.</span></div>
+</div></section>
+
+<section id="scope"><h2>What this covers, and what it doesn’t</h2>
+<div class="scope"><p><b>It protects</b> the confidentiality of an outbound connection in transit, when your client and the far end both negotiate the hybrid group, against someone who records it now and tries to decrypt it later.</p>
+<ul><li>Certificates and authentication stay classical: the server’s certificate, any client certificate you use for mutual TLS, and API keys or tokens inside the connection.</li><li>It covers the hop your client makes. If calls leave through an egress proxy or service mesh that opens its own TLS connection, that component’s library decides the offer on the next hop. We didn’t test any proxy.</li><li>Our runs used official images on Linux in Docker, plus one Windows 11 machine. We didn’t test macOS, Windows Server, Node.js built against a system OpenSSL, Python from a Windows or macOS installer, or libraries on top of the runtimes.</li><li>Hybrid is a transition step. The joint ASD, CISA and NSA vendor question list calls it temporary; <a href="/guides/compliance/supplier-questionnaire/">the supplier questionnaire guide</a> covers how to answer that.</li><li>No UK regulation requires it today.</li></ul></div></section>
+
+<section id="sources"><h2>Sources</h2>
+<ul class="src"><li><a href="https://go.dev/doc/go1.24">Go 1.24 Release Notes (crypto/tls: X25519MLKEM768 on by default; February 2025)</a><span>Feb 2025</span></li><li><a href="https://pkg.go.dev/crypto/tls">Go package crypto/tls, Config.CurvePreferences (docs for go1.27.4)</a><span>accessed 7 Dec 2026</span></li><li><a href="https://go.dev/doc/godebug">Go, Backwards Compatibility, and GODEBUG (tlskyber, tlsmlkem, tlssecpmlkem)</a><span>accessed 7 Dec 2026</span></li><li><a href="https://nodejs.org/en/blog/release/v24.5.0">Node.js v24.5.0 release notes (upgrade to OpenSSL 3.5)</a><span>31 Jul 2025</span></li><li><a href="https://nodejs.org/en/about/previous-releases">Node.js previous releases (v26 LTS 26.14.0; v27 alpha)</a><span>accessed 7 Dec 2026</span></li><li><a href="https://nodejs.org/api/tls.html">Node.js v26.14.0 documentation: TLS (SSL)</a><span>accessed 7 Dec 2026</span></li><li><a href="https://docs.python.org/3/library/ssl.html">Python 3.15 documentation: ssl, TLS/SSL wrapper for socket objects</a><span>accessed 7 Dec 2026</span></li><li><a href="https://openjdk.org/jeps/527">JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3 (delivered in JDK 27)</a><span>updated 17 Aug 2026</span></li><li><a href="https://openjdk.org/projects/jdk/">OpenJDK: JDK Project releases (JDK 27 GA 15 Sep 2026)</a><span>updated 3 Dec 2026</span></li><li><a href="https://www.oracle.com/java/technologies/javase/25-0-5-relnotes.html">Oracle: Java SE Development Kit 25, 25.0.5 Release Notes (Post-Quantum Hybrid Key Exchange for TLS 1.3)</a><span>20 Oct 2026</span></li><li><a href="https://curl.se/docs/manpage.html">curl man page (curl 8.24.0): --curves</a><span>accessed 7 Dec 2026</span></li><li><a href="https://everything.curl.dev/usingcurl/tls/post-quantum.html">Everything curl: Post-quantum</a><span>accessed 7 Dec 2026</span></li><li><a href="https://learn.microsoft.com/en-us/dotnet/standard/security/cross-platform-cryptography">Microsoft Learn: Cross-platform cryptography in .NET</a><span>updated 3 Aug 2026</span></li><li><a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3 (formerly draft-ietf-tls-ecdhe-mlkem)</a><span>Aug 2026</span></li><li><a href="https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors">ASD’s ACSC, CISA and NSA: Post-quantum questions to ask your vendors (first published 16 Jul 2026, last reviewed 5 Nov 2026)</a><span>16 Jul 2026</span></li><li><a href="https://solidquantum.io/study.html">SolidQuantum study, rounds 1 and 2</a><span>Dec 2026</span></li></ul></section>
+<section class="end dark" id="scorecard"><h2>Check yours</h2>
+<p>Get a free scorecard of your public endpoints within 48 hours. It shows which endpoints offered post-quantum key exchange and which didn’t. It doesn’t cover your app’s outbound calls; this page does.</p>
+<a class="btn" href="https://solidquantum.io/#start">Get your free scorecard</a></section>
+<div class="rel"><a href="/guides/servers/x25519mlkem768/"><b>X25519MLKEM768, explained</b><small>What the group name means, what it protects, and a two-minute check with OpenSSL 3.5.</small></a><a href="/guides/servers/openssl-3-5/"><b>OpenSSL 3.5</b><small>What 3.5 adds for post-quantum, which base images shipped it on 7 Dec 2026, and a local lab: defaults negotiated the hybrid group, OpenSSL 3.0 refused it.</small></a><a href="/guides/compliance/supplier-questionnaire/"><b>Answering a supplier questionnaire</b><small>What to answer, what evidence to attach, and how to say “not yet” with a date.</small></a><a href="/guides/endpoints/api-and-login/"><b>APIs and login pages</b><small>Why a post-quantum website isn’t a guide to the API and login behind it.</small></a></div>
+</article></div>
+</main>
+<footer><div class="wrap"><p>SolidQuantum, a trading division of SOLID COMPUTING Ltd (07795981), London.</p>
+<p>Passive public checks only. Hybrid key exchange protects data in transit; certificates stay classical.</p></div></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
