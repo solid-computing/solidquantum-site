@@ -366,6 +366,27 @@ input[aria-invalid="true"]{border-color:var(--off)}
 .foot{border-top:1px solid var(--ink-line)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;padding-block:24px 36px;font-size:14px;color:var(--mist)}
 
+/* film: poster with a play overlay; loads nothing until pressed */
+.film-grid{display:grid;gap:28px;align-items:center}
+@media (min-width:900px){.film-grid{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px}}
+.film-copy .intro{margin:14px 0 22px;color:var(--soft);max-width:30em}
+.film{margin:0}
+.film-frame{position:relative;border-radius:10px;overflow:hidden;background:var(--ink);box-shadow:0 18px 40px -22px rgba(15,36,44,.55)}
+.film-frame video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--ink)}
+.film-play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  border:0;padding:0;cursor:pointer;color:var(--ink);font:inherit;background:linear-gradient(180deg,rgba(15,36,44,.05),rgba(15,36,44,.45))}
+.film-play-icon{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:var(--on-lit);
+  box-shadow:0 0 0 10px rgba(98,214,176,.25),0 10px 30px rgba(0,0,0,.35);transition:transform .2s}
+.film-play-icon svg{margin-left:5px}
+.film-play-label{padding:7px 14px;border-radius:999px;background:rgba(15,36,44,.85);color:#fff;font-size:15px;font-weight:600}
+.film-play-label b{margin-left:6px;font-family:var(--mono);font-weight:400;font-size:13px;color:var(--on-lit)}
+.film-play:hover .film-play-icon,.film-play:focus-visible .film-play-icon{transform:scale(1.07)}
+.film.playing .film-play{display:none}
+.film-tx{margin-top:14px;font-size:15px;color:var(--soft)}
+.film-tx summary{cursor:pointer;color:var(--ink);font-weight:500}
+.film-tx p{margin-top:10px;max-width:46em}
+.film-note{font-size:13.5px}
+@media (max-width:699px){.film-frame video.phone{aspect-ratio:9/16}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .preview{margin:32px 0 0;max-width:520px}
 .pv-frame{position:relative;max-height:440px;overflow:hidden;border-radius:6px;box-shadow:0 1px 0 rgba(255,255,255,.06),0 24px 48px -12px rgba(0,0,0,.55);transform:rotate(-1.2deg);transform-origin:left top}
@@ -504,6 +525,35 @@ input[aria-invalid="true"]{border-color:var(--off)}
   </div>
 </section>
 <!-- /study:strip -->
+
+<section class="sec sec-sheet" id="film" aria-labelledby="film-h">
+  <div class="wrap film-grid">
+    <div class="film-copy">
+      <h2 id="film-h">SolidQuantum in 38 seconds.</h2>
+      <p class="intro">What your customers are starting to ask, where the gaps usually are, and what we check. Sound on.</p>
+      <a class="btn" href="#start">Get your free scorecard</a>
+    </div>
+    <figure class="film">
+      <div class="film-frame">
+        <video id="film-video" playsinline preload="none" width="1280" height="720"
+          poster="film/solidquantum-intro-16x9.webp" aria-label="SolidQuantum intro film, 38 seconds"
+          data-src="film/solidquantum-intro-16x9.mp4" data-src-phone="film/solidquantum-intro-9x16.mp4"
+          data-poster-phone="film/solidquantum-intro-9x16.webp">
+          <track kind="captions" srclang="en-GB" label="English" src="film/solidquantum-intro.en.vtt" default>
+        </video>
+        <button class="film-play" type="button" aria-controls="film-video">
+          <span class="film-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+          <span class="film-play-label">Play film <b>0:38</b></span>
+        </button>
+      </div>
+      <details class="film-tx">
+        <summary>Read the transcript</summary>
+        <p>Your business customers are starting to ask a new question. How are you protecting our data from future quantum computers? Data sent today can be recorded, and could be decrypted later. The protection is post-quantum encryption: a second lock on the connection. Your website probably has it. Your APIs and logins, where customer data travels, often don't. We check your public web addresses the way a browser would. Your free scorecard arrives within 48 hours. Then evidence for your customer, daily checks, and the fixes. Get your free scorecard at solidquantum.io.</p>
+        <p class="film-note">The company in the film, Fernbridge Payments, and its data are made up.</p>
+      </details>
+    </figure>
+  </div>
+</section>
 
 <section class="sec" id="gaps" aria-labelledby="gaps-h">
   <div class="wrap split">
@@ -965,6 +1015,19 @@ input[aria-invalid="true"]{border-color:var(--off)}
   pick.hidden = false;
   showCur(country === 'GB' ? 'GBP' : 'USD');
 }
+</script>
+<script>
+/* Film: the phone cut on narrow screens; the file loads only when Play is pressed. */
+(function () {
+  var v = document.getElementById('film-video'); if (!v) return;
+  var fig = v.closest('.film'), btn = fig.querySelector('.film-play');
+  var phone = window.matchMedia('(max-width:699px)').matches;
+  if (phone) { v.poster = v.dataset.posterPhone; v.classList.add('phone'); v.width = 720; v.height = 1280; }
+  btn.addEventListener('click', function () {
+    v.src = phone ? v.dataset.srcPhone : v.dataset.src;
+    v.controls = true; fig.classList.add('playing'); v.play(); v.focus();
+  });
+})();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
