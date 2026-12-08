@@ -406,11 +406,26 @@ input[aria-invalid="true"]{border-color:var(--off)}
 /* study:css */
 .proof{background:var(--ink);color:#fff;border-top:1px solid var(--ink-line)}
 .proof .wrap{padding-block:clamp(28px,4vw,44px)}
-.proof-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
-@media (min-width:760px){.proof-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}}
+.proof-h{font:700 clamp(19px,1.9vw,23px)/1.25 var(--sans);font-stretch:108%;letter-spacing:-.01em;color:#fff;max-width:34em}
+.proof-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:34px;margin-top:26px}
+@media (min-width:760px){.proof-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}}
+.stat{margin:0;display:flex;flex-direction:column}
 .stat b{display:block;font:800 clamp(38px,4.6vw,56px)/1 var(--sans);font-stretch:112%;letter-spacing:-.03em}
 .stat b.warn{color:#F0A92B}
-.stat > span{display:block;margin-top:8px;font-size:15.5px;line-height:1.45;color:var(--mist);max-width:24em}
+.stat b.ok{color:var(--on-lit)}
+.stat .what{margin-top:10px;font-size:16.5px;line-height:1.4;color:#fff;font-weight:500;max-width:22em}
+.stat .so{margin-top:12px;font-size:14.5px;line-height:1.45;color:var(--mist);max-width:24em}
+.units{margin-top:16px;width:100%;max-width:300px;height:auto;display:block}
+.units rect{fill:none;stroke:#5A7C86;stroke-width:1}
+.units rect.hit{fill:#F0A92B;stroke:#F0A92B}
+.key{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mist)}
+.key i{flex:none;width:10px;height:10px;background:#F0A92B}
+.cmp{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px;max-width:320px}
+.cmp li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;font-size:13.5px;line-height:1.3;color:var(--mist)}
+.cmp li b{font:600 13.5px var(--sans);letter-spacing:0;color:#fff;white-space:nowrap}
+.cmp .tr{grid-column:1/-1;height:8px;border-radius:4px;background:#24414B;overflow:hidden}
+.cmp .tr i{display:block;height:100%;border-radius:4px;background:var(--on-lit)}
+.cmp .tr i.low{background:#F0A92B}
 .proof-src{margin-top:24px;padding-top:16px;border-top:1px solid var(--ink-line);font-size:13.5px;color:var(--mist);max-width:60em}
 .proof-src a{color:#fff;font-weight:600;text-underline-offset:3px}
 .bars{border-top:2px solid var(--ink)}
@@ -524,12 +539,29 @@ input[aria-invalid="true"]{border-color:var(--off)}
 <!-- study:strip -->
 <section class="proof dark" aria-label="What our study found">
   <div class="wrap">
+    <h2 class="proof-h">We checked 110 B2B software suppliers. Their websites mostly had post-quantum encryption; their APIs often didn't.</h2>
     <div class="proof-grid">
-      <p class="stat"><b class="warn">32 of 87</b><span>suppliers had a post-quantum website but an API, login or app endpoint that didn't negotiate it in our test. The website is a poor guide to the rest.</span></p>
-      <p class="stat"><b class="warn">18 of 107</b><span>API, login and app endpoints run directly on servers (AWS or their own) negotiated post-quantum key exchange in our test. Behind a managed edge or web platform: 235 of 235.</span></p>
-      <p class="stat"><b>83%</b><span>of main websites did use it (91 of 110), mostly because their hosting platform switches it on.</span></p>
+      <div class="stat">
+        <b class="warn">32 of 87</b>
+        <p class="what">suppliers had a post-quantum website, but an API, login or app endpoint without it.</p>
+        <svg class="units" viewBox="0 0 288 28" aria-hidden="true" focusable="false"><rect class="hit" x="0.5" y="0.5" width="7" height="7"/><rect class="hit" x="10.5" y="0.5" width="7" height="7"/><rect class="hit" x="20.5" y="0.5" width="7" height="7"/><rect class="hit" x="30.5" y="0.5" width="7" height="7"/><rect class="hit" x="40.5" y="0.5" width="7" height="7"/><rect class="hit" x="50.5" y="0.5" width="7" height="7"/><rect class="hit" x="60.5" y="0.5" width="7" height="7"/><rect class="hit" x="70.5" y="0.5" width="7" height="7"/><rect class="hit" x="80.5" y="0.5" width="7" height="7"/><rect class="hit" x="90.5" y="0.5" width="7" height="7"/><rect class="hit" x="100.5" y="0.5" width="7" height="7"/><rect class="hit" x="110.5" y="0.5" width="7" height="7"/><rect class="hit" x="120.5" y="0.5" width="7" height="7"/><rect class="hit" x="130.5" y="0.5" width="7" height="7"/><rect class="hit" x="140.5" y="0.5" width="7" height="7"/><rect class="hit" x="150.5" y="0.5" width="7" height="7"/><rect class="hit" x="160.5" y="0.5" width="7" height="7"/><rect class="hit" x="170.5" y="0.5" width="7" height="7"/><rect class="hit" x="180.5" y="0.5" width="7" height="7"/><rect class="hit" x="190.5" y="0.5" width="7" height="7"/><rect class="hit" x="200.5" y="0.5" width="7" height="7"/><rect class="hit" x="210.5" y="0.5" width="7" height="7"/><rect class="hit" x="220.5" y="0.5" width="7" height="7"/><rect class="hit" x="230.5" y="0.5" width="7" height="7"/><rect class="hit" x="240.5" y="0.5" width="7" height="7"/><rect class="hit" x="250.5" y="0.5" width="7" height="7"/><rect class="hit" x="260.5" y="0.5" width="7" height="7"/><rect class="hit" x="270.5" y="0.5" width="7" height="7"/><rect class="hit" x="280.5" y="0.5" width="7" height="7"/><rect class="hit" x="0.5" y="10.5" width="7" height="7"/><rect class="hit" x="10.5" y="10.5" width="7" height="7"/><rect class="hit" x="20.5" y="10.5" width="7" height="7"/><rect x="30.5" y="10.5" width="7" height="7"/><rect x="40.5" y="10.5" width="7" height="7"/><rect x="50.5" y="10.5" width="7" height="7"/><rect x="60.5" y="10.5" width="7" height="7"/><rect x="70.5" y="10.5" width="7" height="7"/><rect x="80.5" y="10.5" width="7" height="7"/><rect x="90.5" y="10.5" width="7" height="7"/><rect x="100.5" y="10.5" width="7" height="7"/><rect x="110.5" y="10.5" width="7" height="7"/><rect x="120.5" y="10.5" width="7" height="7"/><rect x="130.5" y="10.5" width="7" height="7"/><rect x="140.5" y="10.5" width="7" height="7"/><rect x="150.5" y="10.5" width="7" height="7"/><rect x="160.5" y="10.5" width="7" height="7"/><rect x="170.5" y="10.5" width="7" height="7"/><rect x="180.5" y="10.5" width="7" height="7"/><rect x="190.5" y="10.5" width="7" height="7"/><rect x="200.5" y="10.5" width="7" height="7"/><rect x="210.5" y="10.5" width="7" height="7"/><rect x="220.5" y="10.5" width="7" height="7"/><rect x="230.5" y="10.5" width="7" height="7"/><rect x="240.5" y="10.5" width="7" height="7"/><rect x="250.5" y="10.5" width="7" height="7"/><rect x="260.5" y="10.5" width="7" height="7"/><rect x="270.5" y="10.5" width="7" height="7"/><rect x="280.5" y="10.5" width="7" height="7"/><rect x="0.5" y="20.5" width="7" height="7"/><rect x="10.5" y="20.5" width="7" height="7"/><rect x="20.5" y="20.5" width="7" height="7"/><rect x="30.5" y="20.5" width="7" height="7"/><rect x="40.5" y="20.5" width="7" height="7"/><rect x="50.5" y="20.5" width="7" height="7"/><rect x="60.5" y="20.5" width="7" height="7"/><rect x="70.5" y="20.5" width="7" height="7"/><rect x="80.5" y="20.5" width="7" height="7"/><rect x="90.5" y="20.5" width="7" height="7"/><rect x="100.5" y="20.5" width="7" height="7"/><rect x="110.5" y="20.5" width="7" height="7"/><rect x="120.5" y="20.5" width="7" height="7"/><rect x="130.5" y="20.5" width="7" height="7"/><rect x="140.5" y="20.5" width="7" height="7"/><rect x="150.5" y="20.5" width="7" height="7"/><rect x="160.5" y="20.5" width="7" height="7"/><rect x="170.5" y="20.5" width="7" height="7"/><rect x="180.5" y="20.5" width="7" height="7"/><rect x="190.5" y="20.5" width="7" height="7"/><rect x="200.5" y="20.5" width="7" height="7"/><rect x="210.5" y="20.5" width="7" height="7"/><rect x="220.5" y="20.5" width="7" height="7"/><rect x="230.5" y="20.5" width="7" height="7"/><rect x="240.5" y="20.5" width="7" height="7"/><rect x="250.5" y="20.5" width="7" height="7"/><rect x="260.5" y="20.5" width="7" height="7"/><rect x="270.5" y="20.5" width="7" height="7"/><rect x="280.5" y="20.5" width="7" height="7"/></svg>
+        <p class="key"><i aria-hidden="true"></i>Each square is one of 87 suppliers with endpoints we could see. Amber: website protected, an endpoint not.</p>
+        <p class="so">The website is a poor guide to the rest.</p>
+      </div>
+      <div class="stat">
+        <b class="warn">18 of 107</b>
+        <p class="what">API, login and app endpoints run directly on AWS or a company's own servers used post-quantum encryption.</p>
+        <ul class="cmp" aria-label="Endpoints with post-quantum key exchange, by hosting"><li><span>Run directly on AWS or their own servers</span><b>17%</b><span class="tr" aria-hidden="true"><i class="low" style="width:17%"></i></span></li><li><span>Behind a managed edge or web platform</span><b>100%</b><span class="tr" aria-hidden="true"><i style="width:100%"></i></span></li></ul>
+        <p class="so">Counted by endpoint, not supplier. Platforms like Cloudflare switch it on; servers a team runs itself mostly didn't have it.</p>
+      </div>
+      <div class="stat">
+        <b class="ok">91 of 110</b>
+        <p class="what">main websites used post-quantum encryption, mostly because their hosting platform switches it on.</p>
+        <ul class="cmp" aria-label="Main websites with post-quantum key exchange"><li><span>Main websites</span><b>83%</b><span class="tr" aria-hidden="true"><i style="width:83%"></i></span></li></ul>
+        <p class="so">That mostly comes with the hosting, not from the supplier's own work.</p>
+      </div>
     </div>
-    <p class="proof-src">Rounds 1 and 2, December 2026: a passive check of 110 B2B software suppliers (49 UK, 42 US, 9 Canada, 10 elsewhere), sampled from public lists. Aggregate, counted by company; not representative. Covers data in transit only. <a href="study.html">Read the study</a></p>
+    <p class="proof-src">Rounds 1 and 2, December 2026: a passive check of 110 B2B software suppliers (49 UK, 42 US, 9 Canada, 10 elsewhere), sampled from public lists. Aggregate, counted by company; not representative. Covers data in transit only, as negotiated in our test. <a href="study.html">Read the study</a></p>
   </div>
 </section>
 <!-- /study:strip -->
