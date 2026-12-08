@@ -1052,6 +1052,13 @@ input[aria-invalid="true"]{border-color:var(--off)}
       hp_c9: document.getElementById('f-hp').value,
       elapsed: startedAt ? Date.now() - startedAt : 0
     });
+    // The form endpoint only accepts requests from solidquantum.io. On any other copy of this page
+    // (such as the claude.ai preview), point the visitor to the real site instead of failing.
+    if (!/^(www\.)?solidquantum\.io$/.test(location.hostname)) {
+      sent.innerHTML = 'This copy of the page can\'t send requests. Please send it from <a href="https://solidquantum.io/#start" target="_blank" rel="noopener" style="color:#fff">solidquantum.io</a>.';
+      sent.classList.add('on');
+      return;
+    }
     btn.disabled = true; btn.textContent = 'Sending...';
     sendErr.classList.remove('on');
     try {
