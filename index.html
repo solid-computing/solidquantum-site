@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0F242C">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SolidQuantum | Post-quantum evidence and fixes for B2B fintech and SaaS">
-<meta property="og:description" content="Post-quantum checks, evidence and fixes for B2B fintech and SaaS. Free scorecard of your public endpoints within 3 working days.">
+<meta property="og:description" content="Post-quantum checks, evidence and fixes for B2B fintech and SaaS. Free scorecard of your public endpoints within 48 hours.">
 <meta property="og:url" content="https://solidquantum.io/">
 <meta property="og:image" content="https://solidquantum.io/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="SolidQuantum">
 <meta property="og:image:type" content="image/png">
 <meta name="twitter:title" content="SolidQuantum | Post-quantum evidence and fixes for B2B fintech and SaaS">
-<meta name="twitter:description" content="Post-quantum checks, evidence and fixes for B2B fintech and SaaS. Free scorecard of your public endpoints within 3 working days.">
+<meta name="twitter:description" content="Post-quantum checks, evidence and fixes for B2B fintech and SaaS. Free scorecard of your public endpoints within 48 hours.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -506,7 +506,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
         <a class="btn btn-light" id="hero-cta" href="#start">Get your free scorecard</a>
         <a class="tlink" href="#pricing">See pricing</a>
       </div>
-      <p class="small">Passive check of public endpoints. No access or installs needed. Scorecard within 3 working days.</p>
+      <p class="small">Passive check of public endpoints. No access or installs needed. Scorecard within 48 hours.</p>
     </div>
 
     <section class="hs" aria-labelledby="wire-h">
@@ -875,7 +875,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
   <div class="wrap split">
     <div>
       <h2 id="start-h">Find out where you stand.</h2>
-      <p class="intro">Tell us your domain and we'll send your scorecard within 3 working days, free and with no obligation. If a customer has already asked, say so.</p>
+      <p class="intro">Tell us your domain and we'll send your scorecard within 48 hours, free and with no obligation. If a customer has already asked, say so.</p>
       <figure class="preview">
         <div class="pv-frame"><img src="assets/scorecard-preview.webp" width="962" height="1148" alt="Sample scorecard for the fictional fernbridgepay.co.uk: grade D, 2 of 5 endpoints use classical encryption only, with a table of each endpoint's key exchange, certificate, old TLS and grade." loading="lazy" decoding="async"></div>
         <figcaption>What you get: the first page of a sample scorecard, for a fictional company.</figcaption>
@@ -1195,7 +1195,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
       if (r.ok && j.ok) {
         form.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = true; });
         btn.hidden = true;
-        sent.textContent = `Thanks. We've got your request for ${domain} and will reply within one working day. Scorecards arrive within 3 working days.`;
+        sent.textContent = `Thanks. We've got your request for ${domain} and will reply within one working day. Scorecards arrive within 48 hours.`;
         sent.classList.add('on');
         sent.focus();
         return;
