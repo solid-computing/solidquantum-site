@@ -357,6 +357,12 @@ input:focus,textarea:focus,select:focus{outline:3px solid var(--on-lit);outline-
 input[aria-invalid="true"]{border-color:var(--off)}
 .err{display:none;margin-top:6px;font-size:15px;color:var(--off)}
 .err.on{display:block}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.start .btn:disabled{opacity:.7;cursor:progress}
+.dom{position:relative}
+.dom img{position:absolute;left:12px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:5px;object-fit:contain;background:#fff;display:none}
+.dom.has-logo img{display:block}
+.dom.has-logo input{padding-left:50px}
 .start .btn{justify-self:start}
 @media (max-width:480px){.start .btn{justify-self:stretch}}
 #sent{display:none;padding:14px 16px;border-left:4px double var(--on-lit);background:var(--ink-2);font-size:16px;color:#fff}
@@ -832,13 +838,19 @@ input[aria-invalid="true"]{border-color:var(--off)}
     <form id="req" novalidate>
       <div>
         <label for="f-domain">Your company's domain</label>
-        <input id="f-domain" name="domain" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourcompany.com" aria-describedby="e-domain" required>
+        <div class="dom" id="dom-wrap">
+          <img id="f-logo" alt="" width="28" height="28" referrerpolicy="no-referrer">
+          <input id="f-domain" name="domain" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourcompany.com" aria-describedby="e-domain" required>
+        </div>
         <p class="err" id="e-domain">Enter a domain, like yourcompany.com.</p>
+        <p class="err" id="e-free">That's an email provider, not a company. Enter your company's own domain, and your work email at it.</p>
+        <p class="err" id="e-nodns">We couldn't find that domain. Check the spelling.</p>
       </div>
       <div>
         <label for="f-email">Your work email</label>
         <input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@yourcompany.com" aria-describedby="e-email" required>
         <p class="err" id="e-email">Enter your work email, so we can send the scorecard to you.</p>
+        <p class="err" id="e-match">Use your email at <span id="e-match-dom">that domain</span>: we only send a scorecard to someone at the company it covers. Different email domain? Write to <a href="mailto:hello@solidquantum.io" style="color:#fff">hello@solidquantum.io</a>.</p>
       </div>
       <div>
         <label for="f-need">What do you need?</label>
@@ -853,9 +865,11 @@ input[aria-invalid="true"]{border-color:var(--off)}
         <label for="f-note">Anything we should know? <small>Optional</small></label>
         <textarea id="f-note" name="note" placeholder="For example: a customer has sent us a post-quantum questionnaire."></textarea>
       </div>
+      <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" name="hp_c9" type="text" tabindex="-1" autocomplete="new-password"></div>
       <button class="btn btn-light" type="submit">Send my request</button>
-      <p id="sent" role="status"></p>
-      <p class="form-note">This opens your email app with your request filled in. We only use your email to send your scorecard (<a href="privacy.html">privacy notice</a>). Or write to <a href="mailto:hello@solidquantum.io">hello@solidquantum.io</a>.</p>
+      <p id="sent" role="status" tabindex="-1"></p>
+      <p class="err" id="e-send" role="alert">We couldn't send that just now. Please try again in a minute, or write to <a href="mailto:hello@solidquantum.io" style="color:#fff">hello@solidquantum.io</a>.</p>
+      <p class="form-note">We only use your email to send your scorecard and talk about your request (<a href="privacy.html">privacy notice</a>). Or write to <a href="mailto:hello@solidquantum.io">hello@solidquantum.io</a>.</p>
     </form>
   </div>
 </section>
@@ -953,25 +967,124 @@ input[aria-invalid="true"]{border-color:var(--off)}
     email: [document.getElementById('f-email'), document.getElementById('e-email'),
             v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)]
   };
+  const cleanDomain = v => v.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '');
+
+  // Company logo beside the domain (logo.dev publishable key, same account as ExpertsCircle).
+  // fallback=404 makes unknown domains fail, so the slot stays hidden instead of showing a placeholder.
+  const LOGO_TOKEN = 'pk_UhgYCKdBSDivP7wG-Oxoyg';
+  const domWrap = document.getElementById('dom-wrap');
+  const logo = document.getElementById('f-logo');
+  let logoTimer;
+  logo.addEventListener('load', () => domWrap.classList.add('has-logo'));
+  logo.addEventListener('error', () => domWrap.classList.remove('has-logo'));
+  fields.domain[0].addEventListener('input', () => {
+    clearTimeout(logoTimer);
+    const d = cleanDomain(fields.domain[0].value);
+    if (!fields.domain[2](d)) { domWrap.classList.remove('has-logo'); logo.removeAttribute('src'); return; }
+    logoTimer = setTimeout(() => {
+      logo.src = `https://img.logo.dev/${encodeURIComponent(d)}?token=${LOGO_TOKEN}&size=64&format=png&fallback=404`;
+    }, 400);
+  });
+
+  // The email must be at the domain we scan (or a subdomain of it, or it a subdomain of the email's)
+  const match = document.getElementById('e-match');
+  const sameCompany = (d, email) => {
+    const ed = email.split('@').pop().toLowerCase().replace(/^www\./, '');
+    return ed === d || ed.endsWith('.' + d) || d.endsWith('.' + ed);
+  };
+
+  // Personal and throwaway email providers: we only scan, and send scorecards to, real company domains.
+  // The Lambda has the same list (infra/form/lambda/index.mjs) and also checks the domain exists in DNS.
+  const FREE = new Set(['gmail.com','googlemail.com','outlook.com','outlook.co.uk','hotmail.com','hotmail.co.uk','hotmail.fr','live.com','live.co.uk','msn.com','yahoo.com','yahoo.co.uk','yahoo.ca','ymail.com','rocketmail.com','icloud.com','me.com','mac.com','aol.com','aim.com','proton.me','protonmail.com','protonmail.ch','pm.me','tutanota.com','tutanota.de','tuta.io','tuta.com','fastmail.com','fastmail.fm','hey.com','gmx.com','gmx.net','gmx.co.uk','gmx.de','web.de','mail.com','email.com','zoho.com','zohomail.com','yandex.com','yandex.ru','mail.ru','btinternet.com','btopenworld.com','sky.com','virginmedia.com','talktalk.net','ntlworld.com','blueyonder.co.uk','tiscali.co.uk','comcast.net','verizon.net','att.net','sbcglobal.net','shaw.ca','rogers.com','sympatico.ca','bell.net','telus.net','qq.com','163.com','126.com','naver.com','hushmail.com','mailfence.com','posteo.de','skiff.com','duck.com','mailinator.com','guerrillamail.com','guerrillamail.net','sharklasers.com','grr.la','10minutemail.com','10minutemail.net','temp-mail.org','tempmail.com','tempmail.net','tempmail.dev','tempmailo.com','temp-mail.io','tempr.email','tmpmail.org','tmpmail.net','yopmail.com','yopmail.fr','yopmail.net','trashmail.com','trashmail.de','getnada.com','nada.email','mailnesia.com','maildrop.cc','dispostable.com','throwawaymail.com','fakeinbox.com','mintemail.com','mohmal.com','emailondeck.com','burnermail.io','33mail.com','spamgourmet.com','mailcatch.com','inboxkitten.com','moakt.com','tempinbox.com','spambox.us','emailfake.com','fakemail.net','mail.tm','mail.gw','dropmail.me','1secmail.com','1secmail.net','1secmail.org','minuteinbox.com','luxusmail.org','anonaddy.me','simplelogin.com','simplelogin.co','relay.firefox.com','mozmail.com','privaterelay.appleid.com']);
+  const isFree = d => FREE.has(d) || [...FREE].some(f => d.endsWith('.' + f));
+  const freeErr = document.getElementById('e-free');
+  const dnsErr = document.getElementById('e-nodns');
+
   form.addEventListener('submit', e => {
     e.preventDefault();
     let first = null;
+    freeErr.classList.remove('on'); dnsErr.classList.remove('on');
+    fields.domain[0].setAttribute('aria-describedby', 'e-domain');
     for (const [input, err, ok] of Object.values(fields)) {
       const bad = !ok(input.value.trim());
       input.setAttribute('aria-invalid', String(bad));
       err.classList.toggle('on', bad);
       if (bad && !first) first = input;
     }
+    const domIn = fields.domain[0];
+    if (!first && isFree(cleanDomain(domIn.value))) {
+      domIn.setAttribute('aria-invalid', 'true');
+      domIn.setAttribute('aria-describedby', 'e-domain e-free');
+      freeErr.classList.add('on');
+      first = domIn;
+    }
+    const emailIn = fields.email[0];
+    const mismatch = !first && !sameCompany(cleanDomain(fields.domain[0].value), emailIn.value.trim());
+    match.classList.toggle('on', mismatch);
+    if (mismatch) {
+      document.getElementById('e-match-dom').textContent = cleanDomain(fields.domain[0].value);
+      emailIn.setAttribute('aria-invalid', 'true');
+      emailIn.setAttribute('aria-describedby', 'e-email e-match');
+      first = emailIn;
+    }
     if (first) { first.focus(); return; }
-    const domain = fields.domain[0].value.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '').toLowerCase();
-    const need = document.getElementById('f-need').value;
-    const body = `Domain: ${domain}\nWhat we need: ${need}\nReply to: ${fields.email[0].value.trim()}\n\n${document.getElementById('f-note').value.trim()}`;
-    const subj = need.startsWith('A Readiness') ? 'Readiness Pack enquiry' : need.startsWith('Quantum Fix') ? 'Quantum Fix enquiry' : 'Scorecard request';
-    location.href = `mailto:hello@solidquantum.io?subject=${encodeURIComponent(subj + ': ' + domain)}&body=${encodeURIComponent(body)}`;
-    const sent = document.getElementById('sent');
-    sent.textContent = `Your email app should now be open with a request for ${domain}. Send it, and we'll reply within one working day. Scorecards arrive within 48 hours.`;
-    sent.classList.add('on');
+    send();
   });
+
+  // Post the request to form.solidquantum.io (infra/form): CloudFront -> Lambda, which checks it again,
+  // saves it and alerts us. The body's SHA-256 goes in a header because CloudFront signs the request to
+  // the Lambda (Origin Access Control) and needs the payload hash for a POST.
+  // Time from the first keystroke or field change to sending (bots post at once; people take a few seconds).
+  let startedAt = 0;
+  form.addEventListener('input', () => { if (!startedAt) startedAt = Date.now(); });
+  form.addEventListener('change', () => { if (!startedAt) startedAt = Date.now(); });
+  const btn = form.querySelector('button[type="submit"]');
+  const sent = document.getElementById('sent');
+  const sendErr = document.getElementById('e-send');
+  const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+  async function send() {
+    const domain = cleanDomain(fields.domain[0].value);
+    const payload = JSON.stringify({
+      domain, email: fields.email[0].value.trim(),
+      need: document.getElementById('f-need').value,
+      note: document.getElementById('f-note').value.trim(),
+      hp_c9: document.getElementById('f-hp').value,
+      elapsed: startedAt ? Date.now() - startedAt : 0
+    });
+    btn.disabled = true; btn.textContent = 'Sending...';
+    sendErr.classList.remove('on');
+    try {
+      const hash = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload)));
+      const r = await fetch('https://form.solidquantum.io/request', {
+        method: 'POST', credentials: 'omit', cache: 'no-store',
+        headers: { 'content-type': 'application/json', 'x-amz-content-sha256': hash },
+        body: payload, signal: AbortSignal.timeout(15000)
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        form.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = true; });
+        btn.hidden = true;
+        sent.textContent = `Thanks. We've got your request for ${domain} and will reply within one working day. Scorecards arrive within 48 hours.`;
+        sent.classList.add('on');
+        sent.focus();
+        return;
+      }
+      const targets = { domain: fields.domain, email: fields.email, match: [fields.email[0], match],
+                        free: [fields.domain[0], freeErr], nodns: [fields.domain[0], dnsErr] };
+      const target = Object.hasOwn(targets, j.error) ? targets[j.error] : null;
+      if (target) {
+        if (j.error === 'match') document.getElementById('e-match-dom').textContent = domain;
+        target[0].setAttribute('aria-invalid', 'true');
+        target[1].classList.add('on');
+        target[0].focus();
+      } else {
+        sendErr.classList.add('on');
+      }
+    } catch {
+      sendErr.classList.add('on');
+    }
+    btn.disabled = false; btn.textContent = 'Send my request';
+  }
 }
 </script>
 <script>
