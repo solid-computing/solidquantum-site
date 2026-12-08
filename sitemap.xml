@@ -29,4 +29,10 @@
   <url><loc>https://solidquantum.io/guides/hosting/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://solidquantum.io/guides/hosting/cdn-to-origin/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://solidquantum.io/guides/servers/outbound-clients/</loc><lastmod>2026-12-07</lastmod></url>
+
+  <url><loc>https://solidquantum.io/guides/compliance/cryptographic-inventory/</loc><lastmod>2026-12-08</lastmod></url>
+
+  <url><loc>https://solidquantum.io/guides/compliance/nist-ir-8547/</loc><lastmod>2026-12-08</lastmod></url>
+
+  <url><loc>https://solidquantum.io/guides/endpoints/old-tls-versions/</loc><lastmod>2026-12-08</lastmod></url>
 </urlset>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto Inventory and CBOM for Suppliers | SolidQuantum</title>
+<meta name="description" content="What a supplier’s cryptographic inventory should list when a bank asks, which parts you can test and which you declare, and where a CBOM fits.">
+<link rel="canonical" href="https://solidquantum.io/guides/compliance/cryptographic-inventory/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SolidQuantum">
+<meta property="og:title" content="Crypto Inventory and CBOM for Suppliers | SolidQuantum">
+<meta property="og:description" content="What a supplier’s cryptographic inventory should list when a bank asks, which parts you can test and which you declare, and where a CBOM fits.">
+<meta property="og:url" content="https://solidquantum.io/guides/compliance/cryptographic-inventory/">
+<meta property="og:image" content="https://solidquantum.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/guides/assets/guides.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cryptographic inventory and CBOM: what a supplier should list when a customer asks", "description": "What a supplier’s cryptographic inventory should list when a bank asks, which parts you can test and which you declare, and where a CBOM fits.", "url": "https://solidquantum.io/guides/compliance/cryptographic-inventory/", "mainEntityOfPage": "https://solidquantum.io/guides/compliance/cryptographic-inventory/", "author": {"@type": "Person", "name": "Robiul Islam"}, "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "datePublished": "2026-12-08", "dateModified": "2026-12-08"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "Questionnaires and guidance", "item": "https://solidquantum.io/guides/compliance/"}, {"@type": "ListItem", "position": 3, "name": "Crypto inventory and CBOM", "item": "https://solidquantum.io/guides/compliance/cryptographic-inventory/"}]}</script>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="/"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M34.02 49.59A20 20 0 1 1 49.59 34.02" fill="none" stroke="currentColor" stroke-width="9"/><path d="M38.54 31.46l21 21M31.46 38.54l21 21" fill="none" stroke="var(--lit)" stroke-width="6"/></svg>SolidQuantum</a>
+<nav class="top" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="https://solidquantum.io/study.html">Study</a><a href="https://solidquantum.io/#pricing">Packages</a></nav>
+<a class="btn sm" href="https://solidquantum.io/#start">Free scorecard</a></div></header>
+<main>
+<div class="dark"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="/guides/">Guides</a></li><li><a href="/guides/compliance/">Questionnaires and guidance</a></li><li aria-current="page">Crypto inventory and CBOM</li></ol></nav>
+<div class="art-hero">
+<h1>Cryptographic inventory and CBOM: what a supplier should list when a customer asks</h1>
+<p class="answer">A cryptographic inventory is a dated list of where your systems use cryptography: which hosts and links, which protocol and key exchange, which certificates and keys, which libraries, and who owns each. When a bank asks for one, it wants to know what you checked, when, and what is still to do.</p>
+<p class="answer">For a 20 to 500 person software supplier, build it as one table across five areas: public endpoints, links that cross the internet, applications, plan and ownership, and network and remote access. Mark every row <b>tested</b> (you ran a check and kept the output) or <b>declared</b> (you state it). A CBOM (cryptography bill of materials) is a machine-readable version of the code and library part, in the CycloneDX format. It complements the table; it doesn’t replace it.</p>
+<p class="answer">Start with the public endpoints, because your customer can test those too. In our study, 32 of 87 B2B software suppliers with an API, login or app endpoint we could see had a post-quantum main website and at least one such endpoint that did not negotiate post-quantum key exchange in our test. So list every host, not just the website.</p>
+<p class="fwd">Not an engineer? Send this to whoever answers your customers’ security questionnaires. The table further down is the format to ask your engineers for.</p>
+<div class="meta"><span>Last verified <b><time datetime="2026-12-08">8 Dec 2026</time></b></span><span>By <b>Robiul Islam</b></span><span>Study: <b>Rounds 1 and 2</b></span></div>
+</div></div></div>
+
+<div class="wrap art light">
+<details class="toc" open><summary>On this page</summary><ol>
+<li><a href="#asking">What a customer means by a cryptographic inventory</a></li><li><a href="#documents">Inventory, CBOM and SBOM are different documents</a></li><li><a href="#areas">Five areas, who collects each, and what kind of evidence it gives</a></li><li><a href="#columns">A minimum inventory: the columns and a worked example</a></li><li><a href="#customer-questions">Inventory questions you are likely to get, and how to answer them</a></li><li><a href="#limits">What an inventory can’t show, and what not to claim</a></li><li><a href="#plan">From inventory to a dated plan</a></li><li><a href="#study">Why the endpoint rows matter (our study)</a></li><li><a href="#scope">What this guide does and doesn’t cover</a></li><li><a href="#sources">Sources</a></li></ol></details>
+<script>if(matchMedia('(max-width:860px)').matches)document.querySelector('.toc').removeAttribute('open')</script>
+<article class="body">
+<section id="asking"><h2>What a customer means by a cryptographic inventory</h2>
+<p>The request usually comes in a security questionnaire or at renewal. The published post-quantum vendor questions from Australia’s cyber agency with CISA and NSA open with it: do you have a current inventory of your cryptographic dependencies, such as a CBOM or equivalent? (Q1). The same list asks where cryptography sits in your product, whether any of it is hard-coded, and whether third-party components bring their own (Q2 to Q4).</p>
+<p>UK banks have their own reason to ask. The PRA, FCA and Bank of England effective-practices paper (19 November 2026) describes a firm identifying the cryptography it uses in applications, databases, APIs, certificates, PKI, authentication, backups, networks and operational technology, and says identifying dependencies on third-party systems and services “is also key” (paras 4.1 and 4.2). If your product sits in a bank’s data path, you are one of those dependencies. The paper says its practices are not part of the regulators’ formal expectations, so this is a customer asking, not a rule you must meet.</p>
+<p>The NCSC puts discovery first in its migration timeline: understand which services and infrastructure depend on cryptography, and finish the discovery and assessment phase by 2028. It also says this is not meant to be a formal asset register.</p>
+<p>Canada’s Cyber Centre roadmap for government departments says the same thing more bluntly: start with a first, partial inventory and improve the data over time.</p>
+<p>So the honest target is a dated list that says what it covers and what it doesn’t. Before you collect anything, write down which of your services your customer’s data goes through. That list sets the scope of everything below.</p></section>
+
+<section id="documents"><h2>Inventory, CBOM and SBOM are different documents</h2>
+<p>An <b>SBOM</b> lists the software components in a product: packages, versions, licences. It tells you that a service ships OpenSSL 3.0 or a given Java runtime. It doesn’t say which key exchange a host negotiates or who renews a certificate.</p>
+<p>A <b>CBOM</b> describes the cryptographic assets themselves. CycloneDX added it in version 1.6 (released 9 April 2024). In the CycloneDX schema a cryptographic asset is one of four types: an algorithm (with its primitive, such as key agreement, KEM or signature, and its parameter set), a certificate (subject, issuer, validity dates, signature algorithm), a protocol (TLS, SSH, IPsec and others, with version and cipher suites) or related material such as keys and tokens (with size, state and expiry). The CycloneDX specification is also an Ecma standard, ECMA-424 (second edition, December 2025).</p>
+<p>Your <b>inventory</b> is the working document that pulls these together and adds what no bill of materials holds: who owns each item, which customer data it protects, how long that data must stay confidential, which partner sits on the other end of a link, and the date you checked it. Banks ask for the inventory. The joint vendor questions name a CBOM as one way to hold part of it.</p>
+<p>A CBOM covers whatever the tool that produced it could see. If it was generated from your repositories, it says nothing about the load balancer policy in front of them or the SFTP server a partner connects to. Write the scope at the top of the file, or in the email that sends it.</p></section>
+
+<section id="areas"><h2>Five areas, who collects each, and what kind of evidence it gives</h2>
+<p>Split the inventory by how you can check it, not by team. Each area below gives a different kind of evidence, and a reviewer will read a tested row differently from a declared one.</p>
+<div class="tbl" role="region" tabindex="0"><table><caption>Certificates and keys turn up in several areas. Keep them in one list as well, because their renewal dates drive the work.</caption>
+<thead><tr><th scope="col">Area</th><th scope="col">What to list</th><th scope="col">Who can collect it</th><th scope="col">Evidence</th></tr></thead>
+<tbody>
+<tr><td>Public endpoints</td><td>Website, API, login and app hosts: TLS versions accepted, key exchange negotiated, the certificate’s key type and expiry</td><td>Anyone, from outside, with a normal handshake (<a href="/guides/endpoints/api-and-login/">host check</a>)</td><td>Tested</td></tr>
+<tr><td>Links that cross the internet</td><td>CDN to origin, partner and bank APIs, webhooks you receive, SFTP</td><td>Your own team, from a machine you control (<a href="/guides/hosting/cdn-to-origin/">origins</a>, <a href="/guides/endpoints/sftp-and-partner-links/">SFTP</a>)</td><td>Tested by you, or declared</td></tr>
+<tr><td>Applications</td><td>Outbound HTTPS calls, runtimes and TLS libraries with versions, token signing (JWT, SAML), data encrypted at rest</td><td>Engineers, from manifests, lock files and config (<a href="/guides/servers/outbound-clients/">outbound calls</a>)</td><td>Declared, or tested per runtime</td></tr>
+<tr><td>Plan and ownership</td><td>Owner per row, target dates, which data must stay confidential longest</td><td>CTO or Head of Engineering</td><td>Declared, with the document attached</td></tr>
+<tr><td>Network and remote access</td><td>VPN, SSH to servers, firewalls, office links</td><td>Whoever runs them, often an IT or network partner</td><td>Declared, or tested by them</td></tr>
+</tbody></table></div>
+<p>Traffic that stays inside one cloud network (service to service in the same VPC, for example) is lower priority: an attacker would already have to be inside to record it. Give it a row with a review date rather than leaving it off.</p>
+<p>Collect the public endpoints first. They take minutes, and they are the rows a customer can check against you.</p></section>
+
+<aside class="mid" aria-label="Free scorecard"><p>Want the public-endpoint rows filled in for you? The free scorecard tests your website, API and login endpoints from outside within 48 hours, dated, and lists what it didn’t test.</p>
+<a class="btn ink" href="https://solidquantum.io/#start">Get your free scorecard</a></aside>
+
+<section id="columns"><h2>A minimum inventory: the columns and a worked example</h2>
+<p>You don’t need a platform to start. A spreadsheet with these columns answers most supplier questions: asset, area, protocol, algorithm or group, key type and size, owner, source (tested or declared), date checked, and target date if something has to change.</p>
+<p>The rows below are an illustration, not results from any company or from our lab. Replace the brackets with your own dates.</p>
+<div class="tbl" role="region" tabindex="0"><table><caption>Illustrative rows. A real inventory has one row per host, link or key, and a target date on every row that has to change.</caption>
+<thead><tr><th scope="col">Asset</th><th scope="col">Area</th><th scope="col">What it uses</th><th scope="col">Owner</th><th scope="col">Source</th><th scope="col">Checked</th></tr></thead>
+<tbody>
+<tr><td>Public API host</td><td>Public endpoint</td><td>TLS 1.3, key exchange <code>X25519</code> (classical); certificate ECDSA P-256</td><td>Head of Engineering</td><td>Tested</td><td>[date]</td></tr>
+<tr><td>Login host</td><td>Public endpoint</td><td>TLS 1.3, key exchange <code>X25519MLKEM768</code> (hybrid)</td><td>Head of Engineering</td><td>Tested</td><td>[date]</td></tr>
+<tr><td>Nightly file drop to a bank partner</td><td>Link that crosses the internet</td><td>SFTP; key exchange and host key type as shown by <code>ssh -vv</code></td><td>Platform lead</td><td>Tested by own team</td><td>[date]</td></tr>
+<tr><td>Payment provider API (outbound)</td><td>Applications</td><td>HTTPS from the app’s runtime; TLS library and version from the lock file</td><td>Backend lead</td><td>Declared</td><td>[date]</td></tr>
+<tr><td>Access token signing key</td><td>Applications</td><td>JWT signed with RS256 (RSA 2048)</td><td>Backend lead</td><td>Declared</td><td>[date]</td></tr>
+<tr><td>Office and admin VPN</td><td>Network and remote access</td><td>IPsec with IKEv2; settings from the provider</td><td>IT partner</td><td>Declared</td><td>[date]</td></tr>
+</tbody></table></div>
+<p>Two habits keep it useful. Write the protocol detail exactly as the tool printed it (<code>Peer Temp Key: X25519</code> means a classical exchange; <code>Negotiated TLS1.3 group: X25519MLKEM768</code> means hybrid). And keep the raw output with the sheet, so the tested rows can be shown again next year.</p></section>
+
+<section id="customer-questions"><h2>Inventory questions you are likely to get, and how to answer them</h2>
+<p>These are the inventory questions from the joint vendor list, paraphrased. The full question set, with sample answers for the other phases, is in <a href="/guides/compliance/supplier-questionnaire/">the supplier questionnaire guide</a>.</p>
+<div class="qag"><h3>Locate: what you have and where it is</h3>
+
+<div class="pit qa">
+<div><b>Do you keep a current inventory of your cryptographic dependencies, such as a CBOM? (Q1)</b><dl><dt>Answer</dt><dd>Say which of the five areas it covers, how each was collected, when it was last checked and how often it is updated. If part of it exists as a CycloneDX CBOM, say which repositories or services the CBOM was generated from.</dd><dt>Evidence</dt><dd>The inventory sheet with a tested or declared mark per row, the dated handshake output for the public endpoints, and the CBOM file if you have one.</dd><dt>Avoid</dt><dd>Calling it an inventory of everything. State the scope and the areas still to do, each with a date.</dd></dl></div><div><b>Is any of your cryptography hard-coded or tied to hardware? (Q3)</b><dl><dt>Answer</dt><dd>For most SaaS suppliers the likely places are pinned algorithms in code (a fixed JWT algorithm, a hard-coded cipher list in an HTTP client), keys kept in a hardware security module or cloud KMS, and appliances you can’t patch yourself. List the ones you found and what changing each would take.</dd><dt>Evidence</dt><dd>Search results across your repositories for algorithm names and TLS settings, with the date you ran them; the KMS or HSM key list with key types.</dd><dt>Avoid</dt><dd>“None” without saying how you looked.</dd></dl></div><div><b>Do third-party components or services bring their own cryptography? (Q4)</b><dl><dt>Answer</dt><dd>Yes, almost always: TLS and crypto libraries in your build, and the services you call (identity provider, email, payments, storage). List the libraries with versions, and for each service, what your client negotiated when it called them and whether they publish a plan.</dd><dt>Evidence</dt><dd>Library versions from the SBOM or lock files; a dated handshake to each supplier endpoint you call; their published roadmap or the date you asked for one.</dd><dt>Avoid</dt><dd>“Our cloud provider handles this.” How you configure the service decides much of the result, so show it per service.</dd></dl></div>
+</div></div></section>
+
+<section id="limits"><h2>What an inventory can’t show, and what not to claim</h2>
+<p>Automated discovery has limits, and the agencies say so. CISA’s strategy for automated discovery and inventory tools, written for federal agencies, says most of the data items it asks agencies to report can’t be collected by current automated tools, and that software with embedded cryptography, custom applications and some operating systems may not be discoverable at all. For those, agencies may have to ask vendors for the algorithms and key lengths and track them by hand. A small supplier is in the same position with its own code and its suppliers.</p>
+<p>So word the inventory to match what you checked. Say “coverage map”, “tested on [date]” and “declared”. Don’t call it a full or finished inventory, and don’t say hybrid key exchange makes you post-quantum: it protects the confidentiality of traffic in transit, while certificates, token signing and authentication stay classical until ML-DSA is supported by your providers.</p>
+<p>Old protocol versions belong in the inventory too. In our study, 21 of 110 suppliers accepted TLS 1.0 or 1.1 on at least one public endpoint. Post-quantum key exchange in TLS needs TLS 1.3, so a host that still negotiates TLS 1.2 with a normal client gets a row and a target date.</p></section>
+
+<section id="plan"><h2>From inventory to a dated plan</h2>
+<p>Order the rows by two things: how long the data behind them must stay confidential, and whether a customer can test them. Long-lived data on a public endpoint comes first, because it is exposed to recording now (<a href="/guides/compliance/harvest-now-decrypt-later/">harvest now, decrypt later</a>). Internal-only rows come later, with a date.</p>
+<p>Give every row that has to change an owner and a target date, and put the dates inside the timeline your customer works to. For UK customers that is the NCSC’s: discovery and assessment by 2028, highest-priority migrations by 2031, everything by 2035. <a href="/guides/compliance/uk-regulators/">The regulators guide</a> covers what the PRA, FCA and Bank of England paper asks of banks, and <a href="/guides/compliance/board-questions/">the board questions guide</a> covers how to report progress upwards.</p>
+<p>If you want help turning the sheet into a customer answer, our Readiness Pack adds the internal checks on links that cross the internet, run by your team with our tool, to the external scan, and maps the result to the questions banks send. Either way, the first step is the same: list the hosts and links your customer’s data touches, and date the first check.</p></section>
+
+<section id="study"><h2>Why the endpoint rows matter (our study)</h2>
+<p>We checked 110 B2B software suppliers from the outside with normal TLS handshakes. 91 of 110 suppliers’ main websites negotiated post-quantum key exchange. Of the 87 with an API, login or app endpoint we could see, 42 had at least one such endpoint that did not negotiate it in our test. An inventory that lists only the website would have missed those hosts.</p>
+<div class="fig"><p class="big"><span>42</span> of 87 suppliers had at least one API, login or app endpoint without post-quantum key exchange</p>
+<p>Counted by company: suppliers with at least one API, login or app endpoint we could see.</p>
+<p class="cap">Passive public check, study rounds 1 and 2, December 2026. 110 B2B software suppliers: 49 UK, 42 US, 9 Canada and 10 elsewhere. Counted by company; not claimed to be representative. “Classical only” means our test saw no post-quantum key exchange on that endpoint. It is not a rating of its overall security. Product endpoints by hosting, counted by endpoint: 235 of 235 on managed edge or web platforms offered post-quantum key exchange, against 15 of 79 run directly on AWS (load balancers, API Gateway and EC2, not via CloudFront).</p></div></section>
+
+<section id="scope"><h2>What this guide does and doesn’t cover</h2>
+<div class="scope"><p><b>It protects</b> the confidentiality of traffic in transit on each host or link that negotiates hybrid ML-KEM key exchange. An inventory row that shows it is evidence for that host on that date, nothing more.</p>
+<ul><li>Certificates, signatures and authentication stay classical until ML-DSA is deployed. Hybrid key exchange doesn’t change them.</li><li>This page describes what a supplier can collect with its own team and simple tools. It doesn’t review commercial discovery products.</li><li>The CBOM details come from the CycloneDX 1.6 release notes and schema as read on 8 December 2026. Later versions add fields.</li><li>The example table is illustrative. It isn’t data from any company or from our lab.</li><li>This isn’t legal advice or a compliance claim. No UK regulation requires post-quantum cryptography today.</li></ul></div></section>
+
+<section id="sources"><h2>Sources</h2>
+<ul class="src"><li><a href="https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/effective-practices-cyber-risk-and-resilience-management-relating-to-quantum-computing">PRA, FCA and Bank of England: Effective practices: cyber risk and resilience management relating to quantum computing (paras 4.1 and 4.2)</a><span>19 Nov 2026</span></li><li><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC: Timelines for migration to post-quantum cryptography</a><span>20 Mar 2025</span></li><li><a href="https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001">Canadian Centre for Cyber Security: Roadmap for the migration to post-quantum cryptography for the federal government (ITSM.40.001)</a><span>Jun 2025</span></li><li><a href="https://www.cisa.gov/sites/default/files/2024-09/Strategy-for-Migrating-to-Automated-PQC-Discovery-and-Inventory-Tools.pdf">CISA: Strategy for Migrating to Automated Post-Quantum Cryptography Discovery and Inventory Tools</a><span>15 Aug 2024</span></li><li><a href="https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors">ASD’s ACSC, CISA and NSA: Post-quantum questions to ask your vendors (first published 16 Jul 2026, last reviewed 5 Nov 2026)</a><span>16 Jul 2026</span></li><li><a href="https://github.com/CycloneDX/specification/releases/tag/1.6">CycloneDX specification 1.6 release notes (adds the Cryptography Bill of Materials)</a><span>9 Apr 2024</span></li><li><a href="https://cyclonedx.org/capabilities/cbom/">CycloneDX: Cryptography Bill of Materials (CBOM)</a><span>accessed 8 Dec 2026</span></li><li><a href="https://ecma-international.org/publications-and-standards/standards/ecma-424/">Ecma International: ECMA-424, CycloneDX Bill of materials specification, 2nd edition</a><span>Dec 2025</span></li><li><a href="https://solidquantum.io/study.html">SolidQuantum study, rounds 1 and 2</a><span>Dec 2026</span></li></ul></section>
+<section class="end dark" id="scorecard"><h2>Get the public-endpoint rows tested</h2>
+<p>The free scorecard covers one area of the inventory: your public HTTPS endpoints (website, API, login, app). It makes normal TLS handshakes and reports the TLS version and key exchange each one negotiated, within 48 hours. It doesn’t test internal links, SSH, VPN, origins or your code.</p>
+<a class="btn" href="https://solidquantum.io/#start">Get your free scorecard</a></section>
+<div class="rel"><a href="/guides/compliance/supplier-questionnaire/"><b>Answering a supplier questionnaire</b><small>What to answer, what evidence to attach, and how to say “not yet” with a date.</small></a><a href="/guides/endpoints/api-and-login/"><b>APIs and login pages</b><small>Why a post-quantum website isn’t a guide to the API and login behind it.</small></a><a href="/guides/endpoints/sftp-and-partner-links/"><b>SFTP and partner links</b><small>OpenSSH’s two hybrid key exchanges, which distro images agreed which on 7 Dec 2026, and how to read the kex line on your own SFTP links.</small></a></div>
+</article></div>
+</main>
+<footer><div class="wrap"><p>SolidQuantum, a trading division of SOLID COMPUTING Ltd (07795981), London.</p>
+<p>Passive public checks only. Hybrid key exchange protects data in transit; certificates stay classical.</p></div></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

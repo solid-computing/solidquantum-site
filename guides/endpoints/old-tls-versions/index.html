@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Disable TLS 1.0 and 1.1, and Get to TLS 1.3 | SolidQuantum</title>
+<meta name="description" content="Check which TLS versions your endpoints accept, turn off TLS 1.0 and 1.1 on NGINX, ALB, CloudFront or Cloudflare, and why post-quantum needs TLS 1.3.">
+<link rel="canonical" href="https://solidquantum.io/guides/endpoints/old-tls-versions/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SolidQuantum">
+<meta property="og:title" content="Disable TLS 1.0 and 1.1, and Get to TLS 1.3 | SolidQuantum">
+<meta property="og:description" content="Check which TLS versions your endpoints accept, turn off TLS 1.0 and 1.1 on NGINX, ALB, CloudFront or Cloudflare, and why post-quantum needs TLS 1.3.">
+<meta property="og:url" content="https://solidquantum.io/guides/endpoints/old-tls-versions/">
+<meta property="og:image" content="https://solidquantum.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/guides/assets/guides.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Old TLS versions on your public endpoints: what to turn off, and why post-quantum key exchange needs TLS 1.3", "description": "Check which TLS versions your endpoints accept, turn off TLS 1.0 and 1.1 on NGINX, ALB, CloudFront or Cloudflare, and why post-quantum needs TLS 1.3.", "url": "https://solidquantum.io/guides/endpoints/old-tls-versions/", "mainEntityOfPage": "https://solidquantum.io/guides/endpoints/old-tls-versions/", "author": {"@type": "Person", "name": "Robiul Islam"}, "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "datePublished": "2026-12-08", "dateModified": "2026-12-08"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "Endpoint types", "item": "https://solidquantum.io/guides/endpoints/"}, {"@type": "ListItem", "position": 3, "name": "Old TLS versions", "item": "https://solidquantum.io/guides/endpoints/old-tls-versions/"}]}</script>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="/"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M34.02 49.59A20 20 0 1 1 49.59 34.02" fill="none" stroke="currentColor" stroke-width="9"/><path d="M38.54 31.46l21 21M31.46 38.54l21 21" fill="none" stroke="var(--lit)" stroke-width="6"/></svg>SolidQuantum</a>
+<nav class="top" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="https://solidquantum.io/study.html">Study</a><a href="https://solidquantum.io/#pricing">Packages</a></nav>
+<a class="btn sm" href="https://solidquantum.io/#start">Free scorecard</a></div></header>
+<main>
+<div class="dark"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="/guides/">Guides</a></li><li><a href="/guides/endpoints/">Endpoint types</a></li><li aria-current="page">Old TLS versions</li></ol></nav>
+<div class="art-hero">
+<h1>Old TLS versions on your public endpoints: what to turn off, and why post-quantum key exchange needs TLS 1.3</h1>
+<p class="answer">TLS 1.0 and 1.1 have been retired since RFC 8996 (March 2021), which says plainly that they must not be used. Customer security reviews look for them. Switch them off: on NGINX that is <code>ssl_protocols TLSv1.2 TLSv1.3;</code>, on an AWS load balancer or CloudFront it is the security policy, on Cloudflare the Minimum TLS Version setting.</p>
+<p class="answer">Old versions don’t block post-quantum key exchange on their own. In our lab an NGINX server with TLS 1.0 to 1.3 all switched on still gave X25519MLKEM768 to a modern client. What post-quantum key exchange needs is TLS 1.3: the hybrid groups are defined for TLS 1.3 (RFC 10024), and a client held to TLS 1.2 couldn’t get one from any of our test servers. An endpoint that still accepts TLS 1.0 is often one whose settings nobody has touched in years, so check whether it offers TLS 1.3 at all.</p>
+<p class="answer">To check a host, try a TLS 1.1 handshake with <code>openssl s_client -connect host:443 -servername host -tls1_1 -cipher &#x27;DEFAULT:@SECLEVEL=0&#x27;</code>. The <code>@SECLEVEL=0</code> part matters: without it OpenSSL 3.5 won’t even offer TLS 1.0 or 1.1, and the error tells you nothing about the server.</p>
+<p class="fwd">Not an engineer? Send this to whoever owns your web servers, load balancers and CDN settings: the check takes a minute per host.</p>
+<div class="meta"><span>Last verified <b><time datetime="2026-12-08">8 Dec 2026</time></b></span><span>Tested with <b>OpenSSL client 3.5.7, nginx 1.31.10 with OpenSSL 3.5.9 (nginx:alpine), Docker Desktop 29.10.1</b></span><span>By <b>Robiul Islam</b></span><span>Study: <b>Rounds 1 and 2</b></span></div>
+</div></div></div>
+
+<div class="wrap art light">
+<details class="toc" open><summary>On this page</summary><ol>
+<li><a href="#why-it-matters">Why TLS 1.0 and 1.1 still matter</a></li><li><a href="#test">Check which TLS versions a host accepts</a></li><li><a href="#policy">Why post-quantum key exchange needs TLS 1.3</a></li><li><a href="#switch">The NGINX configs behind the test</a></li><li><a href="#platforms">Turning them off on NGINX, ALB, CloudFront, Cloudflare and Windows</a></li><li><a href="#verify">Check a real host</a></li><li><a href="#what-breaks">What can break, and how to find out first</a></li><li><a href="#study">How common it is (our study)</a></li><li><a href="#evidence">Keep before-and-after evidence</a></li><li><a href="#pitfalls">Common pitfalls</a></li><li><a href="#scope">What turning off old versions changes, and what it doesn’t</a></li><li><a href="#sources">Sources</a></li></ol></details>
+<script>if(matchMedia('(max-width:860px)').matches)document.querySelector('.toc').removeAttribute('open')</script>
+<article class="body">
+<section id="why-it-matters"><h2>Why TLS 1.0 and 1.1 still matter</h2>
+<p>RFC 8996 moved TLS 1.0 and 1.1 to historic status in March 2021. Its words are short: “TLS 1.0 MUST NOT be used”, and the same for 1.1. The reasons it gives are that both versions lean on SHA-1 for the handshake and for authenticating the server, and that they lack the modern AEAD cipher suites. Supporting four versions also makes a mistake in the config more likely.</p>
+<p>For a supplier the practical cost is the review, not an attack you can point to. A customer’s scan or questionnaire that finds TLS 1.0 on your API host will ask about it, and it raises the next question: if this setting is old, what else is? The <a href="/guides/compliance/supplier-questionnaire/">supplier questionnaire guide</a> covers how to answer the “deprecation order” question with evidence.</p>
+<p>TLS 1.2 is a different case. Nothing here says turn it off: plenty of clients still need it. The question for TLS 1.2 is whether the same host also offers TLS 1.3, because that is where post-quantum key exchange lives.</p></section>
+
+<section id="test"><h2>Check which TLS versions a host accepts</h2>
+<p>Try one handshake per version and see which ones complete. The function below does that with OpenSSL 3.5. It is a normal TLS handshake, the same one an old client would make; run it only against hosts you own or may test.</p>
+<p>We ran it on 8 Dec 2026 against NGINX test servers in Docker on our own laptop, bound to 127.0.0.1: one with TLS 1.0 to 1.3 switched on, one with 1.2 and 1.3, one with 1.3 only. The configs are below. No company host was involved.</p>
+<div class="fn"><span>Terminal</span><span>Command</span></div>
+<pre tabindex="0" role="region" aria-label="Command: one handshake per TLS version; prints accepted or refused"><span class="c"># one handshake per TLS version; prints accepted or refused</span>
+versions() {   # usage: versions host [port]
+  for v in -tls1 -tls1_1 -tls1_2 -tls1_3; do
+    openssl s_client -connect &quot;$1:${2:-443}&quot; -servername &quot;$1&quot; $v \
+        -cipher &#x27;DEFAULT:@SECLEVEL=0&#x27; &lt;/dev/null 2&gt;&amp;1 \
+      | awk -v v=&quot;$v&quot; &#x27;/^New,/{c=$0} END{print v, (c ~ /\(NONE\)/ ? &quot;refused&quot; : &quot;accepted&quot;)}&#x27;
+  done
+}
+versions api.example.test        # your host here</pre>
+<div class="fn"><span>Server with TLS 1.0 to 1.3 switched on (and @SECLEVEL=0): every version accepted</span><span>Our lab, 8 Dec 2026, OpenSSL client 3.5.7, nginx 1.31.10 with OpenSSL 3.5.9 (nginx:alpine), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Server with TLS 1.0 to 1.3 switched on (and @SECLEVEL=0): every version accepted"><span class="a">$ versions localhost 8502
+  -tls1 accepted
+  -tls1_1 accepted
+  -tls1_2 accepted
+  -tls1_3 accepted</span></pre>
+<div class="fn"><span>Server with ssl_protocols TLSv1.2 TLSv1.3: TLS 1.0 and 1.1 refused</span><span>Our lab, 8 Dec 2026, OpenSSL client 3.5.7, nginx 1.31.10 with OpenSSL 3.5.9 (nginx:alpine), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Server with ssl_protocols TLSv1.2 TLSv1.3: TLS 1.0 and 1.1 refused"><span class="g">$ versions localhost 8503
+  -tls1 refused
+  -tls1_1 refused
+  -tls1_2 accepted
+  -tls1_3 accepted</span></pre>
+<div class="fn"><span>Server with TLS 1.3 only: TLS 1.2 refused too</span><span>Our lab, 8 Dec 2026, OpenSSL client 3.5.7, nginx 1.31.10 with OpenSSL 3.5.9 (nginx:alpine), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Server with TLS 1.3 only: TLS 1.2 refused too"><span class="g">$ versions localhost 8504
+  -tls1 refused
+  -tls1_1 refused
+  -tls1_2 refused
+  -tls1_3 accepted</span></pre>
+<div class="fn"><span>Same TLS 1.0 attempt without @SECLEVEL=0: the OpenSSL 3.5 client refused to send it, so this says nothing about the server</span><span>Our lab, 8 Dec 2026, OpenSSL client 3.5.7, nginx 1.31.10 with OpenSSL 3.5.9 (nginx:alpine), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="Same TLS 1.0 attempt without @SECLEVEL=0: the OpenSSL 3.5 client refused to send it, so this says nothing about the server"><span class="a">$ show 8502 -tls1
+error: tls_setup_handshake: no protocols available
+Negotiated TLS1.3 group: &lt;NULL&gt;
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>With @SECLEVEL=0 the TLS 1.0 handshake completed, signed with SHA-1</span><span>Our lab, 8 Dec 2026, OpenSSL client 3.5.7, nginx 1.31.10 with OpenSSL 3.5.9 (nginx:alpine), Docker Desktop 29.10.1</span></div>
+<pre tabindex="0" role="region" aria-label="With @SECLEVEL=0 the TLS 1.0 handshake completed, signed with SHA-1"><span class="a">$ show 8502 -tls1 -cipher DEFAULT:@SECLEVEL=0
+Peer signature type: ecdsa_sha1
+Peer Temp Key: X25519, 253 bits
+New, TLSv1.0, Cipher is ECDHE-ECDSA-AES256-SHA
+Protocol: TLSv1</span></pre>
+<p class="s"><code>accepted</code> on <code>-tls1</code> or <code>-tls1_1</code> is the finding to fix. Two things in the output are easy to misread. If you leave out <code>-cipher &#x27;DEFAULT:@SECLEVEL=0&#x27;</code>, OpenSSL 3.5 prints <code>no protocols available</code> and sends nothing: its default security level forbids TLS 1.0 and 1.1 and SHA-1 signatures, so it refuses on its own side. And on a TLS 1.1 handshake OpenSSL prints <code>New, TLSv1.0, Cipher is ...</code>; that names the cipher’s family, while the <code>Protocol:</code> line is the version actually used. The <code>@SECLEVEL=0</code> setting is for this test client only. Never put it on a server you run.</p></section>
+
+<aside class="mid" aria-label="Free scorecard"><p>Want this for every public host you have? The free scorecard checks your website, API and login endpoints from outside with normal handshakes, and lists which accept TLS 1.0 or 1.1 and which offer post-quantum key exchange.</p>
+<a class="btn ink" href="https://solidquantum.io/#start">Get your free scorecard</a></aside>
+
+<section id="policy"><h2>Why post-quantum key exchange needs TLS 1.3</h2>
+<p>In TLS 1.3 (RFC 8446) the client sends key shares for one or more of the groups it supports in its first message, and the server answers with a share in one of those groups. RFC 10024 defines the hybrid groups, X25519MLKEM768 among them, for that mechanism in TLS 1.3. The NCSC put it plainly in October 2026: “TLS 1.3 is the only version that supports PQC; earlier versions will not be upgraded.” AWS’s CloudFront docs say the same of its own edge. Here is what that looks like on the wire. <code>show</code> keeps the group, protocol and cipher lines and any error.</p>
+<div class="fn"><span>Terminal</span><span>Shell</span></div>
+<pre tabindex="0" role="region" aria-label="Command: keep the signature, group, protocol and cipher lines, and any alert"><span class="c"># keep the signature, group, protocol and cipher lines, and any alert</span>
+show() { openssl s_client -connect &quot;127.0.0.1:$1&quot; -servername localhost &quot;${@:2}&quot; &lt;/dev/null 2&gt;&amp;1 \
+  | grep -E &#x27;^(Peer signature type:|Negotiated TLS1.3 group:|Peer Temp Key:|New,|Protocol:)|alert|no protocols available&#x27;; }
+show 8502                                # TLS 1.0-1.3 server, default client
+show 8503 -tls1_2                        # 1.2-1.3 server, client held to TLS 1.2
+show 8503 -tls1_2 -groups X25519MLKEM768 # same, offering only the hybrid group
+show 8504 -tls1_2                        # 1.3-only server, client held to TLS 1.2</pre>
+<div class="fn"><span>TLS 1.0 to 1.3 all on, default OpenSSL 3.5 client: TLS 1.3 with the hybrid group</span><span>Our lab, 8 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="TLS 1.0 to 1.3 all on, default OpenSSL 3.5 client: TLS 1.3 with the hybrid group"><span class="g">$ show 8502
+Peer signature type: ecdsa_secp256r1_sha256
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3</span></pre>
+<div class="fn"><span>Client held to TLS 1.2: classical X25519, no post-quantum group</span><span>Our lab, 8 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Client held to TLS 1.2: classical X25519, no post-quantum group"><span class="a">$ show 8503 -tls1_2
+Peer signature type: ecdsa_secp256r1_sha256
+Peer Temp Key: X25519, 253 bits
+New, TLSv1.2, Cipher is ECDHE-ECDSA-AES256-GCM-SHA384
+Protocol: TLSv1.2</span></pre>
+<div class="fn"><span>Client held to TLS 1.2 offering only X25519MLKEM768: handshake failure</span><span>Our lab, 8 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Client held to TLS 1.2 offering only X25519MLKEM768: handshake failure"><span class="a">$ show 8503 -tls1_2 -groups X25519MLKEM768
+error: ssl3_read_bytes: ssl/tls alert handshake failure
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.2</span></pre>
+<div class="fn"><span>Server with TLS 1.3 only, client held to TLS 1.2: refused with a protocol version alert</span><span>Our lab, 8 Dec 2026</span></div>
+<pre tabindex="0" role="region" aria-label="Server with TLS 1.3 only, client held to TLS 1.2: refused with a protocol version alert"><span class="a">$ show 8504 -tls1_2
+error: ssl3_read_bytes: tlsv1 alert protocol version
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.2</span></pre>
+<p class="s">Two things follow. Switching old versions on didn’t stop a modern client getting the hybrid group, so turning off TLS 1.0 is hygiene, not the post-quantum fix. The post-quantum fix is TLS 1.3 with a hybrid group on both ends. A host or client that stops at TLS 1.2 gets classical key exchange at best. Going TLS 1.3 only, as on port 8504, shuts out TLS 1.2 clients completely; most sites keep 1.2 for now and let 1.3 clients get the hybrid group.</p></section>
+
+<section id="switch"><h2>The NGINX configs behind the test</h2>
+<p>These are the <code>server</code> blocks from our lab, mounted into the official <code>nginx:alpine</code> image on 8 Dec 2026 (nginx 1.31.10, OpenSSL 3.5.9). The first is what to run. The second is what it took to make TLS 1.0 work again on OpenSSL 3.5, shown so you can recognise it in an old config.</p>
+<div class="fn"><span>old-tls-tls12-13.conf: TLS 1.2 and 1.3 only (tested 8 Dec 2026)</span><span>NGINX</span></div>
+<pre tabindex="0" role="region" aria-label="NGINX config: a TLS server block with ssl_protocols TLSv1.2 TLSv1.3, as tested in our lab">server {
+    listen 443 ssl;
+    server_name localhost;
+    ssl_certificate     /etc/nginx/certs/cert.pem;
+    ssl_certificate_key /etc/nginx/certs/key.pem;
+<span class="g">    ssl_protocols TLSv1.2 TLSv1.3;</span>
+    location / { return 200 &quot;ok\n&quot;; }
+}</pre>
+<p class="s"><code>TLSv1.2 TLSv1.3</code> is also NGINX’s documented default (TLS 1.3 has been in the default since 1.23.4), so deleting an old <code>ssl_protocols</code> line gets you the same result on a current build. For TLS 1.3 only, write <code>ssl_protocols TLSv1.3;</code>. NGINX’s docs warn that a value set at <code>server</code> level can be overridden by the default server for that address, so test each host name, not just the file. Run <code>nginx -t</code> before you reload.</p>
+<div class="fn"><span>old-tls-all.conf: what made TLS 1.0 and 1.1 work again in our lab (don’t ship this)</span><span>NGINX</span></div>
+<pre tabindex="0" role="region" aria-label="NGINX config: ssl_protocols TLSv1 to TLSv1.3 plus ssl_ciphers DEFAULT:@SECLEVEL=0, the lab server that accepted TLS 1.0">server {
+    listen 443 ssl;
+    server_name localhost;
+    ssl_certificate     /etc/nginx/certs/cert.pem;
+    ssl_certificate_key /etc/nginx/certs/key.pem;
+<span class="g">    ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;</span>
+<span class="g">    ssl_ciphers DEFAULT:@SECLEVEL=0;</span>
+    location / { return 200 &quot;ok\n&quot;; }
+}</pre>
+<p class="s">With only the <code>ssl_protocols</code> line, our OpenSSL 3.5.9 server still refused TLS 1.0 and 1.1 with a protocol version alert. The OpenSSL docs say security level 1 and above disable TLS 1.0 and 1.1 and forbid SHA-1 signatures, and the default level is 2. It took <code>@SECLEVEL=0</code> to bring them back, and that lowers the floor for every connection on that server, not only the old ones. If you find <code>@SECLEVEL=0</code> or a long hand-written cipher list in a config, that is the line to question.</p></section>
+
+<section id="platforms"><h2>Turning them off on NGINX, ALB, CloudFront, Cloudflare and Windows</h2>
+<p>The setting has a different name on each platform. Only the NGINX row ran in our lab today; the ALB row comes from our AWS lab of 6 Dec 2026. The rest are read from the vendor’s own docs on 8 Dec 2026 and are untested here.</p>
+<div class="tbl" role="region" tabindex="0" aria-label="Where TLS 1.0 and 1.1 are switched off on common platforms, read 8 Dec 2026"><table>
+<thead><tr><th scope="col">Platform</th><th scope="col">Setting that removes TLS 1.0 and 1.1</th><th scope="col">TLS 1.3 for post-quantum</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td>NGINX</td><td><code>ssl_protocols TLSv1.2 TLSv1.3;</code> in the <code>http</code> or <code>server</code> block (the documented default)</td><td>Keep <code>TLSv1.3</code> in the list; the group list is <code>ssl_ecdh_curve</code>, see the <a href="/guides/servers/nginx/">NGINX guide</a></td><td>Tested 8 Dec 2026, nginx 1.31.10 with OpenSSL 3.5.9</td></tr>
+<tr><td>AWS Application Load Balancer</td><td>A TLS 1.2-and-up security policy on each HTTPS listener, such as <code>ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09</code></td><td>That policy has TLS 1.3 with the hybrid group in our lab; a listener with no <code>ssl_policy</code> got <code>ELBSecurityPolicy-2016-08</code> (TLS 1.0 and 1.1 on, no TLS 1.3). See the <a href="/guides/aws/application-load-balancer/">ALB guide</a></td><td>Tested in AWS 6 Dec 2026</td></tr>
+<tr><td>Amazon CloudFront</td><td>Viewer security policy <code>TLSv1.2_2018</code> or any later TLSv1.2 policy, or <code>TLSv1.3_2025</code> (which also drops TLS 1.2)</td><td>AWS says its post-quantum key exchange (X25519MLKEM768, SecP256r1MLKEM768) works only with TLS 1.3; every policy in its table lists TLS 1.3</td><td>From AWS docs, untested</td></tr>
+<tr><td>Cloudflare</td><td>SSL/TLS, Edge Certificates, Minimum TLS Version set to 1.2 (API setting <code>min_tls_version</code>)</td><td>Keep TLS 1.3 enabled for the zone (the Cloudflare page says 1.3 connects “if enabled”)</td><td>From Cloudflare docs, untested</td></tr>
+<tr><td>Windows Server (Schannel, IIS)</td><td>Registry keys under <code>SCHANNEL\Protocols</code> per version, client and server; see Microsoft’s TLS registry settings page</td><td>Not covered here</td><td>Not covered here; follow Microsoft’s doc</td></tr>
+</tbody></table></div>
+<p>An origin behind a CDN is a separate host with its own settings. Turning off TLS 1.0 at the edge changes nothing on the hop behind it; the <a href="/guides/hosting/cdn-to-origin/">CDN-to-origin guide</a> covers that hop.</p></section>
+
+<section id="verify"><h2>Check a real host</h2>
+<p>From a machine with OpenSSL 3.5, run <code>versions</code> against each public host your customers call: website, API, login, app, file transfer over HTTPS. You want <code>refused</code> on <code>-tls1</code> and <code>-tls1_1</code> and <code>accepted</code> on <code>-tls1_3</code>. Then run one default handshake (<code>openssl s_client -connect host:443 -servername host</code>) and look for <code>Negotiated TLS1.3 group: X25519MLKEM768</code>.</p>
+<p>A host that refuses TLS 1.3 can’t offer the hybrid group whatever else you change. For what the group lines mean, see <a href="/guides/servers/x25519mlkem768/">the X25519MLKEM768 guide</a>; for a loop over a list of hosts, see the <a href="/guides/endpoints/api-and-login/">APIs and login pages</a> guide.</p></section>
+
+<section id="what-breaks"><h2>What can break, and how to find out first</h2>
+<p>The callers most likely to break are machines, not people: a partner’s integration on an old runtime, a payment terminal, an embedded device, a monitoring probe, a script on an unpatched server. These don’t complain in public; they just stop connecting.</p>
+<p>Find them before the change. Log the TLS version of every request for a week or two, then look at who used 1.0 or 1.1. On NGINX, <code>$ssl_protocol</code> gives the version and <code>$ssl_curve</code> the key-exchange group (OpenSSL 3.0 or newer). In our lab this log format recorded each of three test clients correctly:</p>
+<ul class="ticks"><li><code>log_format tls &#x27;$remote_addr [$time_local] &quot;$request&quot; $status $ssl_protocol $ssl_curve&#x27;;</code></li><li><code>... &quot;GET / HTTP/1.0&quot; 200 TLSv1.3 X25519MLKEM768</code> for a default OpenSSL 3.5 client</li><li><code>... &quot;GET / HTTP/1.0&quot; 200 TLSv1.3 X25519</code> for a client offering only classical X25519</li><li><code>... &quot;GET / HTTP/1.0&quot; 200 TLSv1.2 X25519</code> for a client held to TLS 1.2</li></ul>
+<p>The same log tells you how much of your traffic already uses the hybrid group, which is useful evidence on its own. Load balancers and CDNs have their own access logs; check whether yours record the TLS version before you rely on them.</p>
+<p>If a known partner still needs TLS 1.1, give them a date, not an exception that never ends. The ALB guide has the rollback for a listener; on NGINX, keep the old config file and reload it.</p></section>
+
+<section id="study"><h2>How common it is (our study)</h2>
+<p>Old versions are a minority, but not rare. We checked B2B software suppliers from the outside with normal TLS handshakes, the same kind of TLS 1.0 and 1.1 attempt as the check above. A supplier counts here if any website, API, login, app or other public endpoint we found completed a TLS 1.0 or 1.1 handshake. One old endpoint is enough to show up in a customer’s scan.</p>
+<div class="fig"><p class="big"><span>21</span> of 110 suppliers accepted TLS 1.0 or 1.1 on at least one public endpoint</p>
+<p>Counted by company: any public endpoint we could see.</p>
+<p class="cap">Passive public check, study rounds 1 and 2, December 2026. 110 B2B software suppliers: 49 UK, 42 US, 9 Canada and 10 elsewhere. Counted by company; not claimed to be representative. “Classical only” means our test saw no post-quantum key exchange on that endpoint. It is not a rating of its overall security.</p></div></section>
+
+<section id="evidence"><h2>Keep before-and-after evidence</h2>
+<p>Run the <code>versions</code> check against each public host before and after the change, and keep both outputs with the date. Add one handshake with default settings that shows <code>Negotiated TLS1.3 group: X25519MLKEM768</code> if the host offers it. That is the record a customer review asks for. The <a href="/guides/compliance/supplier-questionnaire/">supplier questionnaire guide</a> shows how to mark it as tested rather than declared, and <a href="/guides/compliance/board-questions/">the board questions guide</a> shows how to read the lines for a non-technical audience.</p>
+<p>Re-run it after platform changes. A new listener, a new CloudFront distribution or a copied server block can bring old defaults back. Keep the results with your <a href="/guides/compliance/cryptographic-inventory/">cryptographic inventory</a>, one line per host. For the federal TLS 1.3 date your federal customers may quote, see <a href="/guides/compliance/nist-ir-8547/">the NIST IR 8547 guide</a>.</p></section>
+
+<section id="pitfalls"><h2>Common pitfalls</h2>
+<div class="pit">
+<div><b>“No protocols available” is your client, not the server</b><span>OpenSSL 3.5 won’t send a TLS 1.0 or 1.1 hello at its default security level. Without <code>-cipher &#x27;DEFAULT:@SECLEVEL=0&#x27;</code> the test always looks like a refusal, even against a server that accepts TLS 1.0. Our lab showed both outcomes against the same server.</span></div>
+<div><b>Turning off TLS 1.0 doesn’t add TLS 1.3</b><span>A host can refuse TLS 1.0 and still stop at TLS 1.2, with no post-quantum key exchange. Check <code>-tls1_3</code> as well. Our ALB lab showed the reverse too: the 2016-08 policy accepted TLS 1.0 and had no TLS 1.3 at all.</span></div>
+<div><b>The edge isn’t the origin</b><span>A CDN or load balancer setting covers the public handshake only. The server behind it keeps its own <code>ssl_protocols</code> and its own library. Test it from a machine you control.</span></div>
+<div><b>One server block can follow another</b><span>NGINX can take <code>ssl_protocols</code> from the default server for an address. Test every host name, not one.</span></div>
+<div><b>Old client libraries on your side</b><span>The same applies to your outbound calls. An app on an old runtime may still offer TLS 1.0, or stop at TLS 1.2. The <a href="/guides/servers/outbound-clients/">outbound clients guide</a> covers what each runtime offers.</span></div>
+</div></section>
+
+<section id="scope"><h2>What turning off old versions changes, and what it doesn’t</h2>
+<div class="scope"><p><b>It protects</b> your endpoints from being reached over TLS versions that RFC 8996 says must not be used, and it removes a common finding from customer reviews. It does not add post-quantum key exchange by itself; that needs TLS 1.3 with a hybrid group.</p>
+<ul><li>Hybrid key exchange in TLS 1.3 protects the confidentiality of traffic in transit against someone who records it now and decrypts it later. Certificates and server authentication stay classical until ML-DSA certificates are in use.</li><li>TLS 1.3 with only classical groups, such as X25519, is not post-quantum. The group decides, not the version alone.</li><li>Our free scorecard is passive: it checks public HTTPS endpoints with normal handshakes and reports the versions they accept. It doesn’t test origins, internal systems or SSH.</li><li>Our outputs come from NGINX test servers on our own laptop. We didn’t test CloudFront, Cloudflare, Windows or real old clients; those rows come from vendor docs.</li><li>No UK regulation requires post-quantum cryptography today.</li></ul></div></section>
+
+<section id="sources"><h2>Sources</h2>
+<ul class="src"><li><a href="https://www.rfc-editor.org/rfc/rfc8996.html">RFC 8996: Deprecating TLS 1.0 and TLS 1.1 (BCP 195)</a><span>Mar 2021</span></li><li><a href="https://www.rfc-editor.org/rfc/rfc8446.html">RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3</a><span>Aug 2018</span></li><li><a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3</a><span>Aug 2026</span></li><li><a href="https://www.ncsc.gov.uk/blogs/post-quantum-updates-to-our-tls-guidance">NCSC blog: Post-quantum updates to our TLS guidance</a><span>15 Oct 2026</span></li><li><a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html">nginx.org: Module ngx_http_ssl_module (ssl_protocols, $ssl_protocol, $ssl_curve)</a><span>accessed 8 Dec 2026</span></li><li><a href="https://raw.githubusercontent.com/openssl/openssl/openssl-3.5/doc/man3/SSL_CTX_set_security_level.pod">OpenSSL 3.5 manual: SSL_CTX_set_security_level (source file, openssl-3.5 branch)</a><span>accessed 8 Dec 2026</span></li><li><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html">Amazon CloudFront Developer Guide: Supported protocols and ciphers between viewers and CloudFront</a><span>accessed 8 Dec 2026</span></li><li><a href="https://developers.cloudflare.com/ssl/edge-certificates/additional-options/minimum-tls/">Cloudflare docs: Minimum TLS Version</a><span>updated 14 Aug 2026</span></li><li><a href="https://learn.microsoft.com/en-us/windows-server/security/tls/tls-registry-settings">Microsoft Learn: Transport Layer Security (TLS) registry settings</a><span>updated 18 Apr 2025</span></li><li><a href="https://solidquantum.io/study.html">SolidQuantum study, rounds 1 and 2</a><span>Dec 2026</span></li></ul></section>
+<section class="end dark" id="scorecard"><h2>Check yours</h2>
+<p>Get a free scorecard of your public endpoints within 48 hours. It shows which endpoints offered post-quantum key exchange and which didn’t.</p>
+<a class="btn" href="https://solidquantum.io/#start">Get your free scorecard</a></section>
+<div class="rel"><a href="/guides/aws/application-load-balancer/"><b>Application Load Balancer</b><small>Without ssl_policy, Terraform listeners get no TLS 1.3. The policy to set, with tested Terraform.</small></a><a href="/guides/servers/nginx/"><b>NGINX</b><small>One directive and an OpenSSL 3.5 build. In our lab the <code>nginx:alpine</code> image negotiated it with no config change; an OpenSSL 3.3.3 build failed <code>nginx -t</code>.</small></a><a href="/guides/servers/x25519mlkem768/"><b>X25519MLKEM768, explained</b><small>What the group name means, what it protects, and a two-minute check with OpenSSL 3.5.</small></a><a href="/guides/compliance/supplier-questionnaire/"><b>Answering a supplier questionnaire</b><small>What to answer, what evidence to attach, and how to say “not yet” with a date.</small></a></div>
+</article></div>
+</main>
+<footer><div class="wrap"><p>SolidQuantum, a trading division of SOLID COMPUTING Ltd (07795981), London.</p>
+<p>Passive public checks only. Hybrid key exchange protects data in transit; certificates stay classical.</p></div></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
