@@ -396,6 +396,11 @@ input[aria-invalid="true"]{border-color:var(--off)}
 .film-play-label b{margin-left:6px;font-family:var(--mono);font-weight:400;font-size:13px;color:var(--on-lit)}
 .film-play:hover .film-play-icon,.film-play:focus-visible .film-play-icon{transform:scale(1.07)}
 .film.playing .film-play{display:none}
+.film-cc{position:absolute;top:12px;right:12px;display:none;min-width:44px;min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.7);border-radius:8px;
+  background:rgba(15,36,44,.7);color:#fff;font:700 14px/1 var(--sans);letter-spacing:.04em;cursor:pointer}
+.film.playing .film-cc{display:block}
+.film-cc[aria-pressed="true"]{background:var(--on-lit);border-color:var(--on-lit);color:var(--ink)}
+.film-cc:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .film-tx{margin-top:14px;font-size:15px;color:var(--soft)}
 .film-tx summary{cursor:pointer;color:var(--ink);font-weight:500}
 .film-tx p{margin-top:10px;max-width:46em}
@@ -586,12 +591,13 @@ input[aria-invalid="true"]{border-color:var(--off)}
           poster="film/solidquantum-intro-16x9.webp?v=3" aria-label="SolidQuantum intro film, 43 seconds"
           data-src="film/solidquantum-intro-16x9.mp4?v=3" data-src-phone="film/solidquantum-intro-9x16.mp4?v=3"
           data-poster-phone="film/solidquantum-intro-9x16.webp?v=3">
-          <track kind="captions" srclang="en-GB" label="English" src="film/solidquantum-intro.en.vtt?v=3" default>
+          <track kind="captions" srclang="en-GB" label="English" src="film/solidquantum-intro.en.vtt?v=3">
         </video>
         <button class="film-play" type="button" aria-controls="film-video">
           <span class="film-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
           <span class="film-play-label">Play film <b>0:43</b></span>
         </button>
+        <button class="film-cc" type="button" aria-pressed="false" aria-label="Captions" title="Captions">CC</button>
       </div>
       <details class="film-tx">
         <summary>Read the transcript</summary>
@@ -1283,6 +1289,18 @@ input[aria-invalid="true"]{border-color:var(--off)}
     v.src = phone ? v.dataset.srcPhone : v.dataset.src;
     v.controls = true; fig.classList.add('playing'); v.play(); v.focus();
   });
+  /* Captions start off; the CC button turns them on and off. */
+  var cc = fig.querySelector('.film-cc'), track = v.textTracks && v.textTracks[0];
+  if (cc && track) {
+    track.mode = 'disabled';
+    cc.addEventListener('click', function () {
+      var on = cc.getAttribute('aria-pressed') !== 'true';
+      track.mode = on ? 'showing' : 'disabled'; cc.setAttribute('aria-pressed', String(on));
+    });
+    if (v.textTracks.addEventListener) v.textTracks.addEventListener('change', function () {
+      cc.setAttribute('aria-pressed', String(track.mode === 'showing'));
+    });
+  } else if (cc) { cc.remove(); }
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d92461c94ab74ca6be7d4b47e24dadaa"}'></script><!-- End Cloudflare Web Analytics -->
