@@ -361,9 +361,16 @@ input[aria-invalid="true"]{border-color:var(--off)}
 .start .btn:disabled{opacity:.7;cursor:progress}
 .start .btn[hidden]{display:none}
 .dom{position:relative}
-.dom img{position:absolute;left:12px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:5px;object-fit:contain;background:#fff;display:none}
-.dom.has-logo img{display:block}
+.dom > img{position:absolute;left:12px;top:26px;width:28px;height:28px;margin-top:-14px;border-radius:5px;object-fit:contain;background:#fff;display:none}
+.dom.has-logo > img{display:block}
 .dom.has-logo input{padding-left:50px}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:4px;list-style:none;background:#fff;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.4);max-height:330px;overflow:auto}
+.sugg[hidden]{display:none}
+.sugg li{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:4px;cursor:pointer;color:var(--ink)}
+.sugg li:hover,.sugg li[aria-selected="true"]{background:#DDEFE7}
+.sugg img{flex:none;width:26px;height:26px;border-radius:4px;object-fit:contain;background:#fff}
+.sugg .nm{min-width:0;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg .dm{margin-left:auto;flex:none;font:400 12.5px var(--mono);font-stretch:85%;color:var(--soft)}
 .start .btn{justify-self:start}
 @media (max-width:480px){.start .btn{justify-self:stretch}}
 #sent{display:none;padding:14px 16px;border-left:4px double var(--on-lit);background:var(--ink-2);font-size:16px;color:#fff}
@@ -873,8 +880,10 @@ input[aria-invalid="true"]{border-color:var(--off)}
         <label for="f-domain">Your company's domain</label>
         <div class="dom" id="dom-wrap">
           <img id="f-logo" alt="" width="28" height="28" referrerpolicy="no-referrer">
-          <input id="f-domain" name="domain" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourcompany.com" aria-describedby="e-domain" required>
+          <input id="f-domain" name="domain" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourcompany.com, or type its name" aria-describedby="e-domain" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dom-list" required>
+          <ul class="sugg" id="dom-list" role="listbox" aria-label="Matching companies" hidden></ul>
         </div>
+        <p class="vh" id="dom-status" role="status"></p>
         <p class="err" id="e-domain">Enter a domain, like yourcompany.com.</p>
         <p class="err" id="e-free">That's an email provider, not a company. Enter your company's own domain, and your work email at it.</p>
         <p class="err" id="e-nodns">We couldn't find that domain. Check the spelling.</p>
@@ -992,7 +1001,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
     document.getElementById('f-need').selectedIndex = Number(a.dataset.need);
   }));
 
-  // Scorecard request: validate, then open a prefilled email
+  // Scorecard request: validate, then post to form.solidquantum.io
   const form = document.getElementById('req');
   const fields = {
     domain: [document.getElementById('f-domain'), document.getElementById('e-domain'),
@@ -1017,6 +1026,82 @@ input[aria-invalid="true"]{border-color:var(--off)}
     logoTimer = setTimeout(() => {
       logo.src = `https://img.logo.dev/${encodeURIComponent(d)}?token=${LOGO_TOKEN}&size=64&format=png&fallback=404`;
     }, 400);
+  });
+
+  // Company-name suggestions: typing a name (no dot yet) asks form.solidquantum.io/search, which asks
+  // logo.dev's Brand Search with our secret key. Picking one fills in its domain. Only on solidquantum.io:
+  // the endpoint refuses other origins.
+  const domIn = fields.domain[0];
+  const list = document.getElementById('dom-list');
+  const domStatus = document.getElementById('dom-status');
+  const canSearch = /^(www\.)?solidquantum\.io$/.test(location.hostname);
+  let results = [], active = -1, searchTimer, searchCtl;
+  const closeList = () => {
+    list.hidden = true; list.replaceChildren(); results = []; active = -1;
+    domIn.setAttribute('aria-expanded', 'false'); domIn.removeAttribute('aria-activedescendant');
+  };
+  const setActive = i => {
+    active = i;
+    [...list.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === i)));
+    if (i >= 0) { domIn.setAttribute('aria-activedescendant', list.children[i].id); list.children[i].scrollIntoView({ block: 'nearest' }); }
+    else domIn.removeAttribute('aria-activedescendant');
+  };
+  const pick = i => {
+    const c = results[i]; if (!c) return;
+    domIn.value = c.domain;
+    closeList();
+    domIn.dispatchEvent(new Event('input', { bubbles: true }));   // shows its logo and clears old errors
+    fields.email[0].focus();
+  };
+  const showList = items => {
+    results = items; active = -1; list.replaceChildren();
+    items.forEach((c, i) => {
+      const li = document.createElement('li');
+      li.id = 'dom-opt-' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+      const img = document.createElement('img');
+      img.alt = ''; img.width = 26; img.height = 26; img.referrerPolicy = 'no-referrer';
+      img.addEventListener('error', () => { img.style.visibility = 'hidden'; });
+      img.src = `https://img.logo.dev/${encodeURIComponent(c.domain)}?token=${LOGO_TOKEN}&size=52&format=png&fallback=404`;
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = c.name;
+      const dm = document.createElement('span'); dm.className = 'dm'; dm.textContent = c.domain;
+      li.append(img, nm, dm);
+      li.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the field
+      li.addEventListener('click', () => pick(i));
+      list.append(li);
+    });
+    const open = items.length > 0;
+    list.hidden = !open;
+    domIn.setAttribute('aria-expanded', String(open));
+    domStatus.textContent = open ? `${items.length} matching ${items.length === 1 ? 'company' : 'companies'}. Use the arrow keys to choose.` : '';
+  };
+  domIn.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    if (searchCtl) searchCtl.abort();
+    const q = domIn.value.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!canSearch || q.includes('.') || q.includes('/') || q.length < 2 || q.length > 50) { closeList(); return; }
+    searchTimer = setTimeout(async () => {
+      searchCtl = new AbortController();
+      try {
+        const r = await fetch('https://form.solidquantum.io/search?q=' + encodeURIComponent(q),
+                              { credentials: 'omit', signal: searchCtl.signal });
+        const j = await r.json();
+        // typed on since, or left the field: don't reopen the list
+        if (document.activeElement !== domIn || domIn.value.trim().toLowerCase().replace(/\s+/g, ' ') !== q) return;
+        showList(Array.isArray(j.results) ? j.results.filter(c => !isFree(c.domain)) : []);
+      } catch { /* no suggestions: they can still type the domain */ }
+    }, 250);
+  });
+  domIn.addEventListener('keydown', e => {
+    if (list.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((active + 1) % results.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active <= 0 ? results.length - 1 : active - 1); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(active); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeList(); }
+  });
+  domIn.addEventListener('blur', () => {
+    clearTimeout(searchTimer);
+    if (searchCtl) searchCtl.abort();
+    setTimeout(closeList, 150);
   });
 
   // The email must be at the domain we scan (or a subdomain of it, or it a subdomain of the email's)
