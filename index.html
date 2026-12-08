@@ -717,12 +717,13 @@ input[aria-invalid="true"]{border-color:var(--off)}
       <h2 id="why-h">Your customers have started asking.</h2>
       <p class="intro">Banks, government buyers and other large customers are adding post-quantum questions to supplier questionnaires.</p>
       <p class="intro">If nobody has asked yet, the risk is still yours: long-lived data recorded now could be read later.</p>
-      <p class="aside">Like the UK's NCSC, we recommend a measured approach: no UK regulation requires post-quantum encryption today.</p>
+      <p class="aside">No UK regulation requires post-quantum encryption today. On 2 December 2026 the NCSC advised urgent action for organisations with high-value data or critical systems, and a measured approach for most others. We think suppliers that handle bank or health data belong in the first group.</p>
     </div>
     <ol class="dates">
-      <li><b>Nov&ndash;Dec 2026</b><span>UK financial regulators ask firms to check key suppliers; the NSA and CISA publish vendor questions. On 2 Dec the NSA says to immediately accelerate the move.</span></li>
+      <li><b>Nov 2026</b><span>UK financial regulators ask firms to check key suppliers; the NSA and CISA publish vendor questions.</span></li>
+      <li><b>2&ndash;5 Dec 2026</b><span>While testing unreleased AI models, researchers at Anthropic and OpenAI found weaknesses in some of the cryptography that protects the internet. No algorithm is named and US agencies see no immediate, widespread threat. NIST's post-quantum standards aren't affected. Both firms plan to move their own systems in the first half of 2027. <small>Sources: <a style="color:inherit" href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic and OpenAI, 5 Dec</a>; <a style="color:inherit" href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">ONCD, NSA and CISA, 2 Dec</a>; <a style="color:inherit" href="https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography">NCSC, 2 Dec</a>.</small></span></li>
       <li><b>2030 and 2035</b><span>NIST deprecates RSA and elliptic-curve cryptography from 2030 and disallows them after 2035.</span></li>
-      <li><b>2031 and 2035</b><span>The UK's NCSC and Canada's Cyber Centre expect top-priority systems moved by end 2031, the rest by 2035.</span></li>
+      <li><b>2031 and 2035</b><span>The NCSC wants the highest-priority work done by 1 January 2031 and everything by 2035. Canada's Cyber Centre sets the end of 2031 for high-priority systems.</span></li>
     </ol>
   </div>
 </section>
@@ -840,6 +841,10 @@ input[aria-invalid="true"]{border-color:var(--off)}
     <div class="qa">
       <details open><summary>Isn't this already switched on?<i class="pm" aria-hidden="true"></i></summary>
         <p>For browsers reaching a major CDN, usually yes. API Gateway defaults, Terraform-built load balancers and your own servers often aren't.</p></details>
+      <details><summary>What changed in December 2026?<i class="pm" aria-hidden="true"></i></summary>
+        <p>Anthropic and OpenAI said that, while testing unreleased AI models, their researchers had found weaknesses in some of the cryptography that protects the internet. No algorithm was named, NIST's post-quantum standards aren't affected, and US agencies see no immediate, widespread threat. The UK's NCSC advises organisations with high-value data or critical systems to work to its post-quantum timelines.</p></details>
+      <details><summary>Do you protect us against AI attacks?<i class="pm" aria-hidden="true"></i></summary>
+        <p>No. Phishing, stolen passwords and software flaws are a different job and we don't sell it. We check and fix the encryption on your connections.</p></details>
       <details><summary>What exactly does your scan do?<i class="pm" aria-hidden="true"></i></summary>
         <p>Only what a browser does: normal handshakes on port 443, public certificates, DNS and public pages. No port scans, attack tools or sign-ins. Anything deeper needs your written go-ahead.</p></details>
       <details><summary>Does this make us compliant?<i class="pm" aria-hidden="true"></i></summary>
@@ -849,7 +854,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
       <details><summary>Do you need access to our systems?<i class="pm" aria-hidden="true"></i></summary>
         <p>Not for the scorecard or Watch. For a Readiness Pack your team runs our tool inside your network; for fixes, your team reviews and applies our pull requests.</p></details>
       <details><summary>Is RSA broken?<i class="pm" aria-hidden="true"></i></summary>
-        <p>No. There's no public break of RSA or elliptic-curve cryptography; the risk is traffic recorded now and decrypted later.</p></details>
+        <p>Not publicly. Nobody has published a break of RSA or elliptic-curve cryptography, and December's statements name no algorithm. The known risk is still traffic recorded now and decrypted later.</p></details>
     </div>
   </div>
 </section>
