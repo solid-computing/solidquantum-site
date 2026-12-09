@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Post-quantum key exchange at B2B software suppliers: Rounds 1 and 2, December 2026 | SolidQuantum</title>
-<meta name="description" content="Rounds 1 and 2 of our passive study of 110 B2B software suppliers (49 UK, 42 US, 9 Canada, 10 elsewhere): websites mostly use post-quantum encryption; the APIs and login pages behind them often don't.">
+<title>Post-quantum key exchange at B2B software suppliers: Rounds 1 to 3, December 2026 | SolidQuantum</title>
+<meta name="description" content="Rounds 1 to 3 of our passive study of 200 B2B software suppliers (94 UK, 63 US, 14 Canada, 29 elsewhere): websites mostly use post-quantum key exchange; the APIs and login pages behind them often don't.">
 <meta name="theme-color" content="#0F242C">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Post-quantum key exchange at B2B software suppliers: Rounds 1 and 2, December 2026">
-<meta property="og:description" content="A passive check of 110 B2B software suppliers (49 UK, 42 US, 9 Canada, 10 elsewhere): websites mostly use post-quantum key exchange; the API, login and app endpoints behind them often don&#39;t.">
+<meta property="og:title" content="Post-quantum key exchange at B2B software suppliers: Rounds 1 to 3, December 2026">
+<meta property="og:description" content="A passive check of 200 B2B software suppliers (94 UK, 63 US, 14 Canada, 29 elsewhere): websites mostly use post-quantum key exchange; the API, login and app endpoints behind them often don&#39;t.">
 <meta property="og:url" content="https://solidquantum.io/study.html">
 <meta property="og:image" content="https://solidquantum.io/og.png">
 <meta property="og:image:width" content="1200">
@@ -18,8 +18,8 @@
 <meta name="twitter:image" content="https://solidquantum.io/og.png">
 <meta property="og:site_name" content="SolidQuantum">
 <meta property="og:image:type" content="image/png">
-<meta name="twitter:title" content="Post-quantum key exchange at B2B software suppliers: Rounds 1 and 2, December 2026">
-<meta name="twitter:description" content="A passive check of 110 B2B software suppliers (49 UK, 42 US, 9 Canada, 10 elsewhere): websites mostly use post-quantum key exchange; the API, login and app endpoints behind them often don&#39;t.">
+<meta name="twitter:title" content="Post-quantum key exchange at B2B software suppliers: Rounds 1 to 3, December 2026">
+<meta name="twitter:description" content="A passive check of 200 B2B software suppliers (94 UK, 63 US, 14 Canada, 29 elsewhere): websites mostly use post-quantum key exchange; the API, login and app endpoints behind them often don&#39;t.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -354,29 +354,54 @@ input[aria-invalid="true"]{border-color:var(--off)}
 /* study:css */
 .proof{background:var(--ink);color:#fff;border-top:1px solid var(--ink-line)}
 .proof .wrap{padding-block:clamp(28px,4vw,44px)}
-.proof-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
-@media (min-width:760px){.proof-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}}
-.stat b{display:block;font:800 clamp(38px,4.6vw,56px)/1 var(--sans);font-stretch:112%;letter-spacing:-.03em}
+.proof-h{font:700 clamp(19px,1.9vw,23px)/1.25 var(--sans);font-stretch:108%;letter-spacing:-.01em;color:#fff;max-width:34em}
+.proof-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:38px;margin-top:26px}
+.stat{margin:0;display:flex;flex-direction:column;min-width:0}
+@media (min-width:760px){
+.proof-grid{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px;row-gap:0}
+.stat{display:grid;grid-row:span 5;grid-template-rows:subgrid;align-content:start}
+.stat > *{align-self:start}
+.stat > b{align-self:end}
+}
+.stat b{display:block;font:800 clamp(38px,4.6vw,56px)/1 var(--sans);font-stretch:112%;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stat b.warn{color:#F0A92B}
-.stat > span{display:block;margin-top:8px;font-size:15.5px;line-height:1.45;color:var(--mist);max-width:24em}
+.stat b.ok{color:var(--on-lit)}
+.stat .what{margin-top:10px;font-size:16.5px;line-height:1.4;color:#fff;font-weight:500;max-width:22em}
+.stat .notes{margin-top:12px}
+.stat .key{margin-top:0}
+.stat .so{margin-top:10px;font-size:14.5px;line-height:1.45;color:#fff;font-weight:600;max-width:24em}
+.stat .cap{font-size:13.5px;line-height:1.45;color:var(--mist);max-width:24em}
+.stat .more-s{margin-top:12px;font-size:13.5px;font-weight:600;color:#fff;text-underline-offset:3px;justify-self:start;width:max-content}
+.units{margin-top:16px;width:100%;max-width:300px;height:auto;display:block}
+.units rect{fill:none;stroke:#5A7C86;stroke-width:1}
+.units rect.hit{fill:#F0A92B;stroke:#F0A92B}
+.key{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--mist);max-width:24em}
+.key i{flex:none;width:10px;height:10px;margin-top:4px;background:#F0A92B}
+.cmp{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px;max-width:320px}
+.cmp li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;font-size:13.5px;line-height:1.3;color:var(--mist)}
+.cmp li b{font:600 13.5px var(--sans);letter-spacing:0;color:#fff;white-space:nowrap}
+.cmp .tr{grid-column:1/-1;height:8px;border-radius:4px;background:#24414B;overflow:hidden}
+.cmp .tr i{display:block;height:100%;border-radius:4px;background:var(--on-lit)}
+.cmp .tr i.low{background:#F0A92B}
 .proof-src{margin-top:24px;padding-top:16px;border-top:1px solid var(--ink-line);font-size:13.5px;color:var(--mist);max-width:60em}
 .proof-src a{color:#fff;font-weight:600;text-underline-offset:3px}
 .bars{border-top:2px solid var(--ink)}
-.bar-row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) 5.6rem;gap:6px 16px;align-items:center;padding:15px 0;border-bottom:1px solid var(--rule)}
+.bar-row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) 6.6rem;gap:6px 16px;align-items:center;padding:15px 0;border-bottom:1px solid var(--rule)}
 .bar-row h3{font:600 16.5px/1.3 var(--sans);font-stretch:100%;letter-spacing:0}
 .track{height:14px;border-radius:7px;background:#E1E5DE;overflow:hidden}
 .fill{height:100%;border-radius:7px;background:#0B6B56}
 .fill.low{background:#C27500}
 .bar-row .pc{font:700 16px var(--sans);text-align:right;white-space:nowrap}
-.bar-row .pc small{display:block;font:400 12.5px var(--sans);color:var(--soft)}
+.bar-row .pc small{display:block;white-space:normal;font:400 12.5px var(--sans);color:var(--soft)}
 .bar-note{margin-top:14px;font-size:14px;color:var(--soft);max-width:44em}
 .found-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
 @media (min-width:900px){.found-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .chips > span{font-size:14px;font-weight:600;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--sheet)}
 .found .more,.study .more{display:inline-block;margin-top:24px;font-weight:600;text-underline-offset:3px}
-@media (max-width:560px){.bar-row{grid-template-columns:minmax(0,1fr) 5.6rem}.bar-row .track{grid-column:1/-1;grid-row:2}}
-.study h1{font-weight:800;font-size:clamp(32px,4.6vw,56px);line-height:1.02;letter-spacing:-.035em;max-width:20ch}
+@media (max-width:560px){.bar-row{grid-template-columns:minmax(0,1fr) 6.6rem}.bar-row .track{grid-column:1/-1;grid-row:2}}
+.study .kicker{margin-bottom:14px;font:500 13px/1.4 var(--mono);font-stretch:75%;letter-spacing:.02em;color:var(--on-lit)}
+.study h1{font-weight:800;font-size:clamp(30px,4.2vw,50px);line-height:1.04;letter-spacing:-.035em;max-width:24ch}
 .study .lede{margin-top:18px;font-size:clamp(18px,1.6vw,21px);line-height:1.5;max-width:38em;color:var(--mist)}
 .kf{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:8px}
 @media (min-width:760px){.kf{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -419,38 +444,39 @@ input[aria-invalid="true"]{border-color:var(--off)}
 <main id="top" class="study">
 <section class="hero dark" style="padding-block:clamp(40px,6vw,80px)">
   <div class="wrap">
-    <h1>Post-quantum key exchange at B2B software suppliers</h1>
-    <p class="lede">Rounds 1 and 2, December 2026. A passive check of 110 B2B software suppliers (49 UK, 42 US, 9 Canada, 10 elsewhere) that hold long-lived sensitive data. Websites mostly use post-quantum encryption now. The API, login and app endpoints behind them often don't.</p>
+    <p class="kicker">Post-quantum key exchange at B2B software suppliers</p>
+    <h1>Half of 164 B2B suppliers had an API, login or app endpoint without post-quantum key exchange</h1>
+    <p class="lede">Rounds 1 to 3, December 2026. A passive check of 200 B2B software suppliers (94 UK, 63 US, 14 Canada, 29 elsewhere) that hold long-lived sensitive data. Websites mostly use post-quantum key exchange now. The API, login and app endpoints behind them often don't.</p>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
     <div class="kf">
-      <div><b class="warn">42 of 87</b><p>suppliers with visible API, login or app endpoints had at least one that didn't negotiate post-quantum key exchange.</p><small>48.3%, 95% CI 38.1–58.6%</small></div>
-      <div><b>91 of 110</b><p>main websites did negotiate it in our test, mostly thanks to their hosting platform.</p><small>82.7%, 95% CI 74.6–88.7%</small></div>
-      <div><b class="warn">32 of 87</b><p>had a post-quantum website but an API, login or app endpoint without it. The website is a poor guide to the rest.</p><small>36.8%, 95% CI 27.4–47.3%</small></div>
+      <div id="websites"><b>169 of 200</b><p>main websites did negotiate it in our test, often thanks to their hosting platform.</p><small>84.5% (95% confidence interval 78.8 to 88.9%)</small></div>
+      <div id="any-gap"><b class="warn">84 of 164</b><p>suppliers with visible API, login or app endpoints had at least one that didn't negotiate post-quantum key exchange.</p><small>51.2% (95% confidence interval 43.6 to 58.8%)</small></div>
+      <div id="gap"><b class="warn">69 of 164</b><p>of the same suppliers had a post-quantum website but an API, login or app endpoint without it.</p><small>42.1% (95% confidence interval 34.8 to 49.7%)</small></div>
     </div>
-    <p class="bar-note">Counted by supplier, from a passive check of 110 companies. A small sample, not claimed to be representative. Post-quantum key exchange protects data in transit only.</p>
-    <p class="bar-note">Also: 21 of 110 suppliers (19.1%, 95% CI 12.8–27.4%) accepted TLS 1.0 or 1.1 on at least one website, product or other endpoint in our test. We know of no published baseline to compare this with.</p>
+    <p class="bar-note">Counted by supplier, from a passive check of 200 suppliers. A small sample that doesn't represent all suppliers. Post-quantum key exchange protects data in transit only.</p>
+    <p class="bar-note">Also: 43 of 200 suppliers (21.5% (95% confidence interval 16.4 to 27.7%)) accepted TLS 1.0 or 1.1 on at least one website, product or other endpoint in our test. We know of no published baseline to compare this with.</p>
   </div>
 </section>
 
-<section class="sec sec-band">
+<section class="sec sec-band" id="hosting">
   <div class="wrap found-grid">
     <div class="prose">
-      <h2>Hosting made the biggest difference</h2>
-      <p>Every API, login and app endpoint we found behind a managed edge or web platform negotiated post-quantum key exchange (Akamai, Amazon CloudFront, Azure App Service, Azure Front Door, Cloudflare, HubSpot, Vercel, Webflow): those platforms switch it on for you. Endpoints run directly on servers, on AWS (EC2, load balancers, API Gateway) or a company's own hosting, mostly didn't: 18 of 107.</p>
-      <p>We didn't test why directly run endpoints lag. Load balancer security policies and API Gateway settings are the likely place to look: AWS's code-based tools default to an older load balancer policy unless you set one.</p>
+      <h2>Hosting decided the result</h2>
+      <p>All but one of the 403 API, login and app endpoints we found behind a managed edge or web platform (Akamai, Amazon CloudFront, Azure App Service, Azure Front Door, Cloudflare, Fastly, GitHub Pages, Heroku, HubSpot, Netlify, Vercel, WP Engine, Webflow, Zendesk) negotiated post-quantum key exchange: those platforms switch it on for you. The one exception only offered TLS 1.2. Endpoints run directly on AWS (EC2, load balancers, API Gateway) or on a company's own servers mostly didn't: 39 of 213.</p>
+      <p>We didn't test why endpoints teams run themselves lag. Load balancer security policies and API Gateway settings are the likely place to look: in our own lab (6 December 2026), a load balancer listener created with Terraform and no security policy set got an older AWS policy without TLS 1.3.</p>
     </div>
     <div>
       <div class="bars" role="list" aria-label="API, login and app endpoints that negotiated post-quantum key exchange, by hosting">
-        <div class="bar-row" role="listitem"><h3>Managed edge or web platform</h3><div class="track" aria-hidden="true"><div class="fill" style="width:100%"></div></div><span class="pc">100%<small>235 of 235 · 69 suppliers</small></span></div>
-        <div class="bar-row" role="listitem"><h3>Google Cloud or Azure</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:69%"></div></div><span class="pc">69%<small>29 of 42 · 13 suppliers</small></span></div>
-        <div class="bar-row" role="listitem"><h3>Run directly on AWS</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:19%"></div></div><span class="pc">19%<small>15 of 79 · 35 suppliers</small></span></div>
-        <div class="bar-row" role="listitem"><h3>Own or other servers</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:11%"></div></div><span class="pc">11%<small>3 of 28 · 16 suppliers</small></span></div>
+        <div class="bar-row" role="listitem"><h3>Managed edge or web platform</h3><div class="track" aria-hidden="true"><div class="fill" style="width:99.75%"></div></div><span class="pc">99.8%<small>402 of 403 · 129 suppliers</small></span></div>
+        <div class="bar-row" role="listitem"><h3>Google Cloud or Azure</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:67.19%"></div></div><span class="pc">67%<small>43 of 64 · 25 suppliers</small></span></div>
+        <div class="bar-row" role="listitem"><h3>Run directly on AWS</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:15.38%"></div></div><span class="pc">15%<small>24 of 156 · 68 suppliers</small></span></div>
+        <div class="bar-row" role="listitem"><h3>Own or other servers</h3><div class="track" aria-hidden="true"><div class="fill low" style="width:26.32%"></div></div><span class="pc">26%<small>15 of 57 · 35 suppliers</small></span></div>
       </div>
-      <p class="bar-note">Endpoint counts (384 API, login and app endpoints at 87 suppliers). Hosting attributed from providers' published IP ranges (Cloudflare, AWS, Fastly, Google) and DNS names. "Google Cloud or Azure" is shown apart because the setup there could be either managed or self-run. A supplier can appear in more than one row. Endpoints within one supplier aren't independent, so we give no intervals for these.</p>
+      <p class="bar-note">Endpoint counts (680 API, login and app endpoints at 164 suppliers). Hosting attributed from providers' published IP ranges (Cloudflare, AWS, Fastly, Google) and DNS names. "Google Cloud or Azure" is shown apart because the setup there could be either managed or self-run. A supplier can appear in more than one row. Endpoints within one supplier aren't independent, so we give no intervals for these.</p>
     </div>
   </div>
 </section>
@@ -460,8 +486,8 @@ input[aria-invalid="true"]{border-color:var(--off)}
     <h2>What this means if you're a supplier</h2>
     <ul>
       <li><strong>Don't judge by your website.</strong> Check every API, login and app endpoint, including ones your site's code calls.</li>
-      <li><strong>Look hardest at AWS.</strong> Check load balancer security policies and API Gateway settings first.</li>
-      <li><strong>Expect the question.</strong> UK financial regulators have asked firms to check their suppliers' quantum readiness (Nov 2026), and the NSA, CISA and Australia's cyber centre have published questions to ask vendors. Dated evidence of where you stand is a good answer to have ready.</li>
+      <li><strong>Look hardest at AWS:</strong> 24 of 156 endpoints run directly on AWS had it. Check load balancer security policies and API Gateway settings first.</li>
+      <li><strong>Expect the question.</strong> UK financial regulators have asked firms to check their suppliers' quantum readiness (Nov 2026), and the NSA, CISA and the Australian Cyber Security Centre have published questions to ask vendors. Dated evidence of where you stand is a good answer to have ready.</li>
     </ul>
     <p>Post-quantum key exchange protects data in transit against being recorded now and decrypted later. It doesn't change certificates or anything stored. No UK rule requires post-quantum key exchange today.</p>
     <a class="btn" href="index.html#start" style="margin-top:20px">Get your free scorecard</a>
@@ -471,9 +497,9 @@ input[aria-invalid="true"]{border-color:var(--off)}
 <section class="sec sec-band">
   <div class="wrap prose">
     <h2>How it compares with published data</h2>
-    <p>Our website figure is higher than F5 Labs' 54% for the top million sites (22 Sep 2026, a different method). These suppliers mostly host their marketing sites on managed platforms (Webflow, Framer, Vercel, HubSpot, WP Engine) that switch post-quantum on by default; the top million may include many older self-hosted sites.</p>
-    <p>Our figure for endpoints run directly on servers (18 of 107) is in the same range as Cloudflare's report that over 12% of the origin servers it connects to support post-quantum key exchange (8 Sep 2026). The groups differ, and ours is small.</p>
-    <p class="refs">Sources: <a href="https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web">F5 Labs, 2026 state of PQC on the web</a>; <a href="https://blog.cloudflare.com/automatic-key-exchange-for-origins/">Cloudflare, automatic key exchange for origins</a>.</p>
+    <p>Our website figure is higher than F5 Labs' 54% for the top million sites (22 Sep 2026). The methods and the groups differ: ours is a small set of B2B software suppliers, and many hosting platforms now switch post-quantum on by default.</p>
+    <p>Our 18% (39 of 213) for endpoints run directly on servers sits near Cloudflare's “over 12%” of origin servers (8 Sep 2026). The groups differ, and ours is small.</p>
+    <p class="refs">Sources: <a href="https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web">F5 Labs, 2026 State of PQC on the Web</a>; <a href="https://blog.cloudflare.com/automatic-key-exchange-for-origins/">Cloudflare, automatic post-quantum key exchange for origin servers</a>.</p>
   </div>
 </section>
 
@@ -481,17 +507,34 @@ input[aria-invalid="true"]{border-color:var(--off)}
   <div class="wrap prose">
     <h2>Method</h2>
     <h3>Who</h3>
-    <p>110 B2B software suppliers (49 UK, 42 US, 9 Canada and 10 elsewhere, including UK arms of foreign groups) that hold long-lived sensitive data: payments, identity, lending, wealth and insurance, health, legal, HR and payroll. Each passed five tests: sells software to businesses; holds sensitive data; shows regulated or enterprise customers; 50–1,000 staff from public sources; a live product online. UK suppliers were picked in random order from Companies House (software companies filing medium or full accounts). US and Canadian suppliers were picked in random order from Deloitte's 2025 Technology Fast 500 and the public Y Combinator dataset, plus a small pilot list and Deloitte's Tech Fast 50 Australia. Because the lists differ, we don't report country splits. Crypto, consumer apps, banks and insurers themselves were left out.</p>
+    <p>200 B2B software suppliers (94 UK, 63 US, 14 Canada and 29 elsewhere, including UK arms of foreign groups) that hold long-lived sensitive data: payments, identity, lending, wealth and insurance, health, legal, HR and payroll.</p>
+    <h3>Five tests</h3>
+    <p>We screened each supplier against five tests:</p>
+    <ul>
+      <li>sells software to businesses;</li>
+      <li>holds sensitive data;</li>
+      <li>shows regulated or enterprise customers;</li>
+      <li>passes a rough size screen aimed at 50 to 1,000 staff;</li>
+      <li>has a live product online.</li>
+    </ul>
+    <p>The size screen used the team size listed in the Y Combinator dataset, the size category of UK filed accounts and public estimates where we found them; we didn't record a staff figure for every supplier. For 24 suppliers, one or more tests rest on provisional evidence we haven't fully confirmed. We left out crypto, consumer apps, and banks and insurers themselves.</p>
+    <h3>Sources</h3>
+    <p>UK suppliers were picked in random order from Companies House (software companies filing medium, full or group accounts). US and Canadian suppliers were picked in random order from Deloitte's Technology Fast 500 (the 2025 list; the 2024 list for round 3's US suppliers) and, in round 1, the public Y Combinator dataset. Round 1 also used a small pilot list from public directories, mainly the UK government's G-Cloud catalogue and Y Combinator's company directory. Round 2 added one supplier from Deloitte's Tech Fast 50 Australia.</p>
+    <p>The sample is rounds 1 to 3 together: we stopped at 200 suppliers, taken in the order they came out of each list. We don't report country splits, because the source lists differ and the groups are small.</p>
+    <h3>Dates</h3>
+    <p>Scans ran on 6 December 2026 (rounds 1 and 2) and 8 December 2026 (round 3).</p>
     <h3>What we checked</h3>
-    <p>Only what a browser does: normal TLS handshakes to public port 443, DNS, public certificate logs, and the public pages and scripts a visitor loads. Endpoints were labelled website, API, login, app or other by name; staging, documentation, marketing and shared CDN hosts are excluded from the figures. Every "no post-quantum" and "old TLS" reading was re-tested later and held.</p>
+    <p>Only what a browser does: normal TLS handshakes to public port 443, DNS, public certificate logs, and the public pages and scripts a visitor loads. We labelled each endpoint (website, API, login, app or other) from its hostname (for example api. or login.). Hosts our naming rules mark as staging, documentation, marketing or shared CDN are left out of the figures. Naming rules are blunt, so a few non-production hosts may be counted. This does not change the supplier counts. Every endpoint that showed no post-quantum key exchange was tested a second time; none negotiated it on the retest.</p>
     <h3>How we count</h3>
-    <p>Headline figures count suppliers, not endpoints, with 95% confidence intervals. "Post-quantum" means the endpoint negotiated hybrid X25519MLKEM768 key exchange in our test. We re-checked the labels, the calculations and the wording before publication.</p>
+    <p>Headline figures count suppliers, not endpoints, with 95% confidence intervals. The hosting figures count endpoints. "Post-quantum" means the endpoint negotiated hybrid X25519MLKEM768 key exchange in our test.</p>
     <h3>Limits</h3>
     <ul>
-      <li>A small sample, not a representative sample of all suppliers. Intervals are wide; read them.</li>
+      <li>A small sample that doesn't represent all suppliers. Read the wide intervals as ranges.</li>
       <li>We only see what's public. Internal services, origins hidden behind a CDN, outbound connections, SSH and VPNs aren't covered.</li>
-      <li>We don't report country or sector splits yet: the groups are too small.</li>
-      <li>No company is named, here or anywhere.</li>
+      <li>We looked at no more than 15 hosts per supplier. 97 of 200 suppliers reached that limit, so larger suppliers may have endpoints we didn't test.</li>
+      <li>Certificate-log lookups often failed, so we will have missed some endpoints.</li>
+      <li>We don't report country or sector splits, because the source lists differ and the groups are small.</li>
+      <li>We name no supplier.</li>
     </ul>
     <p>We re-check the same suppliers over time and will report what changes.</p>
   </div>
