@@ -821,14 +821,15 @@ input[aria-invalid="true"]{border-color:var(--off)}
         <h3 id="watch-h">Monitoring</h3>
         <p class="desc">External monitoring of your publicly available endpoints and resources. We tell you when something changes, so your evidence stays current.</p>
         <div class="tiers">
-          <div class="tier"><p class="amt">Ask for a quote</p><span>A quarterly re-check, or daily monitoring set up when you ask. Priced by the number of endpoints</span></div>
-          <div class="tier"><p class="amt">Internal monitoring</p><span>Inside your network: ask for a quote</span></div>
+          <div class="tier"><p class="amt">From <span data-price="149">£149</span> a month</p><span>Up to 10 endpoints: a quarterly re-check, or daily monitoring set up when you ask</span></div>
+          <div class="tier"><p class="amt">From <span data-price="299">£299</span> a month</p><span>Up to 50 endpoints. More than that: ask for a quote</span></div>
         </div>
         <p class="host-note">An endpoint is one web address, such as api.yourcompany.com, so one domain usually has several.</p>
         <ul class="incl">
           <li>Finds APIs, portals and login pages from your site and its scripts</li>
           <li>Checks key exchange, old TLS and certificates, and shows what changed</li>
           <li>Alerts you when something changes, such as a certificate swap, a TLS policy regression or a new host</li>
+          <li>Internal monitoring, inside your network, is quoted separately</li>
           <li>An updated, dated report for your customers</li>
         </ul>
         <a class="btn btn-light" href="#start">Start with a free scorecard</a>
@@ -838,7 +839,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
           <p class="kind">One-off, when a customer asks</p>
           <h3 id="pack-h">Readiness Pack</h3>
           <p class="desc">The evidence to hand over when a bank or large customer asks.</p>
-          <p class="amt">From <span data-price="1200">£1,200</span> <small>fixed fee, up to 10 endpoints. Bigger: ask for a quote</small></p>
+          <p class="amt">From <span data-price="2450">£2,450</span> <small>fixed fee, up to 10 endpoints. Bigger: ask for a quote</small></p>
           <details class="inc" data-wide-open>
             <summary>What's included<i class="pm" aria-hidden="true"></i></summary>
             <ul class="incl">
@@ -853,7 +854,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
           <p class="kind">One-off, to close the gaps</p>
           <h3 id="fix-h">Quantum Fix</h3>
           <p class="desc">We close the gaps we find, without touching your application code.</p>
-          <p class="amt">Ask for a quote <small>a fixed fee, agreed before we start</small></p>
+          <p class="amt">From <span data-price="5500">£5,500</span> <small>fixed fee, up to 10 endpoints on one platform. Other platforms or bigger: ask for a quote</small></p>
           <details class="inc" data-wide-open>
             <summary>What's included<i class="pm" aria-hidden="true"></i></summary>
             <ul class="incl">
@@ -1268,8 +1269,8 @@ input[aria-invalid="true"]{border-color:var(--off)}
   // The country line under Pricing is now fixed text per country version; this script only chooses the currency
   // and, for US or Canada visitors with no saved choice, sends them to /us/ or /ca/ (see the head script).
   // These are set list prices, not live exchange rates: change them on purpose, not to track FX.
-  const PRICES = { GBP:{1200:'£1,200'},
-                   USD:{1200:'$1,600'} };
+  const PRICES = { GBP:{149:'£149',299:'£299',2450:'£2,450',5500:'£5,500'},
+                   USD:{149:'$199',299:'$399',2450:'$3,300',5500:'$7,400'} };
   const TERMS = { GBP:'Prices in GBP and exclude VAT.',
                   USD:'Prices in USD, invoiced in USD by SOLID COMPUTING Ltd (UK). UK VAT is not charged to businesses outside the UK; any local sales tax is separate.' };
   const CA_TZ = /^America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Swift_Current|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Dawson_Creek|Fort_Nelson|Yellowknife|Inuvik|Iqaluit|Rankin_Inlet|Resolute|Cambridge_Bay|Atikokan|Blanc-Sablon|Creston|Nipigon|Thunder_Bay|Rainy_River|Pangnirtung|Coral_Harbour)$|^Canada\/[A-Za-z_-]+$/;
