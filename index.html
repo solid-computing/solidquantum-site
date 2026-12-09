@@ -552,7 +552,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
   <div class="wrap">
     <ul class="routes">
       <li><a href="#pack-h"><span>A customer has asked?</span><b>Readiness Pack</b></a></li>
-      <li><a href="#watch-h"><span>Need it kept current?</span><b>Quarterly re-check</b></a></li>
+      <li><a href="#watch-h"><span>Need it kept current?</span><b>Monitoring</b></a></li>
       <li><a href="#fix-h"><span>Want the gaps closed?</span><b>Quantum Fix</b></a></li>
     </ul>
   </div>
@@ -757,7 +757,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
         <div role="rowheader"><h3>Public endpoints</h3></div>
         <p class="what" role="cell">Website, APIs, logins, portals and supplier endpoints</p>
         <p class="how" role="cell"><b class="tested">Tested by us</b><span>From outside, no access needed</span></p>
-        <p class="pk" role="cell">Scorecard, then quarterly re-check</p>
+        <p class="pk" role="cell">Scorecard, then monitoring</p>
       </div>
       <div class="area" role="row">
         <div role="rowheader"><h3>Links to other services</h3></div>
@@ -796,18 +796,19 @@ input[aria-invalid="true"]{border-color:var(--off)}
     <p class="local" id="local-note">Mapped to the NCSC milestones (plan by 2028, priority systems by 2031, all by 2035) and the PRA, FCA and Bank of England effective-practices paper of November 2026.</p>
     <div class="plans">
       <article class="plan plan-watch dark" aria-labelledby="watch-h">
-        <p class="kind">Every quarter</p>
-        <h3 id="watch-h">Quarterly re-check</h3>
-        <p class="desc">We run the check again and update your evidence, so it stays current.</p>
+        <p class="kind">Ongoing</p>
+        <h3 id="watch-h">Monitoring</h3>
+        <p class="desc">We keep checking and tell you when something changes, so your evidence stays current.</p>
         <div class="tiers">
-          <div class="tier"><p class="amt">Ask for a quote</p><span>Priced by the number of endpoints</span></div>
+          <div class="tier"><p class="amt">Ask for a quote</p><span>Public endpoints: a quarterly re-check, or daily monitoring set up when you ask. Priced by the number of endpoints</span></div>
+          <div class="tier"><p class="amt">Quoted separately</p><span>Inside your network, with your written go-ahead and access. Scoped with you first</span></div>
         </div>
         <p class="host-note">An endpoint is one web address, such as api.yourcompany.com, so one domain usually has several.</p>
         <ul class="incl">
           <li>Finds APIs, portals and login pages from your site and its scripts</li>
           <li>Checks key exchange, old TLS and certificates, and shows what changed</li>
+          <li>Alerts you when something changes, such as a certificate swap, a TLS policy regression or a new host</li>
           <li>An updated, dated report for your customers</li>
-          <li>Daily monitoring, set up when you ask for it</li>
         </ul>
         <a class="btn btn-light" href="#start">Start with a free scorecard</a>
       </article>
