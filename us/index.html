@@ -349,6 +349,10 @@ details[open]>summary .pm::before{transform:translate(0,5px) rotate(-135deg)}
 .person h3{font-size:clamp(25px,2.6vw,34px);font-weight:700;letter-spacing:-.025em}
 .person .role{margin-top:2px;font-weight:600;color:var(--soft)}
 .person .bio{margin-top:12px;max-width:34em}
+.person-head{display:flex;align-items:center;gap:16px}
+.person-head img{width:88px;height:88px;border-radius:50%;object-fit:cover;flex:none;background:var(--band)}
+.person .cover-line{margin-top:12px;font-size:16px;color:var(--soft);max-width:34em}
+.person .ctas{margin-top:16px}
 .partner{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule);color:var(--soft);font-size:16px;max-width:34em}
 
 /* request form */
@@ -525,6 +529,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
       <div class="ctas">
         <a class="btn btn-light" id="hero-cta" href="#start">Get your free scorecard</a>
         <a class="tlink" href="#pricing">See pricing</a>
+        <a class="tlink" href="https://calendly.com/expertscircle/15-minutes-consultation" target="_blank" rel="noopener">Book a 15-minute call</a>
       </div>
       <p class="small">Passive check of public endpoints. No access or installs needed. Scorecard within 48 hours.</p>
     </div>
@@ -891,10 +896,19 @@ input[aria-invalid="true"]{border-color:var(--off)}
     </div>
     <div>
       <div class="person">
-        <h3>Robiul Islam</h3>
-        <p class="role">Founder and lead engineer</p>
+        <div class="person-head">
+          <img src="../assets/founder-robiul-islam.webp" width="240" height="240" alt="Robiul Islam, founder" loading="lazy" decoding="async">
+          <div>
+            <h3>Robiul Islam</h3>
+            <p class="role">Founder and lead engineer</p>
+          </div>
+        </div>
         <p class="bio">20 years building and running production systems in fintech, payments and the public sector: AWS, .NET, Terraform and CI pipelines.</p>
-        <a class="more" href="https://www.linkedin.com/in/robiul-islam-consulting">Robiul on LinkedIn</a>
+        <p class="cover-line">Professional indemnity and public liability insurance in place.</p>
+        <div class="ctas">
+          <a class="btn btn-line" href="https://calendly.com/expertscircle/15-minutes-consultation" target="_blank" rel="noopener">Book a free 15-minute call</a>
+          <a class="tlink" href="https://www.linkedin.com/in/robiul-islam-consulting">Robiul on LinkedIn</a>
+        </div>
       </div>
       <p class="partner">Firewall, VPN and on-premise work is delivered with a vetted network-security partner, named in your proposal.</p>
     </div>
