@@ -1,8 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://solidquantum.io/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en-GB" href="https://solidquantum.io/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://solidquantum.io/us/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://solidquantum.io/ca/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://solidquantum.io/"/>
+  </url>
+  <url>
+    <loc>https://solidquantum.io/us/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en-GB" href="https://solidquantum.io/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://solidquantum.io/us/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://solidquantum.io/ca/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://solidquantum.io/"/>
+  </url>
+  <url>
+    <loc>https://solidquantum.io/ca/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en-GB" href="https://solidquantum.io/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://solidquantum.io/us/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://solidquantum.io/ca/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://solidquantum.io/"/>
   </url>
   <url>
     <loc>https://solidquantum.io/study.html</loc>
