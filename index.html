@@ -133,8 +133,8 @@ a{color:inherit}
 /* hero */
 .hero{padding-block:clamp(16px,4.5vw,64px) clamp(28px,4vw,48px)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(30px,3vw,40px) clamp(32px,5vw,72px)}
-.hero h1{font-weight:800;font-size:clamp(33px,10.1vw,60px);line-height:.98;letter-spacing:-.035em;color:#fff;text-wrap:wrap}
-.hero h1 span{display:block}
+.hero h1{font-weight:800;font-size:clamp(24px,8vw,60px);line-height:.98;letter-spacing:-.035em;color:#fff;text-wrap:wrap}
+.hero h1 span{display:block;white-space:nowrap}
 .lead{font-size:clamp(16px,1.35vw,19px);line-height:1.5;color:#DCE5E8;max-width:34em}
 .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:22px}
 .ctas .btn{padding-inline:18px}
@@ -326,7 +326,8 @@ details[open]>summary .pm::before{transform:translate(0,5px) rotate(-135deg)}
 .tier+.tier{padding-left:16px;border-left:1px solid var(--ink-line)}
 .amt{font:800 clamp(33px,4.2vw,46px)/1 var(--sans);font-stretch:112%;letter-spacing:-.035em;color:#fff}
 .amt small{display:block;margin-top:5px;font:500 14.5px/1.2 var(--sans);letter-spacing:0;color:var(--mist)}
-.tier span{display:block;margin-top:10px;font-size:15.5px;line-height:1.35}
+.tier .amt{font-size:clamp(24px,2.3vw,30px);text-wrap:balance}
+.tier>span{display:block;margin-top:10px;font-size:15.5px;line-height:1.35}
 .plan-side .amt{margin-top:16px;font-size:clamp(28px,2.6vw,34px);color:var(--ink)}
 .plan-side .amt small{color:var(--soft)}
 .host-note{margin-top:12px;font-size:14px;color:var(--mist)}
