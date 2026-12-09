@@ -810,8 +810,8 @@ input[aria-invalid="true"]{border-color:var(--off)}
         <h3 id="watch-h">Monitoring</h3>
         <p class="desc">External monitoring of your publicly available endpoints and resources. We tell you when something changes, so your evidence stays current.</p>
         <div class="tiers">
-          <div class="tier"><p class="amt">From <span data-price="149">$200</span> a month</p><span>Up to 10 endpoints: a quarterly re-check, or daily monitoring set up when you ask</span></div>
-          <div class="tier"><p class="amt">From <span data-price="299">$400</span> a month</p><span>Up to 50 endpoints. More than that: ask for a quote</span></div>
+          <div class="tier"><p class="amt">From <span data-price="149">C$275</span> a month</p><span>Up to 10 endpoints: a quarterly re-check, or daily monitoring set up when you ask</span></div>
+          <div class="tier"><p class="amt">From <span data-price="299">C$550</span> a month</p><span>Up to 50 endpoints. More than that: ask for a quote</span></div>
         </div>
         <p class="host-note">An endpoint is one web address, such as api.yourcompany.com, so one domain usually has several.</p>
         <ul class="incl">
@@ -828,7 +828,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
           <p class="kind">One-off, when a customer asks</p>
           <h3 id="pack-h">Readiness Pack</h3>
           <p class="desc">The evidence to hand over when a bank or large customer asks.</p>
-          <p class="amt">From <span data-price="2450">$3,500</span> <small>fixed fee, up to 10 endpoints. Bigger: ask for a quote</small></p>
+          <p class="amt">From <span data-price="2450">C$4,800</span> <small>fixed fee, up to 10 endpoints. Bigger: ask for a quote</small></p>
           <details class="inc" data-wide-open>
             <summary>What's included<i class="pm" aria-hidden="true"></i></summary>
             <ul class="incl">
@@ -843,7 +843,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
           <p class="kind">One-off, to close the gaps</p>
           <h3 id="fix-h">Quantum Fix</h3>
           <p class="desc">We close the gaps we find, without touching your application code.</p>
-          <p class="amt">From <span data-price="5500">$7,500</span> <small>fixed fee, up to 10 endpoints on one platform. Other platforms or bigger: ask for a quote</small></p>
+          <p class="amt">From <span data-price="5500">C$10,300</span> <small>fixed fee, up to 10 endpoints on one platform. Other platforms or bigger: ask for a quote</small></p>
           <details class="inc" data-wide-open>
             <summary>What's included<i class="pm" aria-hidden="true"></i></summary>
             <ul class="incl">
@@ -856,8 +856,8 @@ input[aria-invalid="true"]{border-color:var(--off)}
         </article>
       </div>
     </div>
-    <p class="terms"><span id="cur-terms">Prices in USD, invoiced in USD by SOLID COMPUTING Ltd (UK). UK VAT is not charged to businesses outside the UK; any local sales tax is separate.</span> SSH, VPN, firewall and on-premise work is quoted separately, on request.</p>
-    <div class="cur-pick" role="group" aria-labelledby="cur-lab" hidden><span id="cur-lab">Show prices in</span> <button type="button" data-cur="GBP" aria-pressed="false">GBP</button><button type="button" data-cur="USD" aria-pressed="true">USD</button><span class="vh" role="status" id="cur-status"></span></div>
+    <p class="terms"><span id="cur-terms">Prices in Canadian dollars (CAD), invoiced in CAD by SOLID COMPUTING Ltd (UK). UK VAT is not charged to businesses outside the UK; any local sales tax is separate.</span> SSH, VPN, firewall and on-premise work is quoted separately, on request.</p>
+    <div class="cur-pick" role="group" aria-labelledby="cur-lab" hidden><span id="cur-lab">Show prices in</span> <button type="button" data-cur="CAD" aria-pressed="true">CAD</button><button type="button" data-cur="USD" aria-pressed="false">USD</button><button type="button" data-cur="GBP" aria-pressed="false">GBP</button><span class="vh" role="status" id="cur-status"></span></div>
   </div>
 </section>
 
@@ -1251,13 +1251,15 @@ input[aria-invalid="true"]{border-color:var(--off)}
 </script>
 <script>
 {
-  // Prices: this country version starts in USD; GBP or USD can be picked with the buttons. These are set list prices,
+  // Prices: this country version starts in CAD; USD or GBP can be picked with the buttons. These are set list prices,
   // not live exchange rates: change them on purpose, not to track FX. No country lookup runs on this page.
-  const PRICES = { GBP:{149:'£149',299:'£299',2450:'£2,500',5500:'£5,500'},
+  const PRICES = { CAD:{149:'C$275',299:'C$550',2450:'C$4,800',5500:'C$10,300'},
+                   GBP:{149:'£149',299:'£299',2450:'£2,500',5500:'£5,500'},
                    USD:{149:'$200',299:'$400',2450:'$3,500',5500:'$7,500'} };
-  const TERMS = { GBP:'Prices in GBP and exclude VAT.',
+  const TERMS = { CAD:'Prices in Canadian dollars (CAD), invoiced in CAD by SOLID COMPUTING Ltd (UK). UK VAT is not charged to businesses outside the UK; any local sales tax is separate.',
+                  GBP:'Prices in GBP and exclude VAT.',
                   USD:'Prices in USD, invoiced in USD by SOLID COMPUTING Ltd (UK). UK VAT is not charged to businesses outside the UK; any local sales tax is separate.' };
-  const NAMES = { GBP:'pounds (GBP)', USD:'US dollars (USD)' };
+  const NAMES = { CAD:'Canadian dollars (CAD)', GBP:'pounds (GBP)', USD:'US dollars (USD)' };
   const terms = document.getElementById('cur-terms'), pick = document.querySelector('.cur-pick'),
         status = document.getElementById('cur-status');
   const showCur = cur => {
