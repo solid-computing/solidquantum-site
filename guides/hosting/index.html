@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/guides/assets/guides.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Post-quantum TLS on hosting and CDN platforms", "url": "https://solidquantum.io/guides/hosting/", "description": "Managed edge and web platforms such as Cloudflare offered post-quantum key exchange on nearly every product endpoint in our study. Next, check the origin hop.", "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "hasPart": [{"@type": "TechArticle", "headline": "Behind the CDN: is the connection from the edge to your origin post-quantum?", "url": "https://solidquantum.io/guides/hosting/cdn-to-origin/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Post-quantum TLS on hosting and CDN platforms", "url": "https://solidquantum.io/guides/hosting/", "description": "Managed edge and web platforms such as Cloudflare offered post-quantum key exchange on nearly every product endpoint in our study. Next, check the origin hop.", "publisher": {"@type": "Organization", "name": "SolidQuantum", "url": "https://solidquantum.io/"}, "hasPart": [{"@type": "TechArticle", "headline": "Behind the CDN: is the connection from the edge to your origin post-quantum?", "url": "https://solidquantum.io/guides/hosting/cdn-to-origin/"}, {"@type": "TechArticle", "headline": "Post-quantum TLS on Cloudflare: the visitor side is on, here is what’s left", "url": "https://solidquantum.io/guides/hosting/cloudflare/"}, {"@type": "TechArticle", "headline": "Post-quantum TLS on CloudFront: the visitor side and the origin hop", "url": "https://solidquantum.io/guides/hosting/cloudfront/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://solidquantum.io/guides/"}, {"@type": "ListItem", "position": 2, "name": "Hosting and CDN", "item": "https://solidquantum.io/guides/hosting/"}]}</script>
 </head>
 <body>
@@ -40,7 +40,9 @@
 <p class="cap">Passive public check, study rounds 1 to 3, December 2026. 200 B2B software suppliers: 94 UK, 63 US, 14 Canada and 29 elsewhere. Counted by endpoint; not claimed to be representative. “Classical only” means our test saw no post-quantum key exchange on that endpoint. It is not a rating of its overall security.</p></div>
 <div class="idx">
 <div class="cat"><div><h3>Hosting and CDN</h3><p>On by default for visitors. Check the hop behind it.</p></div><div class="pages">
-<a class="pg" href="/guides/hosting/cdn-to-origin/"><b>CDN to origin</b><small>Your CDN covers visitors. The hop to your origin is a separate connection: what the platforms say, and how to test your origin.</small></a></div></div>
+<a class="pg" href="/guides/hosting/cdn-to-origin/"><b>CDN to origin</b><small>Your CDN covers visitors. The hop to your origin is a separate connection: what the platforms say, and how to test your origin.</small></a>
+<a class="pg" href="/guides/hosting/cloudflare/"><b>Cloudflare</b><small>The visitor side is already post-quantum. What to check on the origin hop, zone settings and the hosts Cloudflare doesn’t front.</small></a>
+<a class="pg" href="/guides/hosting/cloudfront/"><b>CloudFront</b><small>Hybrid key exchange for TLS 1.3 visitors on every policy, per AWS and our lab. What the policy changes, and the origin hop.</small></a></div></div>
 </div>
 <div class="catend">
 <section class="end dark" id="scorecard"><h2>Check yours</h2>

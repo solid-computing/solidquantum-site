@@ -12,12 +12,12 @@
   <url><loc>https://solidquantum.io/about.html</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://solidquantum.io/guides/aws/application-load-balancer/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://solidquantum.io/guides/endpoints/api-and-login/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://solidquantum.io/guides/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://solidquantum.io/guides/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://solidquantum.io/guides/aws/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://solidquantum.io/guides/compliance/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://solidquantum.io/guides/compliance/supplier-questionnaire/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://solidquantum.io/guides/endpoints/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://solidquantum.io/guides/servers/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://solidquantum.io/guides/servers/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://solidquantum.io/guides/servers/x25519mlkem768/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://solidquantum.io/guides/compliance/harvest-now-decrypt-later/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://solidquantum.io/guides/compliance/board-questions/</loc><lastmod>2026-12-07</lastmod></url>
@@ -26,7 +26,7 @@
   <url><loc>https://solidquantum.io/guides/compliance/uk-regulators/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://solidquantum.io/guides/servers/openssl-3-5/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://solidquantum.io/guides/endpoints/sftp-and-partner-links/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://solidquantum.io/guides/hosting/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://solidquantum.io/guides/hosting/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://solidquantum.io/guides/hosting/cdn-to-origin/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://solidquantum.io/guides/servers/outbound-clients/</loc><lastmod>2026-12-07</lastmod></url>
 
@@ -35,4 +35,9 @@
   <url><loc>https://solidquantum.io/guides/compliance/nist-ir-8547/</loc><lastmod>2026-12-08</lastmod></url>
 
   <url><loc>https://solidquantum.io/guides/endpoints/old-tls-versions/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://solidquantum.io/guides/hosting/cloudflare/</loc><lastmod>2026-12-09</lastmod></url>
+
+  <url><loc>https://solidquantum.io/guides/hosting/cloudfront/</loc><lastmod>2026-12-09</lastmod></url>
+
+  <url><loc>https://solidquantum.io/guides/servers/pq-certificates/</loc><lastmod>2026-12-09</lastmod></url>
 </urlset>
