@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://solidquantum.io/og.png">
 <meta property="og:site_name" content="SolidQuantum">
+<meta property="og:locale" content="en_GB">
 <meta property="og:image:type" content="image/png">
 <meta name="twitter:title" content="SolidQuantum | Post-quantum evidence and fixes for B2B fintech and SaaS">
 <meta name="twitter:description" content="Post-quantum checks, evidence and fixes for B2B fintech and SaaS. Free scorecard of your public endpoints within 48 hours.">
@@ -25,7 +26,23 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="artifact-thumbnail" href="og.png">
 <link rel="canonical" href="https://solidquantum.io/">
+<link rel="alternate" hreflang="en-GB" href="https://solidquantum.io/">
+<link rel="alternate" hreflang="en-US" href="https://solidquantum.io/us/">
+<link rel="alternate" hreflang="en-CA" href="https://solidquantum.io/ca/">
+<link rel="alternate" hreflang="x-default" href="https://solidquantum.io/">
 <link rel="preload" href="fonts/archivo-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* Country versions. A visitor's saved choice, or ?site=uk|us|ca, is honoured before anything else; otherwise the lookup further down may offer the US or Canada version. Fails silently. */
+(function(){try{
+  var p=new URLSearchParams(location.search),s=(p.get('site')||'').toLowerCase(),m=({uk:'gb',gb:'gb',us:'us',ca:'ca'})[s]||null;
+  if(m){try{localStorage.setItem('sq-market',m)}catch(e){}}
+  else{try{m=localStorage.getItem('sq-market')}catch(e){}}
+  if(p.get('cur'))m=m||'gb';
+  if(m==='gb')window.sqStay=true;
+  window.sqGo=function(c){p.delete('site');var q=p.toString();location.replace((c==='US'?'/us/':'/ca/')+(q?'?'+q:'')+location.hash)};
+  if(m==='us'||m==='ca')window.sqGo(m.toUpperCase());
+}catch(e){}})();
+</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"SolidQuantum","legalName":"SOLID COMPUTING Ltd","url":"https://solidquantum.io/","logo":"https://solidquantum.io/apple-touch-icon.png","email":"hello@solidquantum.io","address":{"@type":"PostalAddress","streetAddress":"Apollo House, Hallam Way, Whitehills Business Park","addressLocality":"Blackpool","postalCode":"FY4 5FS","addressCountry":"GB"}}
 </script>
@@ -379,6 +396,10 @@ input[aria-invalid="true"]{border-color:var(--off)}
 .form-note a{color:#fff}
 .foot{border-top:1px solid var(--ink-line)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;padding-block:24px 36px;font-size:14px;color:var(--mist)}
+.foot .mkt{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
+.foot .mkt a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;text-underline-offset:3px}
+.foot .mkt a[aria-current="page"]{color:#fff;font-weight:700;text-decoration:none}
+.dates a,.local a,.aside a{text-underline-offset:3px}
 
 /* film: poster with a play overlay; loads nothing until pressed */
 .film-grid{display:grid;gap:28px;align-items:center}
@@ -738,9 +759,9 @@ input[aria-invalid="true"]{border-color:var(--off)}
       <p class="aside">Like the UK's NCSC, we recommend a measured approach: no UK regulation requires post-quantum encryption today.</p>
     </div>
     <ol class="dates">
-      <li><b>Nov&ndash;Dec 2026</b><span>UK financial regulators publish effective practices suggesting firms check key suppliers; the NSA and CISA publish vendor questions. On 2 Dec the NSA says to immediately accelerate the move.</span></li>
-      <li><b>2030 and 2035</b><span>NIST deprecates RSA and elliptic-curve cryptography from 2030 and disallows them after 2035.</span></li>
-      <li><b>2031 and 2035</b><span>The UK's NCSC and Canada's Cyber Centre expect top-priority systems moved by end 2031, the rest by 2035.</span></li>
+      <li><b>Nov&ndash;Dec 2026</b><span>UK financial regulators publish <a href="https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/effective-practices-cyber-risk-and-resilience-management-relating-to-quantum-computing" rel="noopener">effective practices</a> suggesting firms check key suppliers; the NSA and CISA publish <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4641375/nsa-joins-asds-acsc-and-cisa-to-provide-practical-questions-to-evaluate-third-p/" rel="noopener">vendor questions</a>. On 2 Dec the NSA says to <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/" rel="noopener">immediately accelerate the move</a>.</span></li>
+      <li><b>2030 and 2035</b><span>NIST <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf" rel="noopener">deprecates RSA and elliptic-curve cryptography</a> from 2030 and disallows them after 2035.</span></li>
+      <li><b>2031 and 2035</b><span>The UK's <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines" rel="noopener">NCSC</a> and Canada's <a href="https://cyber.gc.ca/en/guidance/advances-artificial-intelligence-reinforce-need-prepare-future-cryptographic-threats" rel="noopener">Cyber Centre</a> expect top-priority systems moved by end 2031, the rest by 2035.</span></li>
     </ol>
   </div>
 </section>
@@ -793,7 +814,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
   <div class="wrap">
     <h2 id="price-h">Three ways to work with us.</h2>
     <p class="intro">Start with the free scorecard, then take one or all three.</p>
-    <p class="local" id="local-note">Mapped to the NCSC milestones (plan by 2028, priority systems by 2031, all by 2035) and the PRA, FCA and Bank of England effective-practices paper of November 2026.</p>
+    <p class="local" id="local-note">Mapped to the <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines" rel="noopener">NCSC milestones</a> (plan by 2028, priority systems by 2031, all by 2035) and the PRA, FCA and Bank of England <a href="https://www.bankofengland.co.uk/prudential-regulation/publication/2026/november/effective-practices-cyber-risk-and-resilience-management-relating-to-quantum-computing" rel="noopener">effective-practices paper</a> of November 2026.</p>
     <div class="plans">
       <article class="plan plan-watch dark" aria-labelledby="watch-h">
         <p class="kind">Ongoing</p>
@@ -945,6 +966,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
 <footer class="foot dark">
   <div class="wrap">
     <span>SolidQuantum is a trading name of SOLID COMPUTING Ltd, registered in England and Wales, company number 07795981. Registered office: Apollo House, Hallam Way, Whitehills Business Park, Blackpool FY4 5FS, United Kingdom. <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></span>
+    <nav class="mkt" aria-label="Choose your country version"><span>Country:</span> <a href="/?site=uk" data-mkt="gb" hreflang="en-GB" aria-current="page">UK</a> <a href="/us/" data-mkt="us" hreflang="en-US">US</a> <a href="/ca/" data-mkt="ca" hreflang="en-CA">Canada</a></nav>
   </div>
 </footer>
 
@@ -1243,15 +1265,13 @@ input[aria-invalid="true"]{border-color:var(--off)}
   // Country: first a guess from the browser's time zone (instant), then geo.solidquantum.io, our own
   // CloudFront endpoint that reads the visitor's country from their IP (infra/geo). If that answers
   // within 1.5 s it wins; if not, the time-zone guess stays. ?cur=... or a button click always wins.
-  // The country line is UK, Canada or the default (NSA/CISA + NIST); the buttons change only the currency.
+  // The country line under Pricing is now fixed text per country version; this script only chooses the currency
+  // and, for US or Canada visitors with no saved choice, sends them to /us/ or /ca/ (see the head script).
   // These are set list prices, not live exchange rates: change them on purpose, not to track FX.
   const PRICES = { GBP:{1200:'£1,200'},
                    USD:{1200:'$1,600'} };
   const TERMS = { GBP:'Prices in GBP and exclude VAT.',
                   USD:'Prices in USD, invoiced in USD by SOLID COMPUTING Ltd (UK). UK VAT is not charged to businesses outside the UK; any local sales tax is separate.' };
-  const NOTES = { GB:'Mapped to the NCSC milestones (plan by 2028, priority systems by 2031, all by 2035) and the PRA, FCA and Bank of England effective-practices paper of November 2026.',
-                  US:'Written for your customer’s questions, with NIST’s dates in view: RSA and elliptic-curve keys deprecated after 2030, disallowed after 2035.',
-                  CA:'Canada’s Cyber Centre asks for high-priority systems to move by the end of 2031; NIST’s dates are 2030 and 2035. Our evidence is written for your customer’s questions.' };
   const CA_TZ = /^America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Swift_Current|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Dawson_Creek|Fort_Nelson|Yellowknife|Inuvik|Iqaluit|Rankin_Inlet|Resolute|Cambridge_Bay|Atikokan|Blanc-Sablon|Creston|Nipigon|Thunder_Bay|Rainy_River|Pangnirtung|Coral_Harbour)$|^Canada\/[A-Za-z_-]+$/;
   const UK_TZ = /^(Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)|GB|GB-Eire)$/;
   const q = new URLSearchParams(location.search).get('cur');
@@ -1276,7 +1296,6 @@ input[aria-invalid="true"]{border-color:var(--off)}
     chosen = true; showCur(b.dataset.cur); status.textContent = 'Prices now shown in ' + NAMES[b.dataset.cur];
   }));
   const apply = c => {
-    document.getElementById('local-note').textContent = NOTES[c];
     showCur(c === 'GB' ? 'GBP' : 'USD');
   };
   pick.hidden = false;
@@ -1288,7 +1307,9 @@ input[aria-invalid="true"]{border-color:var(--off)}
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         const cc = d && typeof d.country === 'string' ? d.country : '';
-        if (!cc || chosen) return;
+        if (!cc) return;
+        if (!window.sqStay && !forced && (cc === 'US' || cc === 'CA') && window.sqGo) { window.sqGo(cc); return; }
+        if (chosen) return;
         const ip = ['GB', 'GG', 'JE', 'IM'].includes(cc) ? 'GB' : cc === 'CA' ? 'CA' : 'US';
         if (ip !== country) apply(ip);
       })
@@ -1296,6 +1317,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
       .finally(() => clearTimeout(t));
   }
 }
+document.querySelectorAll('[data-mkt]').forEach(function (l) { l.addEventListener('click', function () { try { localStorage.setItem('sq-market', l.dataset.mkt); } catch (e) {} }); });
 </script>
 <script>
 /* Film: the phone cut on narrow screens; the file loads only when Play is pressed. */
