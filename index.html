@@ -1279,13 +1279,16 @@ input[aria-invalid="true"]{border-color:var(--off)}
   const q = new URLSearchParams(location.search).get('cur');
   const forced = q && ({GB:'GB',UK:'GB',GBP:'GB',US:'US',USD:'US',CA:'CA',CAD:'CA'})[q.toUpperCase()];
   let chosen = false; // set once the visitor clicks a currency button
-  const country = forced || (() => {
+  // Search engine crawlers get the UK page as written: no country redirect and no currency switch.
+  // Googlebot crawls from US addresses, so redirecting it to /us/ made Google fold /us/ into / (GSC, Dec 2026).
+  const isBot = /bot|crawl|spider|slurp|inspectiontool|lighthouse|mediapartners|facebookexternalhit/i.test(navigator.userAgent || '');
+  const country = forced || (isBot ? 'GB' : (() => {
     let tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     if (!tz || UK_TZ.test(tz)) return 'GB'; // unknown: keep the page's GBP default
     if (CA_TZ.test(tz)) return 'CA';
     return 'US'; // rest of the world: USD and the default line
-  })();
+  })());
   const terms = document.getElementById('cur-terms'), pick = document.querySelector('.cur-pick'),
         status = document.getElementById('cur-status');
   const NAMES = { GBP:'pounds (GBP)', USD:'US dollars (USD)' };
@@ -1303,7 +1306,7 @@ input[aria-invalid="true"]{border-color:var(--off)}
   pick.hidden = false;
   apply(country);
   // IP-based country, only on the real site (the artifact viewer and local previews block or lack it).
-  if (!forced && /(^|\.)solidquantum\.io$/.test(location.hostname) && window.fetch && window.AbortController) {
+  if (!forced && !isBot && /(^|\.)solidquantum\.io$/.test(location.hostname) && window.fetch && window.AbortController) {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
     fetch('https://geo.solidquantum.io/', { signal: ctl.signal, cache: 'no-store', credentials: 'omit' })
       .then(r => r.ok ? r.json() : null)
